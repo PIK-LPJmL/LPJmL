@@ -17,6 +17,8 @@
 #include "lpj.h"
 #include "grassland.h"
 
+const char *fallow_names[1]={"fallow"};
+
 Bool findcftmap(const char *name,       /**< PFT name to find in landuse map */
                 const Pftpar *pftpar,   /**< PFT parameter array */
                 const int landusemap[], /**< landuse map array */
@@ -122,6 +124,12 @@ int *scancftmap(LPJfile *file,       /**< pointer to LPJ config file */
         {
           cftmap[cft]+=ncft+NGRASS;
           undef[cftmap[cft]]=FALSE;
+          continue;
+        }
+        cftmap[cft]=findstr(s,fallow_names,1);
+        if(cftmap[cft]!=NOT_FOUND)
+        {
+          cftmap[cft]=FALLOW;
           continue;
         }
         if(config->nwptype)

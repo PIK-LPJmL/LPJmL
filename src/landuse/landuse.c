@@ -202,6 +202,17 @@ Landuse initlanduse(const Config *config /**< LPJ configuration */
 static Real reducelanduse(Cell *cell,Real sum,int ncft,int nagtree)
 {
   int i,j;
+  /* reduce fallow before any actual landuse */
+  if(cell->ml.landfrac[0].fallow>sum)
+  {
+    cell->ml.landfrac[0].fallow-=sum;
+    return 0.0;
+  }
+  if(cell->ml.landfrac[1].fallow>sum)
+  {
+    cell->ml.landfrac[1].fallow-=sum;
+    return 0.0;
+  }
   if(cell->ml.landfrac[0].grass[1]>sum)
   {
     cell->ml.landfrac[0].grass[1]-=sum;
@@ -380,6 +391,10 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
             {
               if(config->landusemap[j]==NOT_FOUND)
                 count++; /* ignore data */
+              else if(config->landusemap[j]==FALLOW)
+              {
+                grid[cell].ml.landfrac[i].fallow+=data[count++];
+              }
               else if(config->landusemap[j]<ncft)
               {
                 grid[cell].ml.landfrac[i].crop[config->landusemap[j]]+=data[count++];
@@ -447,6 +462,8 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
         grid[cell].ml.landfrac[0].woodplantation += grid[cell].ml.landfrac[1].woodplantation;
         grid[cell].ml.landfrac[1].woodplantation=0;
         grid[cell].ml.irrig_system->woodplantation = NOIRRIG;
+        grid[cell].ml.landfrac[0].fallow += grid[cell].ml.landfrac[1].fallow;
+        grid[cell].ml.landfrac[1].fallow = 0;
         break;
       case ALL_IRRIGATION:
         for (j = 0; j < ncft; j++)
@@ -479,6 +496,8 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
         }
         grid[cell].ml.landfrac[1].woodplantation += grid[cell].ml.landfrac[0].woodplantation;
         grid[cell].ml.landfrac[0].woodplantation = 0;
+        grid[cell].ml.landfrac[1].fallow += grid[cell].ml.landfrac[0].fallow;
+        grid[cell].ml.landfrac[0].fallow = 0;
         if (!grid[cell].skip)
           grid[cell].ml.irrig_system->woodplantation = grid[cell].ml.manage.par->default_irrig_system;
         break;
@@ -527,6 +546,7 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
       grid[cell].ml.landfrac[0].biomass_grass=grid[cell].ml.landfrac[1].biomass_grass=
       grid[cell].ml.landfrac[0].biomass_tree=grid[cell].ml.landfrac[1].biomass_tree=0;
       grid[cell].ml.landfrac[0].woodplantation=grid[cell].ml.landfrac[1].woodplantation=0;
+      grid[cell].ml.landfrac[0].fallow=grid[cell].ml.landfrac[1].fallow=0;
     }
     
     /* force tinyfrac for all crops only on pixels with valid soil */
@@ -610,6 +630,8 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
       grid[cell].ml.landfrac[1].biomass_tree=0;
       grid[cell].ml.landfrac[0].woodplantation=0;
       grid[cell].ml.landfrac[1].woodplantation=0;
+      grid[cell].ml.landfrac[0].fallow=0;
+      grid[cell].ml.landfrac[1].fallow=0;
     }
     /* recommpute sum after scaling fraction */
     sum=landfrac_sum(grid[cell].ml.landfrac,ncft,config->nagtree,FALSE)+landfrac_sum(grid[cell].ml.landfrac,ncft,config->nagtree,TRUE);
@@ -659,6 +681,8 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
         grid[cell].ml.landfrac[1].biomass_tree = 0;
         grid[cell].ml.landfrac[0].woodplantation=0;
         grid[cell].ml.landfrac[1].woodplantation=0;
+        grid[cell].ml.landfrac[0].fallow=0;
+        grid[cell].ml.landfrac[1].fallow=0;
       }
     }
 /** temporary set everything to irrigated maize */
