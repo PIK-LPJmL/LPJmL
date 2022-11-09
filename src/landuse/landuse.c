@@ -299,12 +299,12 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
         for(j=0;j<2*ncft;j++)
           grid[cell].ml.sdate_fixed[j]=0;
         for(j=0;j<config->cftmap_size;j++)
-          if(config->cftmap[j]==NOT_FOUND)
+          if(config->cftmap[j]==NOT_FOUND || config->cftmap[j]==FALLOW)
             count++; /* ignore data */
           else
             grid[cell].ml.sdate_fixed[config->cftmap[j]]=dates[count++];
         for(j=0;j<config->cftmap_size;j++)
-          if(config->cftmap[j]==NOT_FOUND)
+          if(config->cftmap[j]==NOT_FOUND || config->cftmap[j]==FALLOW)
             count++; /* ignore data */
           else
             grid[cell].ml.sdate_fixed[config->cftmap[j]+ncft]=dates[count++];
@@ -326,12 +326,12 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
         for(j=0; j<2*ncft; j++)
           grid[cell].ml.crop_phu_fixed[j]=0;
         for(j=0;j<config->cftmap_size;j++)
-          if(config->cftmap[j]==NOT_FOUND)
+          if(config->cftmap[j]==NOT_FOUND || config->cftmap[j]==FALLOW)
             count++; /* ignore data */
           else
             grid[cell].ml.crop_phu_fixed[config->cftmap[j]]=data[count++];
         for(j=0;j<config->cftmap_size;j++)
-          if(config->cftmap[j]==NOT_FOUND)
+          if(config->cftmap[j]==NOT_FOUND || config->cftmap[j]==FALLOW)
             count++; /* ignore data */
           else
             grid[cell].ml.crop_phu_fixed[config->cftmap[j]+ncft]=data[count++];
