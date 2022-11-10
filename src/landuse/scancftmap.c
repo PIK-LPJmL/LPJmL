@@ -27,7 +27,7 @@ Bool findcftmap(const char *name,       /**< PFT name to find in landuse map */
 {
   int cft;
   for(cft=0;cft<size;cft++)
-    if(landusemap[cft]!=NOT_FOUND && !strcmp(name,pftpar[landusemap[cft]].name))
+    if(landusemap[cft]!=NOT_FOUND && landusemap[cft]!=FALLOW && !strcmp(name,pftpar[landusemap[cft]].name))
       return TRUE;
   return FALSE;
 } /* of 'findcftmap' */
