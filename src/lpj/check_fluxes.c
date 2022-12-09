@@ -37,6 +37,14 @@ void check_fluxes(Cell *cell,          /**< cell pointer */
     stocks=standstocks(stand);
     tot.carbon+=stocks.carbon*stand->frac;
     tot.nitrogen+=stocks.nitrogen*stand->frac;
+    if((year>=1932 && cellid+config->startgrid==44793) || (year>=2004 && cellid+config->startgrid==63976))
+    {
+      fprintf(stderr, "c: %d, %s frac %.4f C-stock %.2f\n", cellid+config->startgrid, stand->type->name, stand->frac, stocks.carbon*stand->frac);
+    }
+  }
+  if((year>=1932 && cellid+config->startgrid==44793) || (year>=2004 && cellid+config->startgrid==63976))
+  {
+    fprintf(stderr, "c: %d, Rainfed fallow frac %.4f Irrigated fallow frac %.4f\n", cellid+config->startgrid, cell->ml.landfrac[0].fallow, cell->ml.landfrac[1].fallow);
   }
   if(cell->ml.dam)
   {
@@ -67,7 +75,7 @@ void check_fluxes(Cell *cell,          /**< cell pointer */
   else
     startyear=config->firstyear+1;
 
-  if(year>startyear && fabs(balance.carbon)>1)
+  if((year>startyear && fabs(balance.carbon)>1) || (year>=1932 && cellid+config->startgrid==44793) || (year>=2004 && cellid+config->startgrid==63976))
   {
 #if defined IMAGE && defined COUPLED
     if(config->sim_id==LPJML_IMAGE)
@@ -95,7 +103,8 @@ void check_fluxes(Cell *cell,          /**< cell pointer */
          cell->ml.image_data->timber_f,cell->ml.image_data->fburnt);
 #else
 #ifdef NO_FAIL_BALANCE
-    fprintf(stderr,"ERROR004: "
+    if(fabs(balance.carbon)>1) fprintf(stderr,"ERROR004: ");
+    fprintf(stderr, ""
 #else
     fail(INVALID_CARBON_BALANCE_ERR,FALSE,
 #endif
@@ -103,11 +112,13 @@ void check_fluxes(Cell *cell,          /**< cell pointer */
          "                            firec: %.2f flux_estab: %.2f \n"
          "                            flux_harvest: %.2f delta_totc: %.2f biomass_yield: %.2f\n"
          "                            estab_storage_grass: %.2f %.2f estab_storage_tree %.2f %.2f\n"
-         "                            deforest_emissions: %.2f product_turnover: %.2f\n",
+         "                            deforest_emissions: %.2f product_turnover: %.2f\n"
+         "                            flux_firewood %.2f neg_fluxes %.2f trad_biofuel %.2f\n",
          year,cellid+config->startgrid,sprintcoord(line,&cell->coord),balance.carbon,cell->balance.anpp-cell->balance.arh,cell->balance.fire.carbon,
          cell->balance.flux_estab.carbon,cell->balance.flux_harvest.carbon,delta_tot.carbon,cell->balance.biomass_yield.carbon,
          cell->balance.estab_storage_grass[0].carbon,cell->balance.estab_storage_grass[1].carbon,cell->balance.estab_storage_tree[0].carbon,cell->balance.estab_storage_tree[1].carbon,
-         cell->balance.deforest_emissions.carbon,cell->balance.prod_turnover.fast.carbon+cell->balance.prod_turnover.slow.carbon);
+         cell->balance.deforest_emissions.carbon,cell->balance.prod_turnover.fast.carbon+cell->balance.prod_turnover.slow.carbon,
+         cell->balance.flux_firewood.carbon,cell->balance.neg_fluxes.carbon,cell->balance.trad_biofuel.carbon);
 #endif
   }
   if(config->with_nitrogen && year>startyear && fabs(balance.nitrogen)>.2)
