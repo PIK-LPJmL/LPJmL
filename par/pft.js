@@ -2,7 +2,7 @@
 /**                                                                                \n**/
 /**              p  f  t  .  j  s                                                  \n**/
 /**                                                                                \n**/
-/**  PFT and CFT parameter file for LPJmL version 5.3.001                          \n**/
+/**  PFT and CFT parameter file for LPJmL version 5.7.1                            \n**/
 /**  CFTs parameters must be put after PFTs                                        \n**/
 /**                                                                                \n**/
 /** (C) Potsdam Institute for Climate Impact Research (PIK), see COPYRIGHT file    \n**/
@@ -46,6 +46,11 @@
 #define FN_TURNOVER_EV_BR 0.7   /* fraction of N not recovered before turnover */
 #define FN_TURNOVER_EV 0.8   /* fraction of N not recovered before turnover */
 #define FN_TURNOVER_GR 0.3   /* fraction of N not recovered before turnover */
+#ifdef BMGR_BROWN
+#define FN_TURNOVER_BMGR 0.30    /* 0.30 for brown harvest + specific harvest dates */
+#else
+#define FN_TURNOVER_BMGR 0.69    /* 0.68 for green harvest + specific harvest dates */
+#endif 
 #define ALPHAA_NITROGEN 0.5  /* alphaa for simulations with nitrogen limitation */
 #define RATIO_SAPW 13.5 /* relative C:N ratio of sapwood */
 #define CN_BL_EG_MX 46.2
@@ -1067,7 +1072,7 @@
     "ratio" : 1.16,
     "reprod_cost" : REPROD_COST, /* reproduction cost */
     "temp_bnf_lim" : {"low" : TEMP_BNF_MIN, "high" : TEMP_BNF_MAX},
-    "temp_bnf_opt" : {"low" : 18, "high" : 35},  /* Yu and Zhuang 2020 grassland*/
+    "temp_bnf_opt" : {"low" : 20, "high" : 35},  /* Yu and Zhuang 2020 grassland*/
     "swc_bnf" : {"low" : SWC_BNF_LOW, "high" : SWC_BNF_HIGH},
     "phi_bnf" : [PHI_BNF_1, PHI_BNF_2],
     "nfixpot" : 0.01,  /* Yu and Zhuang 2020 minimum*/
@@ -1255,7 +1260,7 @@
     "ratio" : 1.16,
     "reprod_cost" : REPROD_COST, /* reproduction cost */
     "temp_bnf_lim" : {"low" : TEMP_BNF_MIN, "high" : TEMP_BNF_MAX},
-    "temp_bnf_opt" : {"low" : 18, "high" : 35},  /* Yu and Zhuang 2020 grassland*/
+    "temp_bnf_opt" : {"low" : 12, "high" : 25},  /* Yu and Zhuang 2020 grassland*/
     "swc_bnf" : {"low" : SWC_BNF_LOW, "high" : SWC_BNF_HIGH},
     "phi_bnf" : [PHI_BNF_1, PHI_BNF_2],
     "nfixpot" : 0.01,  /* Yu and Zhuang 2020 minimum*/
@@ -1272,7 +1277,7 @@
     "cn" : [30.0, 55.0, 70.0, 77.0], /* curve number */
     "beta_root" : 0.975,    /* beta_root */
     "minwscal" : 0.00,      /* minwscal 3*/
-    "gmin"  : 0.2,          /* gmin 4*/
+    "gmin"  : 0.64,          /* gmin 4; increase for N-version acc. to proportion in LPJmL4 difference PFT1*/
     "respcoeff" : 0.2,      /* respcoeff 5*/
     "nmax" : 100.0,          /* nmax 7*/
     "resist" : 1.0,         /* resist 8*/
@@ -1286,7 +1291,7 @@
     "twmax_daily" : 1000.0,  /* twmax_daily 31*/
     "gddbase" : 5.0,        /* gddbase (deg C) 33*/
     "min_temprange" : -1000.0,/* min_temprange 34*/
-    "emax": 7.0,            /* emax 35*/
+    "emax": 10.0,            /* emax 35; increase for N-version acc. to proportion in LPJmL4 difference PFT1*/
     "intc" : 0.02,          /* intc 36*/
     "alphaa" : 0.8,         /* alphaa, fraction of PAR assimilated at ecosystem level, relative to leaf level */
     "albedo_leaf" : 0.13,   /* albedo of green leaves */
@@ -1338,8 +1343,8 @@
     "kNmin": 0.05,                /* kNmin, Rate of N uptake not associated with Michaelis-Menten Kinetics, Zaehle&Friend 2000 */
     "KNmin" : 1.48,               /* KNmin, Half saturation concentration of fine root N uptake, Smith et al. 2014 */
     "cnratio_leaf": {"low": CN_BL_EG_MN, "median" : CN_BL_EG_MD, "high" : CN_BL_EG_MX}, /* 10.7 79.4 cnleaf min max, based on TRY data, prepared by Boris Sakschewski */
-    "knstore" : 0.1,       /* knstore, Smith et al. 2014 */
-    "fn_turnover" : FN_TURNOVER, /* fraction of N not recovered before turnover */
+    "knstore" : 0.15,       /* knstore */
+    "fn_turnover" : FN_TURNOVER_EV_BR, /* fraction of N not recovered before turnover */
     "windspeed_dampening" : 0.4, /* windspeed dampening */
     "roughness_length" : 1.0,/* roughness length */
     "irrig_threshold" : { "dry" : IRRIG_THRESHOLD_C3_DRY, "humid" : IRRIG_THRESHOLD_C3_HUMID },
@@ -1354,7 +1359,7 @@
     "allom2" : 35,
     "allom3" : 0.75,
     "allom4" : ALLOM4,
-    "k_latosa" : K_LATOSA,
+    "k_latosa" : 4000,      /* represent species investing in biomass (wood) production */
     "height_max" : 8,       /* maximum height of tree */
     "scorchheight_f_param" : 0.061,/* scorch height (F) */
     "crownlength" : 0.10 , /* crown length (CL) */
@@ -1377,7 +1382,7 @@
     "cn" : [30.0, 55.0, 70.0, 77.0], /* curve number */
     "beta_root" : 0.966,    /* beta_root */
     "minwscal" : 0.00,      /* minwscal 3*/
-    "gmin"  : 0.2,          /* gmin 4*/
+    "gmin"  : 0.4,          /* gmin 4; increase for N-version acc. to proportion in LPJmL4 difference PFT5*/
     "respcoeff" : 1.0,      /* respcoeff 5*/
     "nmax" : 120.0,          /* nmax 7*/
     "resist" : 0.95,        /* resist 8*/
@@ -1391,7 +1396,7 @@
     "twmax_daily" : 1000.0,  /* twmax_daily 31*/
     "gddbase" : 5.0,        /* gddbase (deg C) 33*/
     "min_temprange" : -1000.0,/* min_temprange 34*/
-    "emax": 5.0,            /* emax 35*/
+    "emax": 7.0,            /* emax 35; increase for N-version acc. to proportion in LPJmL4 difference PFT5*/
     "intc" : 0.02,          /* intc 36*/
     "alphaa" : 0.8,         /* alphaa, fraction of PAR assimilated at ecosystem level, relative to leaf level */
     "albedo_leaf" : 0.14,   /* albedo of green leaves */
@@ -1443,7 +1448,7 @@
     "kNmin": 0.05,                /* kNmin, Rate of N uptake not associated with Michaelis-Menten Kinetics, Zaehle&Friend 2000 */
     "KNmin" : 1.48,               /* KNmin, Half saturation concentration of fine root N uptake, Smith et al. 2014 */
     "cnratio_leaf": {"low": CN_BL_DC_MN, "median" : CN_BL_DC_MD, "high" : CN_BL_DC_MX}, /* 10.7 79.4 cnleaf min max, based on TRY data, prepared by Boris Sakschewski */
-    "knstore" : 0.1,       /* knstore, Smith et al. 2014 */
+    "knstore" : 0.15,       /* knstore */
     "fn_turnover" : FN_TURNOVER, /* fraction of N not recovered before turnover */
     "windspeed_dampening" : 0.4,  /* windspeed dampening */
     "roughness_length" : 1.0,     /* roughness length */
@@ -1461,7 +1466,7 @@
     "allom2" : 35,
     "allom3" : 0.75,
     "allom4" : ALLOM4,
-    "k_latosa" : K_LATOSA,
+    "k_latosa" : 4000,    /* represent species investing in biomass (wood) production */
     "height_max" : 8,       /* maximum height of tree */
     "scorchheight_f_param" : 0.0940, /* scorch height (F) */
     "crownlength" : 0.3334, /* crown length (CL) */
@@ -1491,23 +1496,24 @@
     "cn" : [39.0, 61.0, 74.0, 80.0], /* curve number */
     "beta_root" : 0.972,    /* beta_root */
     "minwscal" : 0.20,      /* minwscal 3*/
-    "gmin"  : 0.5,          /* gmin 4*/
+    "gmin"  : 1.5,          /* gmin 4; acc. to PFT 9*/
     "respcoeff" : 0.2,      /* respcoeff 5*/
     "nmax" : 100.0,          /* nmax 7*/
     "resist" : 1.0,         /* resist 8*/
     "longevity" : 0.25,     /* leaf longevity 10*/
-    "lmro_ratio" : 0.75,   /* lmro_ratio 18*/
+    "sla" : 0.0825,         /* median for Miscanthus in TRY database */
+    "lmro_ratio" : 2.50,   /* somewhere in the range of literature values H08, Guo, Rakic*/
     "lmro_offset" : 0.5,     /* lmro_ratio 18*/
     "ramp" : 100.0,          /* ramp 19*/
-    "lai_sapl" : 0.001,     /* lai_sapl 21*/
+    "lai_sapl" : 0.1,     /* lai_sapl 21; acc. to PFT 9*/
     "gdd5min" : 0.0,        /* gdd5min 30*/
     "twmax" : 1000.0,        /* twmax 31*/
     "twmax_daily" : 1000.0,  /* twmax_daily 31*/
     "gddbase" : 5.0,        /* gddbase (deg C) 33*/
     "min_temprange" : -1000.0,/* min_temprange 34*/
-    "emax": 7.0,            /* emax 35*/
+    "emax": 10.0,            /* emax 35; acc. to PFT 9*/
     "intc" : 0.01,          /* intc 36*/
-    "alphaa" : ALPHAA_NITROGEN, /* alphaa, fraction of PAR assimilated at ecosystem level, relative to leaf level */
+    "alphaa" : 0.8,         /* alphaa, fraction of PAR assimilated at ecosystem level, relative to leaf level */
     "albedo_leaf" : 0.21,   /* albedo of green leaves */
     "albedo_stem" : 0.15,   /* albedo of stems */
     "albedo_litter" : 0.1,  /* albedo of litter */
@@ -1556,14 +1562,14 @@
     "vmax_up" : 5.51,             /* vmax_up, Maximum N uptake capacity per unit fine root mass, Smith et al. 2014 */
     "kNmin": 0.05,                /* kNmin, Rate of N uptake not associated with Michaelis-Menten Kinetics, Zaehle&Friend 2000 */
     "KNmin" : 1.19,               /* KNmin, Half saturation concentration of fine root N uptake, Smith et al. 2014 */
-    "cnratio_leaf": {"low": CN_GC4_MN, "median" : CN_GC4_MD, "high" : CN_GC4_MX}, /* 10.7 79.4 cnleaf min max, based on TRY data, prepared by Boris Sakschewski */
-    "knstore" : 0.1,       /* knstore, Smith et al. 2014 */
-    "fn_turnover" : FN_TURNOVER_GR, /* fraction of N not recovered before turnover */
+    "cnratio_leaf": {"low": 34.0, "median" : 90.0, "high" : 132.0}, /* interannual variability in Heaton et al. (2009) */
+    "knstore" : 0.05,       /* knstore, acc. to PFT 9 */
+    "fn_turnover" : FN_TURNOVER_BMGR, /* fraction of N not recovered before turnover */
     "windspeed_dampening" : 0.6,/* windspeed dampening */
     "roughness_length" : 0.03,  /* roughness length */
     "irrig_threshold" : { "dry" : IRRIG_THRESHOLD_C4, "humid" : IRRIG_THRESHOLD_C4 },
-    "turnover" : {"leaf" : 1.0, "root" : 2.0}, /* turnover leaf  root 9 12*/
-    "cn_ratio" : {"leaf" : CTON_LEAF, "root" : CTON_ROOT}, /* C:N mass ratio for leaf and root 13,15*/
+    "turnover" : {"leaf" : 1.0, "root" : 2.0}, /* no leaf turnover for biomass grasses anymore --> all C in harvest, N partially recovered*/
+    "cn_ratio" : {"leaf" : 90.0, "root" : CTON_ROOT}, /* C:N mass ratio for leaf and root 13,15*/
     "ratio" : 1.16,
     "reprod_cost" : REPROD_COST, /* reproduction cost */
     "temp_bnf_lim" : {"low" : TEMP_BNF_MIN, "high" : TEMP_BNF_MAX},
@@ -2137,7 +2143,7 @@
     "temp_bnf_opt" : {"low" : 16, "high" : 25},  /* Ma et al., 2022 faba bean*/
     "swc_bnf" : {"low" : SWC_BNF_LOW, "high" : SWC_BNF_HIGH},  /* Ma et al., 2022 faba bean*/
     "phi_bnf" : [PHI_BNF_1, PHI_BNF_2],  /* Ma et al., 2022 faba bean*/
-    "nfixpot" : 0.05,  /* Yu and Zhuang 2020 grassland*/
+    "nfixpot" : 0.5,  /* Yu and Zhuang 2020 middle of proposed range*/
     "maxbnfcost" : MAXBNFCOST,
     "bnf_cost" : BNF_COST 
   },
@@ -2592,7 +2598,7 @@
     "temp_bnf_opt" : {"low" : 20, "high" : 35},  /* Ma et al., 2022 soy bean*/
     "swc_bnf" : {"low" : 0.2, "high" : 0.8},  /* Ma et al., 2022 soy bean*/
     "phi_bnf" : [-0.33, 1.67],  /* Ma et al., 2022 soy bean*/
-    "nfixpot" : 0.05,  /* Yu and Zhuang 2020 grassland*/
+    "nfixpot" : 0.5,  /* Yu and Zhuang 2020 middle of proposed range*/
     "maxbnfcost" : MAXBNFCOST,
     "bnf_cost" : BNF_COST 
   },

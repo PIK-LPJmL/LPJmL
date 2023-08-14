@@ -62,7 +62,6 @@ Climate *initclimate(const Cell grid[],   /**< LPJ grid */
                      const Config *config /**< pointer to LPJ configuration */
                     )                     /** \return allocated climate data struct or NULL on error */
 {
-  char *name;
   Climate *climate;
   int lastyear;
   climate=new(Climate);
@@ -150,9 +149,9 @@ Climate *initclimate(const Cell grid[],   /**< LPJ grid */
       freeclimate(climate,isroot(*config));
       return NULL;
     }
-    if(isroot(*config) && !config->const_deposition)
+    if(isroot(*config))
     {
-      lastyear=(config->const_deposition) ? config->depos_year_const+config->fix_climate_cycle-1 : config->lastyear;
+      lastyear=(config->fix_deposition) ? max(config->fix_deposition_year,config->fix_deposition_interval[1]) : config->lastyear;
       if(climate->file_no3deposition.firstyear+climate->file_no3deposition.nyear-1<lastyear)
         fprintf(stderr,"WARNING024: Last year in '%s'=%d is less than last simulation year %d, data from last year used.\n",
                 config->no3deposition_filename.name,climate->file_no3deposition.firstyear+climate->file_nh4deposition.nyear-1,lastyear);
@@ -257,7 +256,7 @@ Climate *initclimate(const Cell grid[],   /**< LPJ grid */
     freeclimate(climate,isroot(*config));
     return NULL;
   }
-  if(readco2(&climate->co2,&config->co2_filename,isroot(*config)))
+  if(readco2(&climate->co2,&config->co2_filename,config))
   {
     freeclimate(climate,isroot(*config));
     return NULL;
@@ -361,9 +360,8 @@ Climate *initclimate(const Cell grid[],   /**< LPJ grid */
     }
     if(readclimate(&climate->file_lightning,climate->data.lightning,0,climate->file_lightning.scalar,grid,climate->file_lightning.firstyear,config))
     {
-      name=getrealfilename(&config->lightning_filename);
-      fprintf(stderr,"ERROR192: Cannot read lightning from '%s'.\n",name);
-      free(name);
+      if(isroot(*config))
+        fprintf(stderr,"ERROR192: Cannot read lightning.\n");
       freeclimate(climate,isroot(*config));
       return NULL;
     }
