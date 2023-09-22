@@ -108,12 +108,19 @@ Real biologicalnfixation(const Stand *stand, /**< pointer to stand */
       else
         getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rmgrass(ncft)+data->irrigation*nirrig,config)+=pft_bnf;/*pft->stand->cell->ml.landfrac[data->irrigation].grass[1];*/
     break;
-    case OTHERS:
+    case OTHERS_ANNUAL:
       data=pft->stand->data;
       if(config->pft_output_scaled)
-        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rothers(ncft)+data->irrigation*nirrig,config)+=pft_bnf*pft->stand->frac;
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rothers_annual(ncft)+data->irrigation*nirrig,config)+=pft_bnf*pft->stand->frac;
       else
-        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rothers(ncft)+data->irrigation*nirrig,config)+=pft_bnf;/*pft->stand->cell->ml.landfrac[data->irrigation].grass[0];*/
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rothers_annual(ncft)+data->irrigation*nirrig,config)+=pft_bnf;/*pft->stand->cell->ml.landfrac[data->irrigation].grass[0];*/
+    break;
+    case OTHERS_PERENNIAL:
+      data=pft->stand->data;
+      if(config->pft_output_scaled)
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rothers_perennial(ncft)+data->irrigation*nirrig,config)+=pft_bnf*pft->stand->frac;
+      else
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rothers_perennial(ncft)+data->irrigation*nirrig,config)+=pft_bnf;/*pft->stand->cell->ml.landfrac[data->irrigation].grass[0];*/
     break;
     }
   

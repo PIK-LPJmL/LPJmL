@@ -46,7 +46,7 @@ OBJS    = cultivate.$O landuse.$O landusechange.$O\
           findstandpft.$O isirrigevent.$O\
           annual_agriculture_tree.$O annual_agriculture_grass.$O readcottondays.$O\
           update_irrig.$O update_double_harvest.$O fscanagtreemap.$O sowingcft.$O\
-          fertday_biomass.$O fertilize_tree.$O setotherstocrop.$O
+          fertday_biomass.$O fertilize_tree.$O newirrigsystem.$O
 
 INC     = ../../include
 LIBDIR  = ../../lib

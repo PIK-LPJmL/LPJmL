@@ -51,3 +51,9 @@ Standtype agriculture_stand={AGRICULTURE,"agriculture",new_agriculture,
                              fread_agriculture,fprint_agriculture,
                              daily_agriculture,annual_agriculture,
                              NULL};
+
+Standtype others_annual_stand={OTHERS_ANNUAL,"others annual",new_agriculture,
+                             free_agriculture,fwrite_agriculture,
+                             fread_agriculture,fprint_agriculture,
+                             daily_agriculture,annual_agriculture,
+                             NULL};

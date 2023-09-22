@@ -312,7 +312,6 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
   config->cropsheatfrost=FALSE;
   config->black_fallow=FALSE;
   config->double_harvest=FALSE;
-  config->others_to_crop = FALSE;
   config->npp_controlled_bnf = FALSE;
   config->prescribe_lsuha=FALSE;
   if(config->with_nitrogen)
@@ -474,8 +473,6 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
         return TRUE;
       if(config->laimax_interpolate==CONST_LAI_MAX)
         fscanreal2(file,&config->laimax,"laimax");
-      if (fscanbool(file, &config->others_to_crop, "others_to_crop", TRUE, verbose))
-        return TRUE;
       if(config->river_routing)
       {
         fscanbool2(file,&config->reservoir,"reservoir");
@@ -497,11 +494,8 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
           return TRUE;
       }
       config->grazing_others=GS_DEFAULT;
-      if(!config->others_to_crop)
-      {
-        if(fscankeywords(file,&config->grazing_others,"grazing_others",grazing_type,6,TRUE,verbose))
-          return TRUE;
-      }
+      if(fscankeywords(file,&config->grazing_others,"grazing_others",grazing_type,6,TRUE,verbose))
+        return TRUE;
       if(fscanmowingdays(file,config))
         return TRUE;
       if(fscanbool(file,&config->prescribe_lsuha,"prescribe_lsuha", TRUE, verbose))
@@ -593,37 +587,33 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
   config->nwptype=(config->nwft) ? NWPTYPE : 0;
   config->ngrass=getngrassnat(config->pftpar,config->npft[GRASS]+config->npft[TREE]);
   config->iscotton=findpftname("cotton",config->pftpar+config->npft[GRASS]+config->npft[TREE]-config->nagtree,config->nagtree)!=NOT_FOUND;
-  if(config->others_to_crop)
+  name=fscanstring(file,NULL,"cft_temp",verbose);
+  if(name==NULL)
+    return TRUE;
+  config->cft_temp=findpftname(name,config->pftpar+config->npft[GRASS]+config->npft[TREE],config->npft[CROP]);
+  if(config->cft_temp==NOT_FOUND)
   {
-    name=fscanstring(file,NULL,"cft_temp",verbose);
-    if(name==NULL)
-      return TRUE;
-    setotherstocrop();
-    config->cft_temp=findpftname(name,config->pftpar+config->npft[GRASS]+config->npft[TREE],config->npft[CROP]);
-    if(config->cft_temp==NOT_FOUND)
+    if(verbose)
     {
-      if(verbose)
-      {
-        fprintf(stderr,"ERROR230: Invalid CFT '%s' for 'cft_temp', must be ",name);
-        fprintpftnames(stderr,config->pftpar+config->npft[GRASS]+config->npft[TREE],config->npft[CROP]);
-        fputs(".\n",stderr);
-      }
-      return TRUE;
+      fprintf(stderr,"ERROR230: Invalid CFT '%s' for 'cft_temp', must be ",name);
+      fprintpftnames(stderr,config->pftpar+config->npft[GRASS]+config->npft[TREE],config->npft[CROP]);
+      fputs(".\n",stderr);
     }
-    name=fscanstring(file,NULL,"cft_tropic",verbose);
-    if(name==NULL)
-      return TRUE;
-    config->cft_tropic=findpftname(name,config->pftpar+config->npft[GRASS]+config->npft[TREE],config->npft[CROP]);
-    if(config->cft_tropic==NOT_FOUND)
+    return TRUE;
+  }
+  name=fscanstring(file,NULL,"cft_tropic",verbose);
+  if(name==NULL)
+    return TRUE;
+  config->cft_tropic=findpftname(name,config->pftpar+config->npft[GRASS]+config->npft[TREE],config->npft[CROP]);
+  if(config->cft_tropic==NOT_FOUND)
+  {
+    if(verbose)
     {
-      if(verbose)
-      {
-        fprintf(stderr,"ERROR230: Invalid CFT '%s' for 'cft_tropic', must be ",name);
-        fprintpftnames(stderr,config->pftpar+config->npft[GRASS]+config->npft[TREE],config->npft[CROP]);
-        fputs(".\n",stderr);
-      }
-      return TRUE;
+      fprintf(stderr,"ERROR230: Invalid CFT '%s' for 'cft_tropic', must be ",name);
+      fprintpftnames(stderr,config->pftpar+config->npft[GRASS]+config->npft[TREE],config->npft[CROP]);
+      fputs(".\n",stderr);
     }
+    return TRUE;
   }
   if(config->black_fallow && config->prescribe_residues)
   {

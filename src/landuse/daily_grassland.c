@@ -123,17 +123,20 @@ Real daily_grassland(Stand *stand,                /**< stand pointer */
 
   for(l=0;l<LASTLAYER;l++)
     aet_stand[l]=green_transp[l]=0;
-  if (config->with_nitrogen && (stand->type->landusetype==GRASSLAND  || stand->type->landusetype==OTHERS))
+  if (config->with_nitrogen && (stand->type->landusetype==GRASSLAND  || stand->type->landusetype==OTHERS_PERENNIAL))
   {
     if(stand->cell->ml.fertilizer_nr!=NULL) /* has to be adapted if fix_fertilization option is added */
     {
       if(day==fertday_biomass(stand->cell,config))
       {
-        fertil = stand->cell->ml.fertilizer_nr[data->irrigation.irrigation].grass[stand->type->landusetype==GRASSLAND];
+        if(stand->type->landusetype==GRASSLAND)
+          fertil = stand->cell->ml.fertilizer_nr[data->irrigation.irrigation].grassland;
+        else
+          fertil = stand->cell->ml.fertilizer_nr[data->irrigation.irrigation].others_perennial;
         stand->soil.NO3[0]+=fertil*param.nfert_no3_frac;
         stand->soil.NH4[0]+=fertil*(1-param.nfert_no3_frac);
         stand->cell->balance.influx.nitrogen+=fertil*stand->frac;
-        if(stand->type->landusetype==OTHERS)
+        if(stand->type->landusetype==OTHERS_PERENNIAL)
           getoutput(output,NFERT_AGR,config)+=fertil*stand->frac;
       } /* end fday==day */
     }
@@ -141,13 +144,16 @@ Real daily_grassland(Stand *stand,                /**< stand pointer */
     {
       if(day==fertday_biomass(stand->cell,config) && stand->soil.litter.n>0)
       {
-        manure = stand->cell->ml.manure_nr[data->irrigation.irrigation].grass[stand->type->landusetype==GRASSLAND];
+        if(stand->type->landusetype==GRASSLAND)
+          manure = stand->cell->ml.manure_nr[data->irrigation.irrigation].grassland;
+        else
+          manure = stand->cell->ml.manure_nr[data->irrigation.irrigation].others_perennial;
         stand->soil.NH4[0] += manure*param.nmanure_nh4_frac;
         stand->soil.litter.item->agsub.leaf.carbon += manure*param.manure_cn;
         stand->soil.litter.item->agsub.leaf.nitrogen += manure*(1-param.nmanure_nh4_frac);
         stand->cell->balance.influx.carbon += manure*param.manure_cn*stand->frac;
         stand->cell->balance.influx.nitrogen += manure*stand->frac;
-        if(stand->type->landusetype==OTHERS)
+        if(stand->type->landusetype==OTHERS_PERENNIAL)
           getoutput(output,NMANURE_AGR,config)+=manure*stand->frac;
       } /* end fday==day */
     }
@@ -158,7 +164,7 @@ Real daily_grassland(Stand *stand,                /**< stand pointer */
   if(rainmelt<0)
     rainmelt=0.0;
 
-  index=data->irrigation.irrigation*getnirrig(ncft,config)+(stand->type->landusetype==GRASSLAND ? rmgrass(ncft) : rothers(ncft));
+  index=data->irrigation.irrigation*getnirrig(ncft,config)+(stand->type->landusetype==GRASSLAND ? rmgrass(ncft) : rothers_perennial(ncft));
 
   if(data->irrigation.irrigation && data->irrigation.irrig_amount>epsilon)
   {
@@ -497,7 +503,7 @@ Real daily_grassland(Stand *stand,                /**< stand pointer */
   }
 
   if(data->irrigation.irrigation && stand->pftlist.n>0) /*second element to avoid irrigation on just harvested fields */
-    calc_nir(stand,&data->irrigation,gp_stand,wet,eeq,config->others_to_crop);
+    calc_nir(stand,&data->irrigation,gp_stand,wet,eeq);
 
   getoutput(output,TRANSP,config)+=transp;
   stand->cell->balance.atransp+=transp;
@@ -515,10 +521,10 @@ Real daily_grassland(Stand *stand,                /**< stand pointer */
 
   getoutput(output,RETURN_FLOW_B,config)+=return_flow_b*stand->frac; /* now only changed in waterbalance_new.c*/
 
-  getoutputindex(output,CFT_PET,(stand->type->landusetype==GRASSLAND ? rmgrass(ncft) : rothers(ncft))+data->irrigation.irrigation*(ncft+NGRASS),config)+=eeq*PRIESTLEY_TAYLOR;
-  getoutputindex(output,CFT_TEMP,(stand->type->landusetype==GRASSLAND ? rmgrass(ncft) : rothers(ncft))+data->irrigation.irrigation*(ncft+NGRASS),config)+= climate->temp >= 5 ? climate->temp : 0;
-  getoutputindex(output,CFT_PREC,(stand->type->landusetype==GRASSLAND ? rmgrass(ncft) : rothers(ncft))+data->irrigation.irrigation*(ncft+NGRASS),config)+=climate->prec;
-  getoutputindex(output,CFT_SRAD,(stand->type->landusetype==GRASSLAND ? rmgrass(ncft) : rothers(ncft))+data->irrigation.irrigation*(ncft+NGRASS),config)+=climate->swdown;
+  getoutputindex(output,CFT_PET,(stand->type->landusetype==GRASSLAND ? rmgrass(ncft) : rothers_perennial(ncft))+data->irrigation.irrigation*(ncft+NGRASS),config)+=eeq*PRIESTLEY_TAYLOR;
+  getoutputindex(output,CFT_TEMP,(stand->type->landusetype==GRASSLAND ? rmgrass(ncft) : rothers_perennial(ncft))+data->irrigation.irrigation*(ncft+NGRASS),config)+= climate->temp >= 5 ? climate->temp : 0;
+  getoutputindex(output,CFT_PREC,(stand->type->landusetype==GRASSLAND ? rmgrass(ncft) : rothers_perennial(ncft))+data->irrigation.irrigation*(ncft+NGRASS),config)+=climate->prec;
+  getoutputindex(output,CFT_SRAD,(stand->type->landusetype==GRASSLAND ? rmgrass(ncft) : rothers_perennial(ncft))+data->irrigation.irrigation*(ncft+NGRASS),config)+=climate->swdown;
   foreachpft(pft, p, &stand->pftlist)
   {
     grass=pft->data;

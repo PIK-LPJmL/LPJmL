@@ -30,7 +30,7 @@ void update_double_harvest(Output *output,      /**< pointer to output */
   crop=pft->data;
   nnat=getnnat(npft,config);
   nirrig=getnirrig(ncft,config);
-  index=(pft->stand->type->landusetype==OTHERS) ? rothers(ncft) : pft->par->id-npft;
+  index=(pft->stand->type->landusetype==OTHERS_ANNUAL) ? rothers_annual(ncft) : pft->par->id-npft;
   if(crop->dh!=NULL)
   {
     if(output->syear[pft->par->id-npft+irrigation*ncft]>epsilon)

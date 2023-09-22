@@ -41,8 +41,8 @@ void harvest_crop(Output *output,      /**< Output data */
 
   nnat=getnnat(npft,config);
   nirrig=getnirrig(ncft,config);
-  if(stand->type->landusetype==OTHERS)
-    index=data->irrigation*nirrig+rothers(ncft);
+  if(stand->type->landusetype==OTHERS_ANNUAL)
+    index=data->irrigation*nirrig+rothers_annual(ncft);
   else
     index=pft->par->id-npft+data->irrigation*nirrig;
   if(config->residue_treatment<READ_RESIDUE_DATA)

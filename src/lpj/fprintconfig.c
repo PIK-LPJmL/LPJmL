@@ -390,13 +390,10 @@ void fprintconfig(FILE *file,          /**< File pointer to text output file */
       len+=fprintf(file,", ");
       len=fputstring(file,len,"intercropping",78);
     }
-    if (config->others_to_crop)
-    {
-      snprintf(s,STRING_LEN,"others to crop \"%s\" and \"%s\"",
-               config->pftpar[config->cft_tropic+npft].name,
-               config->pftpar[config->cft_temp+npft].name);
-      len=printsim(file,len,&count,s);
-    }
+    snprintf(s,STRING_LEN,"annual others to crop \"%s\" and \"%s\"",
+             config->pftpar[config->cft_tropic+npft].name,
+             config->pftpar[config->cft_temp+npft].name);
+    len=printsim(file,len,&count,s);
     if (config->cropsheatfrost)
     {
       len += fprintf(file, ", ");
@@ -468,13 +465,10 @@ void fprintconfig(FILE *file,          /**< File pointer to text output file */
       snprintf(s,STRING_LEN,"%s grazing",grazing_type[config->grazing]);
       len=fputstring(file,len,s,78);
     }
-    if(!config->others_to_crop)
-    {
-      len=fputstring(file,len,", ",78);
-      snprintf(s,STRING_LEN,"%s others grazing",grazing_type[config->grazing_others]);
-      count++;
-      len=fputstring(file,len,s,78);
-    }
+    len=fputstring(file,len,", ",78);
+    snprintf(s,STRING_LEN,"%s others grazing",grazing_type[config->grazing_others]);
+    count++;
+    len=fputstring(file,len,s,78);
     len=fputstring(file,len,", ",78);
     count++;
     snprintf(s,STRING_LEN,"%s crop PHU option",crop_phu_options[config->crop_phu_option]);

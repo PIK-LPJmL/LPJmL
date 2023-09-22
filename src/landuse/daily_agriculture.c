@@ -95,7 +95,7 @@ Real daily_agriculture(Stand *stand,                /**< [inout] stand pointer *
 
   foreachpft(pft,p,&stand->pftlist)
   {
-    index=(stand->type->landusetype==OTHERS) ? data->irrigation*nirrig+rothers(ncft) : pft->par->id-npft+data->irrigation*nirrig;
+    index=(stand->type->landusetype==OTHERS_ANNUAL) ? data->irrigation*nirrig+rothers_annual(ncft) : pft->par->id-npft+data->irrigation*nirrig;
     crop=pft->data;
     /* kill crop at frost events */
     if(config->cropsheatfrost && climate->tmin<(-5))
@@ -266,7 +266,7 @@ Real daily_agriculture(Stand *stand,                /**< [inout] stand pointer *
     runoff+=infil_perc_irr(stand,irrig_apply,&return_flow_b,npft,ncft,config);
     /* count irrigation events*/
     pft=getpft(&stand->pftlist,0);
-    index=(stand->type->landusetype==OTHERS) ? data->irrigation*nirrig+rothers(ncft) : pft->par->id-npft+data->irrigation*nirrig;
+    index=(stand->type->landusetype==OTHERS_ANNUAL) ? data->irrigation*nirrig+rothers_annual(ncft) : pft->par->id-npft+data->irrigation*nirrig;
     getoutputindex(output,CFT_IRRIG_EVENTS,index,config)++; /* id is consecutively counted over natural pfts, biomass, and the cfts; ids for cfts are from 12-23, that is why npft (=12) is distracted from id */
   }
 
@@ -274,7 +274,7 @@ Real daily_agriculture(Stand *stand,                /**< [inout] stand pointer *
 
   foreachpft(pft,p,&stand->pftlist)
   {
-    index=(stand->type->landusetype==OTHERS) ? data->irrigation*nirrig+rothers(ncft) : pft->par->id-npft+data->irrigation*nirrig;
+    index=(stand->type->landusetype==OTHERS_ANNUAL) ? data->irrigation*nirrig+rothers_annual(ncft) : pft->par->id-npft+data->irrigation*nirrig;
     cover_stand+=fpar(pft);
     /* calculate albedo and FAPAR of PFT */
     albedo_crop(pft, stand->soil.snowheight, stand->soil.snowfraction);
@@ -334,7 +334,7 @@ Real daily_agriculture(Stand *stand,                /**< [inout] stand pointer *
     }
     else
     {
-      index=(stand->type->landusetype==OTHERS) ? data->irrigation*(ncft+NGRASS)+rothers(ncft) : pft->par->id-npft+data->irrigation*(ncft+NGRASS);
+      index=(stand->type->landusetype==OTHERS_ANNUAL) ? data->irrigation*(ncft+NGRASS)+rothers_annual(ncft) : pft->par->id-npft+data->irrigation*(ncft+NGRASS);
       getoutputindex(output,GROWING_PERIOD,index,config)+=1.;
       getoutputindex(output,CFT_PET,index,config)+=eeq*PRIESTLEY_TAYLOR;
       getoutputindex(output,CFT_TEMP,index,config)+= climate->temp >= 5 ? climate->temp : 0;
@@ -366,7 +366,7 @@ Real daily_agriculture(Stand *stand,                /**< [inout] stand pointer *
         }
 #endif
 
-        index=(stand->type->landusetype==OTHERS) ? data->irrigation*nirrig+rothers(ncft) : pft->par->id-npft+data->irrigation*nirrig;
+        index=(stand->type->landusetype==OTHERS_ANNUAL) ? data->irrigation*nirrig+rothers_annual(ncft) : pft->par->id-npft+data->irrigation*nirrig;
         if(config->pft_output_scaled)
         {
           getoutputindex(output, CFT_CONV_LOSS_EVAP ,index,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap*stand->frac;
@@ -399,7 +399,7 @@ Real daily_agriculture(Stand *stand,                /**< [inout] stand pointer *
 
   /* calculate net irrigation requirements (NIR) for next days irrigation */
   if(data->irrigation && stand->pftlist.n>0) /* second element to avoid irrigation on just harvested fields */
-    calc_nir(stand,data,gp_stand,wet,eeq,config->others_to_crop);
+    calc_nir(stand,data,gp_stand,wet,eeq);
 
   getoutput(output,TRANSP,config)+=transp;
   stand->cell->balance.atransp+=transp;

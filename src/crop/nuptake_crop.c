@@ -50,7 +50,7 @@ Real nuptake_crop(Pft *pft,             /**< pointer to PFT data */
       rootdist_n[l]=pft->par->rootdist[l];
   nnat=getnnat(npft,config);
   nirrig=getnirrig(ncft,config);
-  index=(pft->stand->type->landusetype==AGRICULTURE) ? pft->par->id-npft : rothers(ncft);
+  index=(pft->stand->type->landusetype==AGRICULTURE) ? pft->par->id-npft : rothers_annual(ncft);
 
   crop=pft->data;
   croppar=pft->par->data;

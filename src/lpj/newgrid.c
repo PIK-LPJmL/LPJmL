@@ -31,7 +31,7 @@ static Cell *newgrid2(Config *config,          /* Pointer to LPJ configuration *
 {
   Cell *grid;
   Stand *stand;
-  int i,n,l,j,data;
+  int i,n,l,data;
   int cft;
   Celldata celldata;
   Bool swap_restart;
@@ -369,22 +369,11 @@ static Cell *newgrid2(Config *config,          /* Pointer to LPJ configuration *
         grid[i].ml.fertilizer_nr = NULL;
         grid[i].ml.manure_nr = NULL;
       }
-      grid[i].ml.irrig_system=new(Irrig_system);
-      checkptr(grid[i].ml.irrig_system);
+      grid[i].ml.irrig_system=newirrigsystem(ncft,config->nagtree);
+      if(grid[i].ml.irrig_system==NULL)
+        return NULL;
       grid[i].ml.residue_on_field=newlandfrac(ncft,config->nagtree);
       checkptr(grid[i].ml.residue_on_field);
-      grid[i].ml.irrig_system->crop=newvec(IrrigationType,ncft);
-      grid[i].ml.irrig_system->ag_tree=newvec(IrrigationType,config->nagtree);
-      checkptr(grid[i].ml.irrig_system->crop);
-
-      for(j=0;j<ncft;j++)
-        grid[i].ml.irrig_system->crop[j]=NOIRRIG;
-      for(j=0;j<NGRASS;j++)
-        grid[i].ml.irrig_system->grass[j]=NOIRRIG;
-      for(j=0;j<config->nagtree;j++)
-        grid[i].ml.irrig_system->ag_tree[j]=NOIRRIG;
-      grid[i].ml.irrig_system->biomass_grass=grid[i].ml.irrig_system->biomass_tree=NOIRRIG;
-      grid[i].ml.irrig_system->woodplantation = NOIRRIG;
     }
     else
     {

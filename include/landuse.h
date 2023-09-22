@@ -18,14 +18,16 @@
 /* Definitions of datatypes */
 
 typedef enum {NATURAL,SETASIDE_RF,SETASIDE_IR,AGRICULTURE,MANAGEDFOREST,
-              GRASSLAND,OTHERS,BIOMASS_TREE,BIOMASS_GRASS,AGRICULTURE_TREE,AGRICULTURE_GRASS,WOODPLANTATION,KILL} Landusetype;
+              GRASSLAND,OTHERS_ANNUAL,OTHERS_PERENNIAL,BIOMASS_TREE,BIOMASS_GRASS,AGRICULTURE_TREE,AGRICULTURE_GRASS,WOODPLANTATION,KILL} Landusetype;
 
 typedef struct landuse *Landuse;
 
 typedef struct
 {
   Real *crop;
-  Real grass[NGRASS];
+  Real grassland;
+  Real others_annual;
+  Real others_perennial;
   Real biomass_grass;
   Real biomass_tree;
   Real *ag_tree;
@@ -36,7 +38,9 @@ typedef struct
 {
   IrrigationType *crop;
   IrrigationType *ag_tree;
-  IrrigationType grass[NGRASS];
+  IrrigationType grassland;
+  IrrigationType others_annual;
+  IrrigationType others_perennial;
   IrrigationType biomass_grass;
   IrrigationType biomass_tree;
   IrrigationType woodplantation;
@@ -99,15 +103,16 @@ typedef struct
 /* Definitions of macros */
 
 #define mixpool(pool1,pool2,frac1,frac2) pool1=(pool1*frac1+pool2*frac2)/(frac1+frac2)
-#define rothers(ncft) ncft
-#define rmgrass(ncft) (ncft+1)
-#define rbgrass(ncft) (ncft+2)
-#define rbtree(ncft) (ncft+3)
-#define rwp(ncft) (ncft+4)
-#define agtree(ncft,nwpt) (ncft+4+nwpt)
+#define rothers_annual(ncft) ncft
+#define rothers_perennial(ncft) (ncft+1)
+#define rmgrass(ncft) (ncft+2)
+#define rbgrass(ncft) (ncft+NGRASS)
+#define rbtree(ncft) (ncft+NGRASS+1)
+#define rwp(ncft) (ncft+NGRASS+NBIOMASSTYPE)
+#define agtree(ncft,nwpt) (ncft+NGRASS+NBIOMASSTYPE+nwpt)
 #define getnnat(npft,config) (npft-config->nbiomass-config->nagtree-config->nwft)
 #define getnirrig(ncft,config) (ncft+NGRASS+NBIOMASSTYPE+config->nagtree+config->nwptype)
-#define isagriculture(type) (type==AGRICULTURE || type==OTHERS || type==SETASIDE_RF || type==SETASIDE_IR || type==AGRICULTURE_TREE || type==AGRICULTURE_GRASS)
+#define isagriculture(type) (type==AGRICULTURE || type==OTHERS_ANNUAL || type==OTHERS_PERENNIAL || type==SETASIDE_RF || type==SETASIDE_IR || type==AGRICULTURE_TREE || type==AGRICULTURE_GRASS)
 
 /* Declaration of functions */
 
@@ -122,6 +127,7 @@ extern void freelandfrac(Landfrac [2]);
 extern Bool fwritelandfrac(FILE *,const Landfrac [2],int,int);
 extern void fprintlandfrac(FILE *,const Landfrac *,int,int);
 extern Bool freadlandfrac(FILE *,Landfrac [2],int,int,Bool);
+extern Irrig_system *newirrigsystem(int,int);
 extern Bool readlandfracmap(Landfrac *,const int [],int,const Real [],int *,int,int);
 extern Real landfrac_sum(const Landfrac [2],int,int,Bool);
 extern Real crop_sum_frac(Landfrac *,int,int,Real,Bool);
@@ -140,7 +146,7 @@ extern Stocks sowing_prescribe(Cell *,int,int,int,int,const Config *);
 extern Stocks sowing(Cell *,Real,int,int,int,int,const Config *);
 extern void deforest(Cell *,Real,Bool,int,Bool,Bool,int,int,Real,const Config *);
 extern Stocks woodconsum(Stand*,Real);
-extern void calc_nir(Stand *,Irrigation *,Real,Real [],Real,Bool);
+extern void calc_nir(Stand *,Irrigation *,Real,Real [],Real);
 extern Real rw_irrigation(Stand *,Real,const Real [],Real,const Config *);
 extern void irrig_amount_river(Cell *,const Config *);
 extern void irrig_amount(Stand *,Irrigation *,int,int,int,const Config *);

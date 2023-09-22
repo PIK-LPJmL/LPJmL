@@ -85,7 +85,6 @@
   "grass_harvest_options" : false,
   "prescribe_lsuha" : false,
   "grassonly" : false,
-  "others_to_crop" : false,             /* move PFT type others into PFT crop, maize for tropical, wheat for temperate */
   "grazing" : "default",                /* default grazing type, other options : "default", "mowing", "ext", "int", "livestock", "none" */
   "grazing_others" : "default",         /* default grazing type for others, other options : "default", "mowing", "ext", "int", "livestock", "none" */
   "crop_phu_option" : "new",

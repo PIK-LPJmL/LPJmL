@@ -18,14 +18,14 @@
 #include "agriculture.h"
 #include "grassland.h"
 
-const char *grassland_names[NGRASS]={"others","grassland"};
+const char *grassland_names[NGRASS]={"annual others","perennial others","grassland"};
 
 Standtype grassland_stand={GRASSLAND,"grassland",new_grassland,
                            free_agriculture,fwrite_grassland,
                            fread_grassland,fprint_grassland,
                            daily_grassland,annual_grassland,dailyfire};
 
-Standtype others_stand={OTHERS,"others",new_grassland,
-                        free_agriculture,fwrite_grassland,
-                        fread_grassland,fprint_grassland,
-                        daily_grassland,annual_grassland,dailyfire};
+Standtype others_perennial_stand={OTHERS_PERENNIAL,"others perennial",new_grassland,
+                                 free_agriculture,fwrite_grassland,
+                                 fread_grassland,fprint_grassland,
+                                 daily_grassland,annual_grassland,dailyfire};
