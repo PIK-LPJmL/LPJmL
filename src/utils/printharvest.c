@@ -55,7 +55,6 @@ int main(int argc,char **argv)
   FILE *file,*frac_file;
   int i,j,n,index,cell,year,harvest_index;
   float harvest,lon,lat,frac;
-  Real scale;
   Real harvest_total;
   Landfrac *harvest_sum;
   initconfig(&config);
@@ -285,6 +284,8 @@ int main(int argc,char **argv)
           harvest_sum[i].biomass_tree+=harvest*area[cell];
       }
       if(config.nwptype)
+      {
+        harvest_sum[i].woodplantation=0;
         for(cell=0;cell<n;cell++)
         {
           fread_data(file,&harvest,harvest_index);
@@ -296,6 +297,7 @@ int main(int argc,char **argv)
           else
             harvest_sum[i].woodplantation+=harvest*area[cell];
         }
+      }
       for(j=0;j<config.nagtree;j++)
       {
         harvest_sum[i].ag_tree[j]=0;
@@ -305,7 +307,7 @@ int main(int argc,char **argv)
           if(!config.pft_output_scaled)
           {
             fread_data(frac_file,&frac,index);
-            harvest_sum[i].woodplantation+=harvest*area[cell]*frac;
+            harvest_sum[i].ag_tree[j]+=harvest*area[cell]*frac;
           }
           else
             harvest_sum[i].ag_tree[j]+=harvest*area[cell];
@@ -324,11 +326,11 @@ int main(int argc,char **argv)
       printf(",%g",(harvest_sum[0].ag_tree[i]+harvest_sum[1].ag_tree[i]));
       harvest_total+=harvest_sum[0].ag_tree[i]+harvest_sum[1].ag_tree[i];
     }
-    printf(",%g",(harvest_sum[0].others_annual+harvest_sum[1].others_annual)*scale);
+    printf(",%g",(harvest_sum[0].others_annual+harvest_sum[1].others_annual));
     harvest_total+=harvest_sum[0].others_annual+harvest_sum[1].others_annual;
-    printf(",%g",(harvest_sum[0].others_perennial+harvest_sum[1].others_perennial)*scale);
+    printf(",%g",(harvest_sum[0].others_perennial+harvest_sum[1].others_perennial));
     harvest_total+=harvest_sum[0].others_perennial+harvest_sum[1].others_perennial;
-    printf(",%g",(harvest_sum[0].grassland+harvest_sum[1].grassland)*scale);
+    printf(",%g",(harvest_sum[0].grassland+harvest_sum[1].grassland));
     harvest_total+=harvest_sum[0].grassland+harvest_sum[1].grassland;
     printf(",%g",(harvest_sum[0].biomass_grass+harvest_sum[1].biomass_grass));
     harvest_total+=harvest_sum[0].biomass_grass+harvest_sum[1].biomass_grass;
