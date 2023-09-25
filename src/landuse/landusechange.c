@@ -636,6 +636,7 @@ void set_irrigsystem(Stand *stand,          /**< stand pointer */
           data->irrig_system=stand->cell->ml.irrig_system->others_annual;
       if(!data->irrigation)
         data->irrig_system=NOIRRIG;
+      break;
     case AGRICULTURE_TREE: case AGRICULTURE_GRASS:
       if(data->irrigation && data->irrig_system!=stand->cell->ml.irrig_system->ag_tree[data->pft_id-npft+config->nagtree])
       {
