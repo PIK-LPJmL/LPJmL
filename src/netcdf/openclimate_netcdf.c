@@ -18,20 +18,19 @@
 
 #if defined(USE_NETCDF) || defined(USE_NETCDF4)
 #include <netcdf.h>
-#define error(var,rc) if(rc) {if(isroot(*config))fprintf(stderr,"ERROR403: Cannot read '%s' in '%s': %s.\n",var,filename,nc_strerror(rc)); free_netcdf(file->ncid); return TRUE;}
+#define error(var,rc) if(rc) {if(isroot(*config))fprintf(stderr,"ERROR403: Cannot read '%s' in '%s': %s.\n",var,name,nc_strerror(rc)); free_netcdf(file->ncid); return TRUE;}
 #endif
 
 Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
-                        const char *filename, /**< filename */
-                        const char *time_name,/**< time name or NULL */
-                        const char *var,      /**< variable name or NULL */
-                        const char *var_units,/**< unit of variable or NULL */
+                        List **map,           /**< pointer to map or NULL */
+                        const char *name,     /**< filename */
+                        const Filename *filename, /**< filename properties */
                         const char *units,    /**< units or NULL */
                         const Config *config  /**< LPJ configuration */
                        )                      /** \return TRUE on error */
 {
 #if defined(USE_NETCDF) || defined(USE_NETCDF4)
-  char *s,*c,*unit,*name;
+  char *s,*c,*unit,*s2;
   int rc,var_id,time_id,ndims,*dimids;
   int *time;
   int m=0,d=0,time_diff;
@@ -39,23 +38,23 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
   size_t len,time_len;
   Bool isopen,isdim;
   file->isopen=FALSE;
-  if(filename==NULL || file==NULL)
+  if(name==NULL || file==NULL)
     return TRUE;
-  rc=open_netcdf(filename,&file->ncid,&isopen);
+  rc=open_netcdf(name,&file->ncid,&isopen);
   if(rc)
   {
     fprintf(stderr,"ERROR409: Cannot open '%s': %s.\n",
-            filename,nc_strerror(rc));
+            name,nc_strerror(rc));
     return TRUE;
   }
-  if(time_name==NULL)
+  if(filename->time==NULL)
   {
     rc=nc_inq_varid(file->ncid,"time",&var_id);
     if(rc)
       rc=nc_inq_varid(file->ncid,"TIME",&var_id);
   }
   else
-    rc=nc_inq_varid(file->ncid,time_name,&var_id);
+    rc=nc_inq_varid(file->ncid,filename->time,&var_id);
   if(rc)  /* time axis not found */
     file->time_step=MISSING_TIME;
   else
@@ -65,7 +64,7 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
     if(ndims!=1)
     {
       fprintf(stderr,"ERROR408: Invalid number %d of dimensions for time in '%s', must be 1.\n",
-              ndims,filename);
+              ndims,name);
       free_netcdf(file->ncid);
       return TRUE;
     }
@@ -97,7 +96,7 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
         if(rc)
         {
           fprintf(stderr,"ERROR417: Cannot read time in '%s': %s.\n",
-                  filename,nc_strerror(rc));
+                  name,nc_strerror(rc));
           free(time);
           free_netcdf(file->ncid);
           free(s);
@@ -125,7 +124,7 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
         if(rc)
         {
           fprintf(stderr,"ERROR417: Cannot read time in '%s': %s.\n",
-                  filename,nc_strerror(rc));
+                  name,nc_strerror(rc));
           free(date);
           free_netcdf(file->ncid);
           free(s);
@@ -136,20 +135,20 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
       }
       else
       {
-        name=malloc(len+1);
-        if(name==NULL)
+        s2=malloc(len+1);
+        if(s2==NULL)
         {
           printallocerr("name");
           free(s);
           free_netcdf(file->ncid);
           return TRUE;
         }
-        if(sscanf(s,"%s since %d",name,&file->firstyear)!=2)
+        if(sscanf(s,"%s since %d",s2,&file->firstyear)!=2)
         {
           fprintf(stderr,"ERROR416: No start year in units '%s' in '%s'.\n",
-                  s,filename);
+                  s,name);
           free(s);
-          free(name);
+          free(s2);
           free_netcdf(file->ncid);
           return TRUE;
         }
@@ -158,7 +157,7 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
             || m != 1 || d != 1)
         {
           fprintf(stderr,"WARNING407: Relative time axis in '%s' appears not to start at Jan 1st, dates might be parsed wrong.\n",
-                  filename);
+                  name);
         }
 
         time=newvec(int,time_len);
@@ -166,7 +165,7 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
         {
           printallocerr("time");
           free_netcdf(file->ncid);
-          free(name);
+          free(s2);
           free(s);
           return TRUE;
         }
@@ -174,9 +173,9 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
         if(rc)
         {
           fprintf(stderr,"ERROR417: Cannot read time in '%s': %s.\n",
-                  filename,nc_strerror(rc));
+                  name,nc_strerror(rc));
           free(time);
-          free(name);
+          free(s2);
           free_netcdf(file->ncid);
           free(s);
           return TRUE;
@@ -219,9 +218,9 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
               time_diff=time[1]-time[0];
             if(time_diff<24)
             {
-              fprintf(stderr,"ERROR437: Sub-daily time step %dh not allowed '%s'.\n",
-                      time_diff,filename);
-              free(name);
+              fprintf(stderr,"ERROR437: Sub-daily time step %dh not allowed in '%s'.\n",
+                      time_diff,name);
+              free(s2);
               free(time);
               free_netcdf(file->ncid);
               free(s);
@@ -234,14 +233,14 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
         else
         {
           fprintf(stderr,"ERROR432: Invalid time unit '%s' in '%s'.\n",
-                  name,filename);
-          free(name);
+                  s2,name);
+          free(s2);
           free(time);
           free_netcdf(file->ncid);
           free(s);
           return TRUE;
         }
-        free(name);
+        free(s2);
         free(time);
         if(!nc_inq_attlen(file->ncid, var_id,"calendar",&len))
         {
@@ -279,7 +278,7 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
       {
         free(s);
         fprintf(stderr,"ERROR418: Cannot read time format in '%s': %s.\n",
-                filename,nc_strerror(rc));
+                name,nc_strerror(rc));
         free_netcdf(file->ncid);
         return TRUE;
       }
@@ -296,7 +295,7 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
       {
         free(s);
         free(unit);
-        fprintf(stderr,"ERROR419: Cannot detect first year in '%s'.\n",filename);
+        fprintf(stderr,"ERROR419: Cannot detect first year in '%s'.\n",name);
         free_netcdf(file->ncid);
         return TRUE;
       }
@@ -310,7 +309,7 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
       else
       {
         free(unit);
-        fprintf(stderr,"ERROR420: Cannot detect unit in '%s'.\n",filename);
+        fprintf(stderr,"ERROR420: Cannot detect unit in '%s'.\n",name);
         free_netcdf(file->ncid);
         return TRUE;
       }
@@ -337,12 +336,12 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
       file->n=config->ngridcell;
       break;
   }
-  if(getvar_netcdf(file,filename,var,var_units,units,config))
+  if(getvar_netcdf(file,name,filename->var,filename->unit,units,config))
   {
     free_netcdf(file->ncid);
     return TRUE;
   }
-  if(getlatlon_netcdf(file,filename,config))
+  if(getlatlon_netcdf(file,name,config))
   {
     free_netcdf(file->ncid);
     return TRUE;
@@ -353,7 +352,7 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
     if(ndims!=2 && ndims!=3)
     {
       fprintf(stderr,"ERROR408: Invalid number of dimensions %d in '%s', must be 2 or 3.\n",
-              ndims,filename);
+              ndims,name);
       free_netcdf(file->ncid);
       return TRUE;
     }
@@ -364,7 +363,7 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
     if(ndims!=3 && ndims!=4)
     {
       fprintf(stderr,"ERROR408: Invalid number of dimensions %d in '%s', must be 3 or 4.\n",
-              ndims,filename);
+              ndims,name);
       free_netcdf(file->ncid);
       return TRUE;
     }
@@ -385,6 +384,12 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
   }
   else
     file->var_len=1;
+  if(map!=NULL)
+  {
+    *map=readmap_netcdf(file->ncid,(filename->map==NULL) ? MAP_NAME : filename->map);
+    if(*map==NULL & filename->map!=NULL)
+      fprintf(stderr,"WARNING409: Missing or invalid map '%s' in '%s'.\n",filename->map,name);
+  }
   file->isopen=TRUE;
   return FALSE;
 #else

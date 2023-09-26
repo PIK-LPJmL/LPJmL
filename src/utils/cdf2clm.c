@@ -15,13 +15,35 @@
 #include "lpj.h"
 
 #ifdef USE_UDUNITS
-#define USAGE "Usage: %s [-v] [-units unit] [-var name] [-time name] [-o filename] [-scale factor] [-id s] [-version v] [-float] gridfile netcdffile ...\n"
+#define USAGE "Usage: %s [-v] [-units unit] [-var name] [-time name] [-map name] [-json] [-o filename] [-scale factor] [-id s] [-version v] [-float] gridfile netcdffile ...\n"
 #else
-#define USAGE "Usage: %s [-v] [-var name] [-o filename] [-scale factor] [-id s] [-version v] [-float] gridfile netcdffile ...\n"
+#define USAGE "Usage: %s [-v] [-var name] [-o filename] [-time name] [-map name] [-json] [-scale factor] [-id s] [-version v] [-float] gridfile netcdffile ...\n"
 #endif
 
 #if defined(USE_NETCDF) || defined(USE_NETCDF4)
 #include <netcdf.h>
+
+static void printjson(const char *filename,const char *arglist,const Header *header,
+                      List *map,const char *map_name,const char *id,int version)
+{
+  FILE *file;
+  char *json_filename;
+  json_filename=malloc(strlen(filename)+strlen(".json")+1);
+  if(json_filename==NULL)
+  {
+    printallocerr("filename");
+    return;
+  }
+  strcat(strcpy(json_filename,filename),".json");
+  file=fopen(json_filename,"w");
+  if(file==NULL)
+  {
+    printfcreateerr(json_filename);
+    return;
+  }
+  fprintjson(file,filename,arglist,header,map,map_name,CLM,id,FALSE,version);
+  fclose(file);
+} /* of 'printjson' */
 
 static void printindex(size_t i,Time time,size_t var_len)
 {
@@ -310,24 +332,27 @@ int main(int argc,char **argv)
   Coordfile coordfile;
   Climatefile climate;
   Config config;
-  char *units,*var,*outname,*endptr,*time_name;
+  char *units,*outname,*endptr;
   float scale,*data;
-  Filename coord_filename;
+  Filename coord_filename,filename;
   Coord *coords;
   Header header;
   FILE *file;
   int i,j,k,year,version;
   short *s;
-  Bool isfloat,verbose;
+  Bool isfloat,verbose,isjson;
+  List *map=NULL;
   Time time;
   size_t var_len;
-  char *id;
+  char *id,*arglist;
   /* set default values */
+  filename.var=NULL;
+  filename.map=MAP_NAME;
+  filename.time=NULL;
+  filename.unit=NULL;
   units=NULL;
-  var=NULL;
-  time_name=NULL;
   scale=1;
-  isfloat=verbose=FALSE;
+  isfloat=verbose=isjson=FALSE;
   outname="out.clm"; /* default file name for output */
   id=LPJ_CLIMATE_HEADER;
   version=LPJ_CLIMATE_VERSION;
@@ -344,7 +369,7 @@ int main(int argc,char **argv)
                  USAGE,argv[0]);
           return EXIT_FAILURE;
         }
-        var=argv[++i];
+        filename.var=argv[++i];
       }
       else if(!strcmp(argv[i],"-time"))
       {
@@ -354,7 +379,7 @@ int main(int argc,char **argv)
                  USAGE,argv[0]);
           return EXIT_FAILURE;
         }
-        time_name=argv[++i];
+        filename.time=argv[++i];
       }
 #ifdef USE_UDUNITS
       else if(!strcmp(argv[i],"-units"))
@@ -388,8 +413,20 @@ int main(int argc,char **argv)
         }
         id=argv[++i];
       }
+      else if(!strcmp(argv[i],"-map"))
+      {
+        if(argc==i+1)
+        {
+          fprintf(stderr,"Missing argument after option '-map'.\n"
+                 USAGE,argv[0]);
+          return EXIT_FAILURE;
+        }
+        filename.map=argv[++i];
+      }
       else if(!strcmp(argv[i],"-float"))
         isfloat=TRUE;
+      else if(!strcmp(argv[i],"-json"))
+        isjson=TRUE;
       else if(!strcmp(argv[i],"-v"))
         verbose=TRUE;
       else if(!strcmp(argv[i],"-scale"))
@@ -478,7 +515,7 @@ int main(int argc,char **argv)
   fwriteheader(file,&header,id,version);
   for(j=i+1;j<argc;j++)
   {
-    if(openclimate_netcdf(&climate,argv[j],time_name,var,NULL,units,&config))
+    if(openclimate_netcdf(&climate,(map==NULL) ? NULL : &map,argv[j],&filename,units,&config))
     {
       fprintf(stderr,"Error opening '%s'.\n",argv[j]);
       return EXIT_FAILURE;
@@ -595,6 +632,12 @@ int main(int argc,char **argv)
     header.nbands*=header.nstep;
   fwriteheader(file,&header,id,version);
   fclose(file);
+  if(isjson)
+  {
+    arglist=catstrvec(argv,argc);
+    printjson(outname,arglist,&header,map,filename.map,id,version);
+  }
+
   return EXIT_SUCCESS;
 #else
   fprintf(stderr,"ERROR401: NetCDF is not supported in this version of %s.\n",argv[0]);

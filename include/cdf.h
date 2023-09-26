@@ -121,9 +121,9 @@ extern Bool create1_netcdf(Netcdf *,const char *,const char *,
 extern Bool create_netcdf(Netcdf *,const char *,const char *,
                           const char *,const char *,Type,int,int,
                           const Coord_array *,const Config *);
-extern Bool openclimate_netcdf(Climatefile *,const char *,const char *,const char *,
-                               const char *,const char *,const Config *);
-extern Bool mpi_openclimate_netcdf(Climatefile *,const Filename *,
+extern Bool openclimate_netcdf(Climatefile *,List **,const char *,const Filename *,const char *,
+                               const Config *);
+extern Bool mpi_openclimate_netcdf(Climatefile *,List **,const Filename *,
                                    const char *,const Config *);
 extern Bool create_pft_netcdf(Netcdf *,const char *,int,int,int,const char *,
                               const char *,const char *,Type,int,int,
@@ -145,9 +145,9 @@ extern Bool write_short_netcdf(const Netcdf *,const short[],int,int);
 extern Bool write_pft_float_netcdf(const Netcdf *,const float[],int,int,int);
 extern Bool write_pft_short_netcdf(const Netcdf *,const short[],int,int,int);
 extern void freecoordarray(Coord_array *);
-extern Bool openfile_netcdf(Climatefile *,const Filename *,
+extern Bool openfile_netcdf(Climatefile *,List **,const Filename *,
                             const char *,const Config *);
-extern Bool opendata_netcdf(Climatefile *,const Filename *,
+extern Bool opendata_netcdf(Climatefile *,List **,const Filename *,
                      const char *,const Config *);
 extern Bool readdata_netcdf(const Climatefile *,Real *,const Cell *,
                             int,const Config *);
@@ -180,6 +180,7 @@ extern void closeinput(Infile *);
 extern int open_netcdf(const char *,int *,Bool *);
 extern void free_netcdf(int);
 extern Bool checkcoord(const size_t *,int,const Coord *,const Climatefile *);
+extern List *readmap_netcdf(int,const char *);
 
 #ifdef USE_MPI
 extern Bool mpi_write_netcdf(const Netcdf *,void *,MPI_Datatype,int,int,

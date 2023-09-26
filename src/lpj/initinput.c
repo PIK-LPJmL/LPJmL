@@ -19,7 +19,8 @@
 Bool initinput(Input *input,        /**< Input data */
                const Cell grid[],   /**< LPJ grid */
                int npft,            /**< number of natural PFTs */
-               const Config *config /**< LPJ configuration */
+               int ncft,            /**< number of crop PFTs */
+               Config *config       /**< LPJ configuration */
               )                     /** \return TRUE on error */
 {
   if((input->climate=initclimate(grid,config))==NULL)
@@ -33,7 +34,7 @@ Bool initinput(Input *input,        /**< Input data */
     input->extflow=NULL;
   if(config->withlanduse!=NO_LANDUSE)
   {
-    if((input->landuse=initlanduse(config))==NULL)
+    if((input->landuse=initlanduse(npft,ncft,config))==NULL)
       return TRUE;
   }
   else

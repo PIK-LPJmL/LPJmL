@@ -89,7 +89,7 @@ Bool openclimate(Climatefile *file,        /**< pointer to climate file */
         s=malloc(count+1);
         check(s);
         snprintf(s,count+1,file->filename,file->firstyear);
-        openclimate_netcdf(file,s,filename->time,filename->var,filename->unit,units,config);
+        openclimate_netcdf(file,NULL,s,filename,units,config);
         free(s);
       }
 #ifdef USE_MPI
@@ -120,7 +120,7 @@ Bool openclimate(Climatefile *file,        /**< pointer to climate file */
     }
     else
     {
-      if(mpi_openclimate_netcdf(file,filename,units,config))
+      if(mpi_openclimate_netcdf(file,NULL,filename,units,config))
         return TRUE;
       if(file->time_step==MISSING_TIME)
       {
@@ -144,7 +144,7 @@ Bool openclimate(Climatefile *file,        /**< pointer to climate file */
       return FALSE;
     }
   }
-  if((file->file=openinputfile(&header,&file->swap,
+  if((file->file=openinputfile(&header,NULL,&file->swap,
                                filename,
                                headername,
                                &version,&offset,TRUE,config))==NULL)

@@ -17,6 +17,7 @@
 #include "lpj.h"
 
 FILE *openinputfile(Header *header,           /**< [out] pointer to file header */
+                    List **map,               /**< map array or NULL */
                     Bool *swap,               /**< [out] byte order has to be changed (TRUE/FALSE) */
                     const Filename *filename, /**< [in]  file name */
                     String headername,        /**< [out] clm file header string */
@@ -44,7 +45,7 @@ FILE *openinputfile(Header *header,           /**< [out] pointer to file header 
     header->cellsize_lon=(float)config->resolution.lon;
     header->cellsize_lat=(float)config->resolution.lat;
     /* open description file */
-    file=openmetafile(header,NULL,NULL,swap,offset,filename->name,isroot(*config));
+    file=openmetafile(header,map,filename->map,swap,offset,filename->name,isroot(*config));
     if(file==NULL)
     {
       if(isroot(*config))
@@ -83,6 +84,8 @@ FILE *openinputfile(Header *header,           /**< [out] pointer to file header 
     }
     return file;
   }
+  if(map!=NULL)
+    *map=NULL;
   *offset=0; /* no additional offset in CLM file */
   if((file=fopen(filename->name,"rb"))==NULL)
   {

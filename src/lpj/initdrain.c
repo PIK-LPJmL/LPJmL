@@ -256,7 +256,7 @@ static Bool initriver(Cell grid[],Config *config)
   else
   {
 
-    if((drainage.file=openinputfile(&header,&drainage.swap,&config->drainage_filename,
+    if((drainage.file=openinputfile(&header,NULL,&drainage.swap,&config->drainage_filename,
                                     headername,&version,&offset,FALSE,config))==NULL)
       return TRUE;
     if(version>=3 && header.datatype!=LPJ_INT)

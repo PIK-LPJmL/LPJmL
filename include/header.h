@@ -147,7 +147,7 @@ extern Bool freadrestartheader(FILE *,Restartheader *,Bool);
 extern Bool fwriterestartheader(FILE *,const Restartheader *);
 extern Bool freadanyheader(FILE *,Header *,Bool *,String,int *,Bool);
 extern size_t headersize(const char *,int);
-extern FILE *openinputfile(Header *, Bool *,const Filename *,
+extern FILE *openinputfile(Header *,List **, Bool *,const Filename *,
                            String, int *,size_t *,Bool,const Config *);
 extern FILE *openmetafile(Header *,List **,const char *,Bool *,size_t *,const char *,Bool);
 extern char *getfilefrommeta(const char *,Bool);

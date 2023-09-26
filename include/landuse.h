@@ -116,7 +116,7 @@ typedef struct
 
 /* Declaration of functions */
 
-extern Landuse initlanduse(const Config *);
+extern Landuse initlanduse(int,int,Config *);
 extern void freelanduse(Landuse,const Config *);
 extern Bool getintercrop(const Landuse);
 extern Landfrac *newlandfrac(int,int);
@@ -157,7 +157,8 @@ extern Bool fwrite_irrigation(FILE *,const Irrigation *);
 extern void fprint_irrigation(FILE *,const Irrigation *,const Pftpar *);
 extern Bool fread_irrigation(FILE *,Irrigation *,Bool);
 extern Harvest harvest_stand(Output *,Stand *,Real,const Config *);
-extern int *scancftmap(LPJfile *,int *,const char *,Bool,int,int,const Config *);
+extern int *scancftmap(LPJfile *,int *,const char *,Bool,Bool,int,int,const Config *);
+extern int *defaultcftmap(int *,const char *,Bool,int,int,const Config *);
 extern int *fscanagtreemap(LPJfile *,const char *,int,const Config *);
 extern Bool fscanmowingdays(LPJfile *,Config *);
 extern void tillage(Soil *, Real);
@@ -168,10 +169,13 @@ extern void update_double_harvest(Output *,Pft *,Bool,int,int,int,const Config *
 extern Bool isirrigevent(const Stand *);
 extern int fertday_biomass(const Cell *,const Config *);
 extern void fertilize_tree(Stand *,Real,Real,int,const Config *);
-extern void setotherstocrop(void);
 extern void output_gbw(Output *,const Stand *,Real,Real,Real,Real,
                        const Real [LASTLAYER],const Real [LASTLAYER],Real,Real,int,
                        Bool,const Config *);
+extern void cmplandusemap(const char *,const int *,int,const char *,const int *,int,int,int,const Config *);
+extern const char *getcftname(int,int,int,const Config *);
+extern int *getcftmap(const List *,const char *,Bool,int,int,const Config *);
+extern void getmap(List *,const char *,const char *,Bool,int **,int *,int,int,Config *);
 
 /* Declaration of variables */
 

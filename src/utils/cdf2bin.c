@@ -222,9 +222,10 @@ int main(int argc,char **argv)
 #if defined(USE_NETCDF) || defined(USE_NETCDF4)
   Coordfile coordfile;
   Filename coord_filename;
+  Filename filename;
   Climatefile data;
   Config config;
-  char *units,*var,*outname,*endptr,*out_json,*arglist;
+  char *units,*outname,*endptr,*out_json,*arglist;
   Coord *grid;
   Intcoord intcoord;
   FILE *file;
@@ -233,8 +234,11 @@ int main(int argc,char **argv)
   Bool swap,verbose,isclm,isbyte,isjson;
   Header header;
   isbyte=swap=verbose=isclm=isjson=FALSE;
+  filename.var=NULL;
+  filename.map=NULL;
+  filename.time=NULL;
+  filename.unit=NULL;
   units=NULL;
-  var=NULL;
   outname="out.bin"; /* default file name for output */
   cellsize_lon=cellsize_lat=0.5;      /* default cell size */
   initconfig(&config);
@@ -260,7 +264,7 @@ int main(int argc,char **argv)
                  USAGE,argv[0]);
           return EXIT_FAILURE;
         }
-        var=argv[++i];
+        filename.var=argv[++i];
       }
 #ifdef USE_UDUNITS
       else if(!strcmp(argv[i],"-units"))
@@ -390,7 +394,7 @@ int main(int argc,char **argv)
   {
     if(verbose)
       printf("%s\n",argv[j]); 
-    if(openclimate_netcdf(&data,argv[j],NULL,var,NULL,units,&config))
+    if(openclimate_netcdf(&data,NULL,argv[j],&filename,units,&config))
     {
       fprintf(stderr,"Error opening '%s'.\n",argv[j]);
       return EXIT_FAILURE;

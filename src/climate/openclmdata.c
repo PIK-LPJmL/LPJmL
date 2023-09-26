@@ -17,6 +17,7 @@
 #include "lpj.h"
 
 Bool openclmdata(Climatefile *file,        /**< pointer to file */
+                 List **map,               /**< poinzter to map or NULL */
                  const Filename *filename, /**< filename */
                  const char *name,         /**< name of data */
                  Type datatype,            /**< datatype for version 2 files */
@@ -29,7 +30,7 @@ Bool openclmdata(Climatefile *file,        /**< pointer to file */
   String headername;
   int version;
   size_t offset,filesize;
-  if((file->file=openinputfile(&header,&file->swap,
+  if((file->file=openinputfile(&header,map,&file->swap,
                                filename,headername,
                                &version,&offset,TRUE,config))==NULL)
   {

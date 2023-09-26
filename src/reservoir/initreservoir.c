@@ -48,7 +48,7 @@ static Bool initreservoir2(Cell grid[],   /**< LPJ grid */
     grid[cell].elevation=(int)data;
   }
   closeinput(&input);
-  if((file=openinputfile(&header,&swap,&config->reservoir_filename,
+  if((file=openinputfile(&header,NULL,&swap,&config->reservoir_filename,
                          headername,
                          &version,&offset,TRUE,config))==NULL)
     return TRUE;
