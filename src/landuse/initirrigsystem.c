@@ -1,6 +1,6 @@
 /**************************************************************************************/
 /**                                                                                \n**/
-/**                  i  n  i  t   i  r  r  i  g  s  y  s  t  e  m  .  c            \n**/
+/**                  i  n  i  t  i  r  r  i  g  s  y  s  t  e  m  .  c             \n**/
 /**                                                                                \n**/
 /**     C implementation of LPJmL                                                  \n**/
 /**                                                                                \n**/
@@ -13,12 +13,13 @@
 /** Contact: https://github.com/PIK-LPJmL/LPJmL                                    \n**/
 /**                                                                                \n**/
 /**************************************************************************************/
+
 #include "lpj.h"
 
-void initirrigsystem(Irrig_system *irrig_system,
-                     IrrigationType irrig,
-                     int ncft,   /**< number of crop PFTs */
-                     int nagtree /**< number of agricultural trees */
+void initirrigsystem(Irrig_system *irrig_system, /**< pointer to irrigation system */
+                     IrrigationType irrig,       /**< irrigation type to initialize with */
+                     int ncft,                   /**< number of crop PFTs */
+                     int nagtree                 /**< number of agricultural trees */
                     )
 {
   int j;
