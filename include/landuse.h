@@ -183,5 +183,6 @@ extern void getmap(List *,const char *,const char *,Bool,int **,int *,int,int,Co
 /* Declaration of variables */
 
 extern const char *biomass_names[NBIOMASSTYPE];
+extern const char *fallow_names[1];
 
 #endif
