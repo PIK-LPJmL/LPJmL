@@ -458,21 +458,14 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
       soiltype=-1;
     for(i=0;i<WIRRIG;i++)
     {
-      initlandfracitem(grid[cell].ml.landfrac+i,ncft,config->nagtree);
+      initlandfracitem(grid[cell].ml.landfrac+i,0,ncft,config->nagtree);
       /* read cropfrac from 32 bands or rain-fed cropfrac from 64 bands input */
       if(landuse->landuse.var_len!=4*config->landusemap_size || i<1)
       {
         if(i>0 && !grid[cell].skip)
         {
-          for(j=0;j<ncft;j++)
-            grid[cell].ml.irrig_system->crop[j]=grid[cell].ml.manage.par->default_irrig_system; /*default national irrigation system (Rohwer & Gerten 2007)*/
-          grid[cell].ml.irrig_system->grassland=grid[cell].ml.manage.par->default_irrig_system;
-          grid[cell].ml.irrig_system->others_annual=grid[cell].ml.manage.par->default_irrig_system;
-          grid[cell].ml.irrig_system->others_perennial=grid[cell].ml.manage.par->default_irrig_system;
-          for(j=0;j<config->nagtree;j++)
-            grid[cell].ml.irrig_system->ag_tree[j]=grid[cell].ml.manage.par->default_irrig_system;
-          grid[cell].ml.irrig_system->biomass_grass=grid[cell].ml.manage.par->default_irrig_system;
-          grid[cell].ml.irrig_system->woodplantation = grid[cell].ml.manage.par->default_irrig_system;
+          /*default national irrigation system (Rohwer & Gerten 2007)*/
+          initirrigsystem(grid[cell].ml.irrig_system,grid[cell].ml.manage.par->default_irrig_system,ncft,config->nagtree);
         }
         if(readlandfracmap(grid[cell].ml.landfrac+i,config->landusemap,
                         config->landusemap_size,data,&count,ncft,config->nwptype))
@@ -549,77 +542,40 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
         for (j = 0; j < ncft; j++)
         {
           grid[cell].ml.landfrac[0].crop[j] += grid[cell].ml.landfrac[1].crop[j];
-          grid[cell].ml.landfrac[1].crop[j] = 0;
-          grid[cell].ml.irrig_system->crop[j] = NOIRRIG;
         }
         grid[cell].ml.landfrac[0].grassland += grid[cell].ml.landfrac[1].grassland;
-        grid[cell].ml.landfrac[1].grassland = 0;
-        grid[cell].ml.irrig_system->grassland = NOIRRIG;
         grid[cell].ml.landfrac[0].others_annual += grid[cell].ml.landfrac[1].others_annual;
-        grid[cell].ml.landfrac[1].others_annual = 0;
-        grid[cell].ml.irrig_system->others_annual = NOIRRIG;
         grid[cell].ml.landfrac[0].others_perennial += grid[cell].ml.landfrac[1].others_perennial;
-        grid[cell].ml.landfrac[1].others_perennial = 0;
-        grid[cell].ml.irrig_system->others_perennial = NOIRRIG;
         grid[cell].ml.landfrac[0].biomass_grass += grid[cell].ml.landfrac[1].biomass_grass;
-        grid[cell].ml.landfrac[1].biomass_grass = 0;
-        grid[cell].ml.irrig_system->biomass_grass = NOIRRIG;
         grid[cell].ml.landfrac[0].biomass_tree += grid[cell].ml.landfrac[1].biomass_tree;
-        grid[cell].ml.landfrac[1].biomass_tree = 0;
-        grid[cell].ml.irrig_system->biomass_tree = NOIRRIG;
         for (j = 0; j < config->nagtree; j++)
         {
           grid[cell].ml.landfrac[0].ag_tree[j] += grid[cell].ml.landfrac[1].ag_tree[j];
-          grid[cell].ml.landfrac[1].ag_tree[j] = 0;
-          grid[cell].ml.irrig_system->ag_tree[j] = NOIRRIG;
         }
         grid[cell].ml.landfrac[0].woodplantation += grid[cell].ml.landfrac[1].woodplantation;
-        grid[cell].ml.landfrac[1].woodplantation=0;
-        grid[cell].ml.irrig_system->woodplantation = NOIRRIG;
         grid[cell].ml.landfrac[0].fallow += grid[cell].ml.landfrac[1].fallow;
-        grid[cell].ml.landfrac[1].fallow = 0;
+        initlandfracitem(grid[cell].ml.landfrac+1,0,ncft,config->nagtree);
+        initirrigsystem(grid[cell].ml.irrig_system,NOIRRIG,ncft,config->nagtree);
         break;
       case ALL_IRRIGATION:
         for (j = 0; j < ncft; j++)
         {
           grid[cell].ml.landfrac[1].crop[j] += grid[cell].ml.landfrac[0].crop[j];
-          grid[cell].ml.landfrac[0].crop[j] = 0;
-          if (!grid[cell].skip)
-            grid[cell].ml.irrig_system->crop[j] = grid[cell].ml.manage.par->default_irrig_system; /*default national irrigation system (Rohwer & Gerten 2007)*/
         }
         grid[cell].ml.landfrac[1].grassland += grid[cell].ml.landfrac[0].grassland;
-        grid[cell].ml.landfrac[0].grassland = 0;
-        if (!grid[cell].skip)
-          grid[cell].ml.irrig_system->grassland= grid[cell].ml.manage.par->default_irrig_system;
         grid[cell].ml.landfrac[1].others_annual += grid[cell].ml.landfrac[0].others_annual;
-        grid[cell].ml.landfrac[0].others_annual = 0;
-        if (!grid[cell].skip)
-          grid[cell].ml.irrig_system->others_annual= grid[cell].ml.manage.par->default_irrig_system;
         grid[cell].ml.landfrac[1].others_perennial += grid[cell].ml.landfrac[0].others_perennial;
-        grid[cell].ml.landfrac[0].others_perennial = 0;
-        if (!grid[cell].skip)
-          grid[cell].ml.irrig_system->others_perennial= grid[cell].ml.manage.par->default_irrig_system;
         grid[cell].ml.landfrac[1].biomass_grass += grid[cell].ml.landfrac[0].biomass_grass;
-        grid[cell].ml.landfrac[0].biomass_grass = 0;
-        if (!grid[cell].skip)
-          grid[cell].ml.irrig_system->biomass_grass = grid[cell].ml.manage.par->default_irrig_system;
         grid[cell].ml.landfrac[1].biomass_tree += grid[cell].ml.landfrac[0].biomass_tree;
-        grid[cell].ml.landfrac[0].biomass_tree = 0;
-        if (!grid[cell].skip)
-          grid[cell].ml.irrig_system->biomass_tree = grid[cell].ml.manage.par->default_irrig_system;
         for (j = 0; j < config->nagtree; j++)
         {
           grid[cell].ml.landfrac[1].ag_tree[j] += grid[cell].ml.landfrac[0].ag_tree[j];
-          grid[cell].ml.landfrac[0].ag_tree[j] = 0;
-          if (!grid[cell].skip)
-            grid[cell].ml.irrig_system->ag_tree[j] = grid[cell].ml.manage.par->default_irrig_system; /*default national irrigation system (Rohwer & Gerten 2007)*/
         }
         grid[cell].ml.landfrac[1].woodplantation += grid[cell].ml.landfrac[0].woodplantation;
-        grid[cell].ml.landfrac[0].woodplantation = 0;
         grid[cell].ml.landfrac[1].fallow += grid[cell].ml.landfrac[0].fallow;
-        grid[cell].ml.landfrac[0].fallow = 0;
+        initlandfracitem(grid[cell].ml.landfrac,0,ncft,config->nagtree);
         if (!grid[cell].skip)
-          grid[cell].ml.irrig_system->woodplantation = grid[cell].ml.manage.par->default_irrig_system;
+          initirrigsystem(grid[cell].ml.irrig_system,grid[cell].ml.manage.par->default_irrig_system,ncft,config->nagtree);
         break;
     } /* of switch(...) */
 
@@ -739,30 +695,7 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
     {
       //fprintf(stderr,"WARNING!! setting LU (sum:%g) to zero, because of invalid soil type %d (%g/%g) in cell %d at year %d\n",
       //        sum,soiltype,grid[cell].coord.lon,grid[cell].coord.lat, cell+config->startgrid,yearl);
-      for(j=0; j<ncft; j++)
-      {
-        grid[cell].ml.landfrac[0].crop[j]=0;
-        grid[cell].ml.landfrac[1].crop[j]=0;
-      }
-      for(j=0; j<config->nagtree; j++)
-      {
-        grid[cell].ml.landfrac[0].ag_tree[j]=0;
-        grid[cell].ml.landfrac[1].ag_tree[j]=0;
-      }
-      grid[cell].ml.landfrac[0].grassland=0;
-      grid[cell].ml.landfrac[1].grassland=0;
-      grid[cell].ml.landfrac[0].others_annual=0;
-      grid[cell].ml.landfrac[1].others_annual=0;
-      grid[cell].ml.landfrac[0].others_perennial=0;
-      grid[cell].ml.landfrac[1].others_perennial=0;
-      grid[cell].ml.landfrac[0].biomass_grass=0;
-      grid[cell].ml.landfrac[1].biomass_grass=0;
-      grid[cell].ml.landfrac[0].biomass_tree=0;
-      grid[cell].ml.landfrac[1].biomass_tree=0;
-      grid[cell].ml.landfrac[0].woodplantation=0;
-      grid[cell].ml.landfrac[1].woodplantation=0;
-      grid[cell].ml.landfrac[0].fallow=0;
-      grid[cell].ml.landfrac[1].fallow=0;
+      initlandfrac(grid[cell].ml.landfrac,0,ncft,config->nagtree);
     }
     /* recommpute sum after scaling fraction */
     sum=landfrac_sum(grid[cell].ml.landfrac,ncft,config->nagtree,FALSE)+landfrac_sum(grid[cell].ml.landfrac,ncft,config->nagtree,TRUE);
@@ -843,8 +776,8 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
   {
     for(cell=0; cell<config->ngridcell; cell++)
     {
-      initlandfrac(grid[cell].ml.fertilizer_nr,ncft,config->nagtree);
-      initlandfrac(grid[cell].ml.manure_nr,ncft,config->nagtree);
+      initlandfrac(grid[cell].ml.fertilizer_nr,0,ncft,config->nagtree);
+      initlandfrac(grid[cell].ml.manure_nr,0,ncft,config->nagtree);
     }
 
     if(config->fertilizer_input==FERTILIZER)
@@ -903,31 +836,8 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
     {
       for(cell=0; cell<config->ngridcell; cell++)
       {
-        for(i=0; i<WIRRIG; i++)
-        {
-          for(j=0; j<ncft; j++)
-         {
-            grid[cell].ml.fertilizer_nr[i].crop[j]=param.fertilizer_rate;
-            grid[cell].ml.manure_nr[i].crop[j]=param.manure_rate;
-          }
-          grid[cell].ml.fertilizer_nr[i].grassland=param.fertilizer_rate;
-          grid[cell].ml.manure_nr[i].grassland=param.manure_rate;
-          grid[cell].ml.fertilizer_nr[i].others_annual=param.fertilizer_rate;
-          grid[cell].ml.manure_nr[i].others_annual=param.manure_rate;
-          grid[cell].ml.fertilizer_nr[i].others_perennial=param.fertilizer_rate;
-          grid[cell].ml.manure_nr[i].others_perennial=param.manure_rate;
-          for(j=0; j<config->nagtree; j++)
-          {
-            grid[cell].ml.fertilizer_nr[i].ag_tree[j]=param.fertilizer_rate;
-            grid[cell].ml.manure_nr[i].ag_tree[j]=param.manure_rate;
-          }
-          grid[cell].ml.fertilizer_nr[i].biomass_grass=param.fertilizer_rate;
-          grid[cell].ml.fertilizer_nr[i].biomass_tree=param.fertilizer_rate;
-          grid[cell].ml.manure_nr[i].biomass_grass=param.manure_rate;
-          grid[cell].ml.manure_nr[i].biomass_tree=param.manure_rate;
-          grid[cell].ml.fertilizer_nr[i].woodplantation=param.fertilizer_rate;
-          grid[cell].ml.manure_nr[i].woodplantation=param.manure_rate;
-        }
+        initlandfrac(grid[cell].ml.fertilizer_nr,param.fertilizer_rate,ncft,config->nagtree);
+        initlandfrac(grid[cell].ml.manure_nr,param.manure_rate,ncft,config->nagtree);
       }
     }
   } /* of if(config->with_nitrogen) */
@@ -963,7 +873,7 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
     /* do changes for residue rate left on field*/
     for(cell=0; cell<config->ngridcell; cell++)
     {
-      initlandfrac(grid[cell].ml.residue_on_field,ncft,config->nagtree);
+      initlandfrac(grid[cell].ml.residue_on_field,0,ncft,config->nagtree);
       if(readlandfracmap(grid[cell].ml.residue_on_field,config->fertilizermap,
                          config->fertilizermap_size,data,&count,ncft,config->nwptype))
       {
