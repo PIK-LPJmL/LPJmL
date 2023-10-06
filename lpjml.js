@@ -133,7 +133,7 @@
 /*  III. Input data section                                          */
 /*===================================================================*/
 
-#include "input_crumonthly_fallow_as_others.js"    /* Input files of CRU dataset */
+#include "input_crumonthly.js"    /* Input files of CRU dataset */
 
 /*===================================================================*/
 /*  IV. Output data section                                          */
