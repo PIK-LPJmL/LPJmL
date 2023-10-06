@@ -32,6 +32,7 @@ typedef struct
   Real biomass_tree;
   Real *ag_tree;
   Real woodplantation;
+  Real fallow;
 } Landfrac;
 
 typedef struct
@@ -113,6 +114,7 @@ typedef struct
 #define getnnat(npft,config) (npft-config->nbiomass-config->nagtree-config->nwft)
 #define getnirrig(ncft,config) (ncft+NGRASS+NBIOMASSTYPE+config->nagtree+config->nwptype)
 #define isagriculture(type) (type==AGRICULTURE || type==OTHERS_ANNUAL || type==OTHERS_PERENNIAL || type==SETASIDE_RF || type==SETASIDE_IR || type==AGRICULTURE_TREE || type==AGRICULTURE_GRASS)
+#define FALLOW -2
 
 /* Declaration of functions */
 

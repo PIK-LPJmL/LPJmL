@@ -97,7 +97,8 @@ void check_fluxes(Cell *cell,          /**< cell pointer */
          cell->ml.image_data->timber_f,cell->ml.image_data->fburnt,cell->balance.influx.carbon);
 #else
 #ifdef NO_FAIL_BALANCE
-    fprintf(stderr,"ERROR004: "
+    if(fabs(balance.carbon)>1) fprintf(stderr,"ERROR004: ");
+    fprintf(stderr, ""
 #else
     fail(INVALID_CARBON_BALANCE_ERR,FALSE,
 #endif

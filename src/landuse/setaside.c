@@ -229,9 +229,9 @@ void mixsetaside(Stand *setasidestand,Stand *cropstand,Bool intercrop,int year,i
   {
     if (isempty(&cropstand->pftlist)) /* should not happen as establishment of cover crops now happens on all stands after tillage */
     {
-    foreachpft(pft,p,&setasidestand->pftlist)
-      mix_veg(pft,setasidestand->frac/(setasidestand->frac+cropstand->frac));
-  }
+      foreachpft(pft,p,&setasidestand->pftlist)
+        mix_veg(pft,setasidestand->frac/(setasidestand->frac+cropstand->frac));
+    }
     else
     {
       foreachpft(pft, p, &setasidestand->pftlist)

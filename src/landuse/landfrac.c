@@ -58,6 +58,7 @@ void initlandfracitem(Landfrac *landfrac, /**< land fractions */
   landfrac->others_perennial=0;
   landfrac->biomass_grass=landfrac->biomass_tree=0;
   landfrac->woodplantation=0;
+  landfrac->fallow=0;
 } /* of 'initlandfracitem' */
 
 void initlandfrac(Landfrac landfrac[2], /**< land fractions (non-irrig., irrig.) */
@@ -89,6 +90,7 @@ void scalelandfrac(Landfrac landfrac[2], /**< land fractions (non-irrig., irrig.
     landfrac[i].biomass_grass*=scale;
     landfrac[i].biomass_tree*=scale;
     landfrac[i].woodplantation*=scale;
+    landfrac[i].fallow*=scale;
   }
 } /* of 'scalelandfrac' */
 
@@ -120,6 +122,7 @@ Bool fwritelandfrac(FILE *file,                 /**< pointer to binary file */
     fwrite(&landfrac[i].others_perennial,sizeof(Real),1,file);
     fwrite(&landfrac[i].grassland,sizeof(Real),1,file);
     fwrite(&landfrac[i].woodplantation,sizeof(Real),1,file);
+    fwrite(&landfrac[i].fallow,sizeof(Real),1,file);
     fwrite(&landfrac[i].biomass_grass,sizeof(Real),1,file);
     if(fwrite(&landfrac[i].biomass_tree,sizeof(Real),1,file)!=1)
       return TRUE;
@@ -143,6 +146,7 @@ void fprintlandfrac(FILE *file,               /**< pointer to text file */
   fprintf(file," %g",landfrac->others_perennial);
   fprintf(file," %g",landfrac->grassland);
   fprintf(file," %g",landfrac->woodplantation);
+  fprintf(file," %g",landfrac->fallow);
   fprintf(file," %g",landfrac->biomass_grass);
   fprintf(file," %g",landfrac->biomass_tree);
 } /* of 'fprintlandfrac' */
@@ -163,6 +167,7 @@ Bool freadlandfrac(FILE *file,           /**< pointer to binary file */
     freadreal(&landfrac[i].others_perennial,1,swap,file);
     freadreal(&landfrac[i].grassland,1,swap,file);
     freadreal(&landfrac[i].woodplantation,1,swap,file);
+    freadreal(&landfrac[i].fallow,1,swap,file);
     freadreal(&landfrac[i].biomass_grass,1,swap,file);
     if(freadreal(&landfrac[i].biomass_tree,1,swap,file)!=1)
       return TRUE;
@@ -189,6 +194,7 @@ Real landfrac_sum(const Landfrac landfrac[2], /**< land fractions (non-irrig., i
   sum+=landfrac[irrig].biomass_grass;
   sum+=landfrac[irrig].biomass_tree;
   sum+=landfrac[irrig].woodplantation;
+  sum+=landfrac[irrig].fallow;
   return sum;
 } /* of 'landfrac_sum' */
 
@@ -208,6 +214,8 @@ Bool readlandfracmap(Landfrac *landfrac, /**< land fractions */
       return TRUE;
     if(map[i]==NOT_FOUND)
       (*count)++; /* ignore data */
+    else if(map[i]==FALLOW)
+      landfrac->fallow+=data[(*count)++];
     else if(map[i]<ncft)
       landfrac->crop[map[i]]+=data[(*count)++];
     else if(map[i]==ncft)

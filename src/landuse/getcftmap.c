@@ -17,6 +17,8 @@
 #include "lpj.h"
 #include "grassland.h"
 
+const char *fallow_names[1]={"fallow"};
+
 int *getcftmap(const List *list,    /**< pointer to string array  */
                const char *name,    /**< name or filename for map */
                Bool cftonly,        /**< scan only crop PFTs */
@@ -74,6 +76,12 @@ int *getcftmap(const List *list,    /**< pointer to string array  */
       {
         cftmap[cft]+=ncft+NGRASS;
         undef[cftmap[cft]]=FALSE;
+        continue;
+      }
+      cftmap[cft]=findstr(getlistitem(list,cft),fallow_names,1);
+      if(cftmap[cft]!=NOT_FOUND)
+      {
+        cftmap[cft]=FALLOW;
         continue;
       }
       if(config->nwptype)
