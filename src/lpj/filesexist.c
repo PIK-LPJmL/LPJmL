@@ -229,7 +229,7 @@ static int checklandusefile(Config *config,const Filename *filename,const char *
     fclose(file);
   }
   getmap(map,filename->name,name,cftonly,cftmap,cftmapsize,npft,ncft,config);
-  if(config->landusemap==NULL)
+  if(*cftmap==NULL)
     *cftmap=defaultcftmap(cftmapsize,name,cftonly,npft,ncft,config);
   return 0;
 } /* of 'checklandusefile' */
@@ -548,23 +548,39 @@ Bool filesexist(Config config, /**< LPJmL configuration */
       bad+=checkinputfile(&config,&config.reservoir_filename,NULL,10);
     }
     if(config.with_nitrogen&& config.fertilizer_input==FERTILIZER &&!config.fix_fertilization)
+    {
       if(checklandusefile(&config,&config.fertilizer_nr_filename,"fertilizermap",FALSE,
                           &config.fertilizermap,&config.fertilizermap_size,"1",config.npft[GRASS]+config.npft[TREE],config.npft[CROP]))
         bad++;
       else
        bad+=checkdatafile(&config,&config.fertilizer_nr_filename,"fertilizer","g/m2",LPJ_SHORT,2*config.fertilizermap_size);
+    }
+    if(config.manure_input)
+    {
+      if(checklandusefile(&config,&config.manure_nr_filename,"manuremap",FALSE,
+                          &config.manuremap,&config.manuremap_size,"1",config.npft[GRASS]+config.npft[TREE],config.npft[CROP]))
+        bad++;
+      else
+       bad+=checkdatafile(&config,&config.manure_nr_filename,"manure","g/m2",LPJ_SHORT,2*config.manuremap_size);
+    }
+    if(config.residue_treatment==READ_RESIDUE_DATA)
+    {
+      if(checklandusefile(&config,&config.residue_data_filename,"residuemap",FALSE,
+                          &config.residuemap,&config.residuemap_size,"1",config.npft[GRASS]+config.npft[TREE],config.npft[CROP]))
+        bad++;
+      else
+        bad+=checkdatafile(&config,&config.residue_data_filename,"residue extraction",NULL,LPJ_SHORT,config.residuemap_size);
+    }
+
 #ifdef IMAGE
     if(config.aquifer_irrig==AQUIFER_IRRIG)
     {
       bad+=checkinputfile(&config,&config.aquifer_filename,NULL,0);
     }
 #endif
-    if (config.with_nitrogen&&config.manure_input&&!config.fix_fertilization)
-      bad+=checkdatafile(&config,&config.manure_nr_filename,"manure","g/m2",LPJ_SHORT,2*config.fertilizermap_size);
     if(config.tillage_type==READ_TILLAGE)
       bad+=checkdatafile(&config,&config.with_tillage_filename,"tillage",NULL,LPJ_SHORT,1);
     if(config.residue_treatment==READ_RESIDUE_DATA)
-      bad+=checkdatafile(&config,&config.residue_data_filename,"residue extraction",NULL,LPJ_SHORT,config.fertilizermap_size);
     if(config.prescribe_lsuha)
       bad+=checkinputdata(&config,&config.lsuha_filename,"livestock density","lsu/ha",LPJ_SHORT);
   }

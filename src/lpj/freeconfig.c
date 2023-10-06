@@ -126,8 +126,12 @@ void freeconfig(Config *config /**< LPJmL configuration */
   if(config->withlanduse!=NO_LANDUSE)
   {
     free(config->landusemap);
-     if(config->fertilizer_input==FERTILIZER || config->residue_treatment==READ_RESIDUE_DATA || config->tillage_type==READ_TILLAGE)
+    if(config->fertilizer_input==FERTILIZER)
       free(config->fertilizermap);
+    if(config->manure_input)
+      free(config->manuremap);
+    if(config->residue_treatment==READ_RESIDUE_DATA)
+      free(config->residuemap);
     free(config->mowingdays);
     if(config->sdate_option==PRESCRIBED_SDATE || config->crop_phu_option==PRESCRIBED_CROP_PHU)
       free(config->cftmap);

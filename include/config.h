@@ -243,8 +243,12 @@ struct config
 #endif
   int *landusemap;          /**< mapping of bands in land-use file to CFTs */
   int landusemap_size;      /**< size of landusmap */
-  int *fertilizermap;
+  int *fertilizermap;       /**< mapping of bands in fertilizer file to CFTs */
   int fertilizermap_size;
+  int *manuremap;           /**< mapping of bands in manure file to CFTs */
+  int manuremap_size;
+  int *residuemap;          /**< mapping of bands in residue file to CFTs */
+  int residuemap_size;
   int *cftmap;
   int cftmap_size;
   int *soilmap;

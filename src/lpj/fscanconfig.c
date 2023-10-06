@@ -393,6 +393,7 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
     }
   }
   config->fertilizer_input=NO_FERTILIZER;
+  config->manure_input=FALSE;
   config->fire_on_grassland=FALSE;
   if(config->sim_id!=LPJ)
   {
@@ -428,7 +429,6 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
       if(fscankeywords(file,&config->crop_phu_option,"crop_phu_option",crop_phu_options,3,TRUE,verbose))
         return TRUE;
       fscanbool2(file,&config->intercrop,"intercrop");
-      config->manure_input=FALSE;
       config->fix_fertilization=FALSE;
       if(config->with_nitrogen)
       {
@@ -557,6 +557,7 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
       fputs("ERROR230: Cannot read LPJ parameter 'param'.\n",stderr);
     return TRUE;
   }
+  /* Read soil parameter array */
   if(fscansoilpar(file,config))
   {
     if(verbose)
@@ -587,55 +588,54 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
   config->nwptype=(config->nwft) ? NWPTYPE : 0;
   config->ngrass=getngrassnat(config->pftpar,config->npft[GRASS]+config->npft[TREE]);
   config->iscotton=findpftname("cotton",config->pftpar+config->npft[GRASS]+config->npft[TREE]-config->nagtree,config->nagtree)!=NOT_FOUND;
-  name=fscanstring(file,NULL,"cft_temp",verbose);
-  if(name==NULL)
-    return TRUE;
-  config->cft_temp=findpftname(name,config->pftpar+config->npft[GRASS]+config->npft[TREE],config->npft[CROP]);
-  if(config->cft_temp==NOT_FOUND)
+  if(config->withlanduse!=NO_LANDUSE)
   {
-    if(verbose)
-    {
-      fprintf(stderr,"ERROR230: Invalid CFT '%s' for 'cft_temp', must be ",name);
-      fprintpftnames(stderr,config->pftpar+config->npft[GRASS]+config->npft[TREE],config->npft[CROP]);
-      fputs(".\n",stderr);
-    }
-    return TRUE;
-  }
-  name=fscanstring(file,NULL,"cft_tropic",verbose);
-  if(name==NULL)
-    return TRUE;
-  config->cft_tropic=findpftname(name,config->pftpar+config->npft[GRASS]+config->npft[TREE],config->npft[CROP]);
-  if(config->cft_tropic==NOT_FOUND)
-  {
-    if(verbose)
-    {
-      fprintf(stderr,"ERROR230: Invalid CFT '%s' for 'cft_tropic', must be ",name);
-      fprintpftnames(stderr,config->pftpar+config->npft[GRASS]+config->npft[TREE],config->npft[CROP]);
-      fputs(".\n",stderr);
-    }
-    return TRUE;
-  }
-  if(config->black_fallow && config->prescribe_residues)
-  {
-    name=fscanstring(file,NULL,"residue_pft",verbose);
+    /* landuse enabled */
+    name=fscanstring(file,NULL,"cft_temp",verbose);
     if(name==NULL)
       return TRUE;
-    config->pft_residue=findpftname(name,config->pftpar,config->npft[GRASS]+config->npft[TREE]+config->npft[CROP]);
-    if(config->pft_residue==NOT_FOUND)
+    config->cft_temp=findpftname(name,config->pftpar+config->npft[GRASS]+config->npft[TREE],config->npft[CROP]);
+    if(config->cft_temp==NOT_FOUND)
     {
       if(verbose)
       {
-        fprintf(stderr,"ERROR230: Invalid PFT '%s' for black fallow, must be ",name);
-        fprintpftnames(stderr,config->pftpar,config->npft[GRASS]+config->npft[TREE]+config->npft[CROP]);
+        fprintf(stderr,"ERROR230: Invalid CFT '%s' for 'cft_temp', must be ",name);
+        fprintpftnames(stderr,config->pftpar+config->npft[GRASS]+config->npft[TREE],config->npft[CROP]);
         fputs(".\n",stderr);
       }
       return TRUE;
     }
-  }
-  /* Read soil paramater array */
-  if(config->withlanduse!=NO_LANDUSE)
-  {
-    /* landuse enabled */
+    name=fscanstring(file,NULL,"cft_tropic",verbose);
+    if(name==NULL)
+      return TRUE;
+    config->cft_tropic=findpftname(name,config->pftpar+config->npft[GRASS]+config->npft[TREE],config->npft[CROP]);
+    if(config->cft_tropic==NOT_FOUND)
+    {
+      if(verbose)
+      {
+        fprintf(stderr,"ERROR230: Invalid CFT '%s' for 'cft_tropic', must be ",name);
+        fprintpftnames(stderr,config->pftpar+config->npft[GRASS]+config->npft[TREE],config->npft[CROP]);
+        fputs(".\n",stderr);
+      }
+      return TRUE;
+    }
+    if(config->black_fallow && config->prescribe_residues)
+    {
+      name=fscanstring(file,NULL,"residue_pft",verbose);
+      if(name==NULL)
+        return TRUE;
+      config->pft_residue=findpftname(name,config->pftpar,config->npft[GRASS]+config->npft[TREE]+config->npft[CROP]);
+      if(config->pft_residue==NOT_FOUND)
+      {
+        if(verbose)
+        {
+          fprintf(stderr,"ERROR230: Invalid PFT '%s' for black fallow, must be ",name);
+          fprintpftnames(stderr,config->pftpar,config->npft[GRASS]+config->npft[TREE]+config->npft[CROP]);
+          fputs(".\n",stderr);
+        }
+        return TRUE;
+      }
+    }
     if((config->ncountries=fscancountrypar(file,&config->countrypar,config->npft[GRASS]+config->npft[TREE],(config->laimax_interpolate==LAIMAX_CFT) ? config->npft[CROP] : 0,verbose,config))==0)
     {
       if(verbose)
@@ -722,10 +722,22 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
       return TRUE;
     if(config->withlanduse!=ALL_CROPS && !findcftmap("cotton",config->pftpar,config->landusemap,config->landusemap_size))
       config->iscotton=FALSE;
-    if(config->fertilizer_input==FERTILIZER || config->manure_input || config->residue_treatment==READ_RESIDUE_DATA || config->tillage_type==READ_TILLAGE)
+    if(config->fertilizer_input==FERTILIZER)
     {
       config->fertilizermap=scancftmap(file,&config->fertilizermap_size,"fertilizermap",FALSE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
       if(config->fertilizermap_size==-1)
+        return TRUE;
+    }
+    if(config->manure_input)
+    {
+      config->manuremap=scancftmap(file,&config->manuremap_size,"manuremap",FALSE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
+      if(config->manuremap_size==-1)
+        return TRUE;
+    }
+    if (config->residue_treatment == READ_RESIDUE_DATA)
+    {
+      config->residuemap=scancftmap(file,&config->residuemap_size,"residuemap",FALSE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
+      if(config->residuemap_size==-1)
         return TRUE;
     }
     if(config->sdate_option==PRESCRIBED_SDATE || config->crop_phu_option==PRESCRIBED_CROP_PHU)
@@ -755,9 +767,9 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
     {
       scanclimatefilename(input,&config->crop_phu_filename,FALSE,TRUE,"crop_phu");
     }
-    if(config->with_nitrogen && config->fertilizer_input==FERTILIZER)
+    if(config->fertilizer_input==FERTILIZER)
       scanclimatefilename(input,&config->fertilizer_nr_filename,FALSE,TRUE,"fertilizer_nr");
-    if (config->with_nitrogen && config->manure_input)
+    if (config->manure_input)
       scanclimatefilename(input,&config->manure_nr_filename,FALSE,TRUE,"manure_nr");
     if (config->tillage_type==READ_TILLAGE)
       scanclimatefilename(input,&config->with_tillage_filename,FALSE,TRUE,"with_tillage");

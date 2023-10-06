@@ -158,8 +158,21 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
   if(config->manure_input)
   {
     /* open manure fertilizer data */
-    if(opendata(&landuse->manure_nr,NULL,&config->manure_nr_filename,"manure","g/m2",LPJ_FLOAT,LPJ_SHORT,1.0,2*config->fertilizermap_size,TRUE,config))
+    if(opendata(&landuse->manure_nr,&map,&config->manure_nr_filename,"manure","g/m2",LPJ_FLOAT,LPJ_SHORT,1.0,2*config->manuremap_size,FALSE,config))
     {
+      freelanduse(landuse,config);
+      return NULL;
+    }
+    getmap(map,config->manure_nr_filename.name,"manuremap",FALSE,
+           &config->manuremap,&config->manuremap_size,npft,ncft,config);
+    if(config->manuremap==NULL)
+      config->manuremap=defaultcftmap(&config->manuremap_size,"manuremap",FALSE,npft,ncft,config);
+    if(landuse->manure_nr.var_len!=2*config->manuremap_size)
+    {
+      if(isroot(*config))
+        fprintf(stderr,
+                "ERROR147: Invalid number of bands=%zu in manure data file, must be %d.\n",
+                landuse->manure_nr.var_len,2*config->manuremap_size);
       freelanduse(landuse,config);
       return NULL;
     }
@@ -181,8 +194,21 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
   if(config->residue_treatment==READ_RESIDUE_DATA)
   {
     /* open residue data */
-    if(opendata(&landuse->residue_on_field,NULL,&config->residue_data_filename,"residue extraction",NULL,LPJ_FLOAT,LPJ_SHORT,1.0,config->fertilizermap_size,TRUE,config))
+    if(opendata(&landuse->residue_on_field,&map,&config->residue_data_filename,"residue extraction",NULL,LPJ_FLOAT,LPJ_SHORT,1.0,config->residuemap_size,FALSE,config))
     {
+      freelanduse(landuse,config);
+      return NULL;
+    }
+    getmap(map,config->residue_data_filename.name,"residuemap",FALSE,
+           &config->residuemap,&config->residuemap_size,npft,ncft,config);
+    if(config->residuemap==NULL)
+      config->residuemap=defaultcftmap(&config->residuemap_size,"residuemap",FALSE,npft,ncft,config);
+    if(landuse->residue_on_field.var_len!=config->residuemap_size)
+    {
+      if(isroot(*config))
+        fprintf(stderr,
+                "ERROR147: Invalid number of bands=%zu in residue extraction file, must be %d.\n",
+                landuse->residue_on_field.var_len,config->residuemap_size);
       freelanduse(landuse,config);
       return NULL;
     }
