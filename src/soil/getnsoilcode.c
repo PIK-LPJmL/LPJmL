@@ -29,7 +29,7 @@ int getnsoilcode(const Filename *filename, /**< filename of soil code file */
   Header header;
   if(filename->fmt==CDF)
   {
-    coord=opencoord_netcdf(filename->name,filename->var,isout);
+    coord=opencoord_netcdf(filename->name,NULL,NULL,filename->var,isout);
     if(coord==NULL)
     {
       if(isout)

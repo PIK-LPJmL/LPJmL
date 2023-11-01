@@ -155,7 +155,7 @@ extern Bool readintdata_netcdf(const Climatefile *,int *,const Cell *,
                                int,const Config *);
 extern Bool readshortdata_netcdf(const Climatefile *,short *,const Cell *,
                                  int,const Config *);
-extern Coord_netcdf opencoord_netcdf(const char *,const char *,Bool);
+extern Coord_netcdf opencoord_netcdf(const char *,List **,const char *,const char *,Bool);
 extern void closecoord_netcdf(Coord_netcdf);
 extern Bool seekcoord_netcdf(Coord_netcdf,int);
 extern Bool readcoord_netcdf(Coord_netcdf,Coord *,const Coord *,unsigned int *);

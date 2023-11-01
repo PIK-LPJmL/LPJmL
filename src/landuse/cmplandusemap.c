@@ -31,7 +31,7 @@ void cmplandusemap(const char *filename,   /**< filename of landuse file */
   int i;
   for(i=0;i<min(size,size2);i++)
     if(landusemap[i]!=landusemap2[i])
-      fprintf(stderr,"WARNING037: PFT '%s' in '%s' differs from PFT '%s' in '%s' at position %d, PFT in '%s' used.\n",
+      fprintf(stderr,"WARNING037: land use '%s' in '%s' differs from land use '%s' in '%s' at position %d, land use in '%s' used.\n",
               landusemap[i]==NOT_FOUND ? "not found" : getcftname(landusemap[i],npft,ncft,config),filename,
               landusemap2[i]==NOT_FOUND ? "not found" : getcftname(landusemap2[i],npft,ncft,config),name,i,name);
 

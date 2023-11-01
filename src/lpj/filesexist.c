@@ -400,10 +400,31 @@ static int checkcoordfileclm(Config *config,const Filename *filename)
 
 static int checkcoordfile(Config *config,const Filename *filename)
 {
+  List *map=NULL;
+  int *soilmap;
   Coord_netcdf coord_netcdf;
-  coord_netcdf=opencoord_netcdf(filename->name,filename->var,TRUE);
+  coord_netcdf=opencoord_netcdf(filename->name,&map,filename->map,filename->var,TRUE);
   if(coord_netcdf==NULL)
     return 1;
+  if(map!=NULL)
+  {
+    soilmap=getsoilmap(map,config);
+    if(soilmap!=NULL)
+    {
+      if(config->soilmap!=NULL)
+        cmpsoilmap(soilmap,getlistlen(map),config);
+      free(config->soilmap);
+      config->soilmap=soilmap;
+      config->soilmap_size=getlistlen(map);
+    }
+    freemap(map);
+  }
+  if(config->soilmap==NULL)
+  {
+    config->soilmap=defaultsoilmap(&config->soilmap_size,config);
+    if(config->soilmap==NULL)
+      return 0;
+  }
   getresolution_netcdf(coord_netcdf,&config->resolution);
   closecoord_netcdf(coord_netcdf);
   return 0;
