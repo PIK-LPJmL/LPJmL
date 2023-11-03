@@ -22,6 +22,7 @@ const char *fallow_names[1]={"fallow"};
 int *getcftmap(const List *list,    /**< pointer to string array  */
                const char *name,    /**< name or filename for map */
                Bool cftonly,        /**< scan only crop PFTs */
+               Bool isfallow,       /**< include fallow */
                int npft,            /**< number of natural PFTs */
                int ncft,            /**< number of crop PFTs */
                const Config *config /**< LPJ configuration */
@@ -30,14 +31,14 @@ int *getcftmap(const List *list,    /**< pointer to string array  */
   Bool *undef;
   int *cftmap;
   int cft;
-  Bool first=TRUE;
+  Bool first=TRUE,nofallow=TRUE;
   cftmap=newvec(int,getlistlen(list));
   if(cftmap==NULL)
   {
     printallocerr("cftmap");
     return NULL;
   }
-  undef=newvec(Bool,cftonly ? ncft : getnirrig(ncft,config));
+  undef=newvec(Bool,cftonly ? ncft : getnirrig(ncft,config)+config->only_others);
   if(undef==NULL)
   {
     printallocerr("undef");
@@ -47,7 +48,7 @@ int *getcftmap(const List *list,    /**< pointer to string array  */
     for(cft=0;cft<ncft;cft++)
       undef[cft]=TRUE;
   else
-    for(cft=0;cft<getnirrig(ncft,config);cft++)
+    for(cft=0;cft<getnirrig(ncft,config)+config->only_others;cft++)
       undef[cft]=TRUE;
   for(cft=0;cft<getlistlen(list);cft++)
   {
@@ -78,11 +79,15 @@ int *getcftmap(const List *list,    /**< pointer to string array  */
         undef[cftmap[cft]]=FALSE;
         continue;
       }
-      cftmap[cft]=findstr(getlistitem(list,cft),fallow_names,1);
-      if(cftmap[cft]!=NOT_FOUND)
+      if(isfallow)
       {
-        cftmap[cft]=FALLOW;
-        continue;
+        cftmap[cft]=findstr(getlistitem(list,cft),fallow_names,1);
+        if(cftmap[cft]!=NOT_FOUND)
+        {
+          cftmap[cft]=FALLOW;
+          nofallow=FALSE;
+          continue;
+        }
       }
       if(config->nwptype)
       {
@@ -113,6 +118,11 @@ int *getcftmap(const List *list,    /**< pointer to string array  */
   } /* of for(cft=0...) */
   if(isroot(*config))
   {
+    if(isfallow && nofallow)
+    {
+       fprintf(stderr,"WARNING010: Map in '%s' not defined for \"%s\"",name,fallow_names[0]);
+       first=FALSE;
+    }
     for(cft=0;cft<ncft;cft++)
       if(undef[cft])
       {

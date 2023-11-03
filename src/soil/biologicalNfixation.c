@@ -69,44 +69,44 @@ Real biologicalnfixation(const Stand *stand, /**< pointer to stand */
     case BIOMASS_TREE:
       data=pft->stand->data;
       if(config->pft_output_scaled)
-        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rbtree(ncft)+data->irrigation*nirrig,config)+=pft_bnf*pft->stand->frac;
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rbtree(ncft,config)+data->irrigation*nirrig,config)+=pft_bnf*pft->stand->frac;
       else
-        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rbtree(ncft)+data->irrigation*nirrig,config)+=pft_bnf; /* stand->cell->ml.landfrac[data->irrigation].biomass_tree; */
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rbtree(ncft,config)+data->irrigation*nirrig,config)+=pft_bnf; /* stand->cell->ml.landfrac[data->irrigation].biomass_tree; */
     break;
     case AGRICULTURE_TREE:
       data=pft->stand->data;
       if(config->pft_output_scaled)
-        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+data->pft_id-npft+config->nagtree+agtree(ncft,config->nwptype)+data->irrigation*nirrig,config)+=pft_bnf*pft->stand->frac;
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+data->pft_id-npft+config->nagtree+agtree(ncft,config)+data->irrigation*nirrig,config)+=pft_bnf*pft->stand->frac;
       else
-        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+data->pft_id-npft+config->nagtree+agtree(ncft,config->nwptype)+data->irrigation*nirrig,config)+=pft_bnf; /* stand->cell->ml.landfrac[data->irrigation].biomass_tree; */
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+data->pft_id-npft+config->nagtree+agtree(ncft,config)+data->irrigation*nirrig,config)+=pft_bnf; /* stand->cell->ml.landfrac[data->irrigation].biomass_tree; */
     break;
     case WOODPLANTATION:
       data=pft->stand->data;
       if(config->pft_output_scaled)
-        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rwp(ncft)+data->irrigation*nirrig,config)+=pft_bnf*pft->stand->frac;
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rwp(ncft,config)+data->irrigation*nirrig,config)+=pft_bnf*pft->stand->frac;
       else
-        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rwp(ncft)+data->irrigation*nirrig,config)+=pft_bnf; /* stand->cell->ml.landfrac[data->irrigation].biomass_tree; */
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rwp(ncft,config)+data->irrigation*nirrig,config)+=pft_bnf; /* stand->cell->ml.landfrac[data->irrigation].biomass_tree; */
     break;
     case BIOMASS_GRASS:
       data=pft->stand->data;
       if(config->pft_output_scaled)
-        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rbgrass(ncft)+data->irrigation*nirrig,config)+=pft_bnf*pft->stand->frac;
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rbgrass(ncft,config)+data->irrigation*nirrig,config)+=pft_bnf*pft->stand->frac;
       else
-        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rbgrass(ncft)+data->irrigation*nirrig,config)+=pft_bnf; /* *stand->cell->ml.landfrac[data->irrigation].biomass_grass; */
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rbgrass(ncft,config)+data->irrigation*nirrig,config)+=pft_bnf; /* *stand->cell->ml.landfrac[data->irrigation].biomass_grass; */
     break;
     case AGRICULTURE_GRASS:
       data=pft->stand->data;
       if(config->pft_output_scaled)
-        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+data->pft_id-npft+config->nagtree+agtree(ncft,config->nwptype)+data->irrigation*nirrig,config)+=pft_bnf*pft->stand->frac;
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+data->pft_id-npft+config->nagtree+agtree(ncft,config)+data->irrigation*nirrig,config)+=pft_bnf*pft->stand->frac;
       else
-        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+data->pft_id-npft+config->nagtree+agtree(ncft,config->nwptype)+data->irrigation*nirrig,config)+=pft_bnf; /* stand->cell->ml.landfrac[data->irrigation].biomass_tree; */
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+data->pft_id-npft+config->nagtree+agtree(ncft,config)+data->irrigation*nirrig,config)+=pft_bnf; /* stand->cell->ml.landfrac[data->irrigation].biomass_tree; */
     break;
     case GRASSLAND:
       data=pft->stand->data;
       if(config->pft_output_scaled)
-        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rmgrass(ncft)+data->irrigation*nirrig,config)+=pft_bnf*pft->stand->frac;
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rmgrass(ncft,config)+data->irrigation*nirrig,config)+=pft_bnf*pft->stand->frac;
       else
-        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rmgrass(ncft)+data->irrigation*nirrig,config)+=pft_bnf;/*pft->stand->cell->ml.landfrac[data->irrigation].grass[1];*/
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rmgrass(ncft,config)+data->irrigation*nirrig,config)+=pft_bnf;/*pft->stand->cell->ml.landfrac[data->irrigation].grass[1];*/
     break;
     case OTHERS_ANNUAL:
       data=pft->stand->data;
@@ -118,9 +118,9 @@ Real biologicalnfixation(const Stand *stand, /**< pointer to stand */
     case OTHERS_PERENNIAL:
       data=pft->stand->data;
       if(config->pft_output_scaled)
-        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rothers_perennial(ncft)+data->irrigation*nirrig,config)+=pft_bnf*pft->stand->frac;
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rothers_perennial(ncft,config)+data->irrigation*nirrig,config)+=pft_bnf*pft->stand->frac;
       else
-        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rothers_perennial(ncft)+data->irrigation*nirrig,config)+=pft_bnf;/*pft->stand->cell->ml.landfrac[data->irrigation].grass[0];*/
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rothers_perennial(ncft,config)+data->irrigation*nirrig,config)+=pft_bnf;/*pft->stand->cell->ml.landfrac[data->irrigation].grass[0];*/
     break;
     }
   

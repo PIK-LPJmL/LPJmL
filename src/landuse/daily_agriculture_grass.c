@@ -123,7 +123,7 @@ Real daily_agriculture_grass(Stand *stand,                /**< stand pointer */
     rainmelt = 0.0;
 
   nnat=getnnat(npft,config);
-  index=agtree(ncft,config->nwptype)+data->pft_id-npft+config->nagtree+data->irrigation*getnirrig(ncft,config);
+  index=agtree(ncft,config)+data->pft_id-npft+config->nagtree+data->irrigation*getnirrig(ncft,config);
 
   if (data->irrigation && data->irrig_amount > epsilon)
   {

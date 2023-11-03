@@ -676,6 +676,8 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
   fscanname(file,name,"layer_index");
   config->layer_index=strdup(name);
   checkptr(config->layer_index);
+  if(fscanbool(file,&config->only_others,"only_others",FALSE,verbose))
+    return TRUE;
   config->outnames=fscanoutputvar(file,NOUT,verbose);
   if(config->outnames==NULL)
   {
@@ -714,32 +716,32 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
   }
   if(config->withlanduse!=NO_LANDUSE)
   {
-    config->landusemap=scancftmap(file,&config->landusemap_size,"landusemap",FALSE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
+    config->landusemap=scancftmap(file,&config->landusemap_size,"landusemap",FALSE,TRUE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
     if(config->landusemap_size==-1)
       return TRUE;
     if(config->withlanduse!=ALL_CROPS && !findcftmap("cotton",config->pftpar,config->landusemap,config->landusemap_size))
       config->iscotton=FALSE;
     if(config->fertilizer_input==FERTILIZER)
     {
-      config->fertilizermap=scancftmap(file,&config->fertilizermap_size,"fertilizermap",FALSE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
+      config->fertilizermap=scancftmap(file,&config->fertilizermap_size,"fertilizermap",FALSE,FALSE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
       if(config->fertilizermap_size==-1)
         return TRUE;
     }
     if(config->manure_input)
     {
-      config->manuremap=scancftmap(file,&config->manuremap_size,"manuremap",FALSE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
+      config->manuremap=scancftmap(file,&config->manuremap_size,"manuremap",FALSE,FALSE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
       if(config->manuremap_size==-1)
         return TRUE;
     }
     if (config->residue_treatment == READ_RESIDUE_DATA)
     {
-      config->residuemap=scancftmap(file,&config->residuemap_size,"residuemap",FALSE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
+      config->residuemap=scancftmap(file,&config->residuemap_size,"residuemap",FALSE,FALSE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
       if(config->residuemap_size==-1)
         return TRUE;
     }
     if(config->sdate_option==PRESCRIBED_SDATE || config->crop_phu_option==PRESCRIBED_CROP_PHU)
     {
-      config->cftmap=scancftmap(file,&config->cftmap_size,"cftmap",TRUE,TRUE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
+      config->cftmap=scancftmap(file,&config->cftmap_size,"cftmap",TRUE,FALSE,TRUE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
       if(config->cftmap==NULL)
         return TRUE;
     }

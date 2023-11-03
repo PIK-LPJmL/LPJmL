@@ -20,6 +20,7 @@ void getmap(List *map,            /**< string array */
             const char *filename, /**< filename of landuse file */
             const char *name,
             Bool cftonly,
+            Bool isfallow,        /**< include fallow */
             int **cftmap,
             int *cftmapsize,
             int npft,      /**< number of natural PFTs */
@@ -30,7 +31,7 @@ void getmap(List *map,            /**< string array */
   int *landusemap;
   if(map!=NULL)
   {
-    landusemap=getcftmap(map,filename,cftonly,npft,ncft,config);
+    landusemap=getcftmap(map,filename,cftonly,isfallow,npft,ncft,config);
     if(landusemap!=NULL)
     {
       if(*cftmap==NULL)

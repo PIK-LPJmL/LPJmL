@@ -20,7 +20,6 @@
 
 /* the following array describes the order of the CFT bands in the land use file */
 
-
 "landusemap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
                 "temperate roots", "tropical roots", "oil crops sunflower",
                 "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
@@ -30,6 +29,16 @@
                    "temperate roots", "tropical roots", "oil crops sunflower",
                    "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
                    "sugarcane","annual others","grassland","biomass grass","biomass tree"],
+
+"manuremap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
+               "temperate roots", "tropical roots", "oil crops sunflower",
+               "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
+               "sugarcane","annual others","grassland","biomass grass","biomass tree"],
+
+"residuemap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
+               "temperate roots", "tropical roots", "oil crops sunflower",
+               "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
+               "sugarcane","annual others","grassland","biomass grass","biomass tree"],
 
 "cftmap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
             "temperate roots", "tropical roots", "oil crops sunflower",

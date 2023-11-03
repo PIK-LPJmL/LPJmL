@@ -142,6 +142,7 @@
 #define SUFFIX pft.bin
 #endif
 
+  "only_others" : true,     /* output of others_annual and others_perennial merged to others (true/false) */
   "output_metafile" : true, /* no json metafile created */
   "float_grid" : false,      /* set datatype of grid file to float (TRUE/FALSE) */
 

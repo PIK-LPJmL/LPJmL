@@ -105,14 +105,15 @@ typedef struct
 
 #define mixpool(pool1,pool2,frac1,frac2) pool1=(pool1*frac1+pool2*frac2)/(frac1+frac2)
 #define rothers_annual(ncft) ncft
-#define rothers_perennial(ncft) (ncft+1)
-#define rmgrass(ncft) (ncft+2)
-#define rbgrass(ncft) (ncft+NGRASS)
-#define rbtree(ncft) (ncft+NGRASS+1)
-#define rwp(ncft) (ncft+NGRASS+NBIOMASSTYPE)
-#define agtree(ncft,nwpt) (ncft+NGRASS+NBIOMASSTYPE+nwpt)
+#define rothers_perennial(ncft,config) (ncft+1-config->only_others)
+#define rmgrass(ncft,config) (ncft+2-config->only_others)
+#define rbgrass(ncft,config) (ncft+NGRASS-config->only_others)
+#define rbtree(ncft,config) (ncft+NGRASS+1-config->only_others)
+#define rwp(ncft,config) (ncft+NGRASS+NBIOMASSTYPE-config->only_others)
+#define agtree(ncft,config) (ncft+NGRASS+NBIOMASSTYPE+config->nwptype-config->only_others)
 #define getnnat(npft,config) (npft-config->nbiomass-config->nagtree-config->nwft)
-#define getnirrig(ncft,config) (ncft+NGRASS+NBIOMASSTYPE+config->nagtree+config->nwptype)
+#define getnirrig(ncft,config) (ncft+NGRASS+NBIOMASSTYPE+config->nagtree+config->nwptype-config->only_others)
+#define getncrop(ncft,config) (ncft+NGRASS-config->only_others)
 #define isagriculture(type) (type==AGRICULTURE || type==OTHERS_ANNUAL || type==OTHERS_PERENNIAL || type==SETASIDE_RF || type==SETASIDE_IR || type==AGRICULTURE_TREE || type==AGRICULTURE_GRASS)
 #define FALLOW -2
 
@@ -160,8 +161,8 @@ extern Bool fwrite_irrigation(FILE *,const Irrigation *);
 extern void fprint_irrigation(FILE *,const Irrigation *,const Pftpar *);
 extern Bool fread_irrigation(FILE *,Irrigation *,Bool);
 extern Harvest harvest_stand(Output *,Stand *,Real,const Config *);
-extern int *scancftmap(LPJfile *,int *,const char *,Bool,Bool,int,int,const Config *);
-extern int *defaultcftmap(int *,const char *,Bool,int,int,const Config *);
+extern int *scancftmap(LPJfile *,int *,const char *,Bool,Bool,Bool,int,int,const Config *);
+extern int *defaultcftmap(int *,const char *,Bool,Bool,int,int,const Config *);
 extern int *fscanagtreemap(LPJfile *,const char *,int,const Config *);
 extern Bool fscanmowingdays(LPJfile *,Config *);
 extern void tillage(Soil *, Real);
@@ -177,8 +178,8 @@ extern void output_gbw(Output *,const Stand *,Real,Real,Real,Real,
                        Bool,const Config *);
 extern void cmplandusemap(const char *,const int *,int,const char *,const int *,int,int,int,const Config *);
 extern const char *getcftname(int,int,int,const Config *);
-extern int *getcftmap(const List *,const char *,Bool,int,int,const Config *);
-extern void getmap(List *,const char *,const char *,Bool,int **,int *,int,int,Config *);
+extern int *getcftmap(const List *,const char *,Bool,Bool,int,int,const Config *);
+extern void getmap(List *,const char *,const char *,Bool,Bool,int **,int *,int,int,Config *);
 
 /* Declaration of variables */
 

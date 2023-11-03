@@ -205,7 +205,7 @@ static int checkdatafile(const Config *config,const Filename *filename,char *nam
   return 0;
 } /* of 'checkdatafile' */
 
-static int checklandusefile(Config *config,const Filename *filename,const char *name,Bool cftonly,int **cftmap,int *cftmapsize,const char *unit,int npft,int ncft)
+static int checklandusefile(Config *config,const Filename *filename,const char *name,Bool cftonly,Bool isfallow,int **cftmap,int *cftmapsize,const char *unit,int npft,int ncft)
 {
   FILE *file;
   Header header;
@@ -228,9 +228,9 @@ static int checklandusefile(Config *config,const Filename *filename,const char *
       return 1;
     fclose(file);
   }
-  getmap(map,filename->name,name,cftonly,cftmap,cftmapsize,npft,ncft,config);
+  getmap(map,filename->name,name,cftonly,isfallow,cftmap,cftmapsize,npft,ncft,config);
   if(*cftmap==NULL)
-    *cftmap=defaultcftmap(cftmapsize,name,cftonly,npft,ncft,config);
+    *cftmap=defaultcftmap(cftmapsize,name,cftonly,isfallow,npft,ncft,config);
   return 0;
 } /* of 'checklandusefile' */
 
@@ -538,7 +538,7 @@ Bool filesexist(Config config, /**< LPJmL configuration */
     bad+=checkinputfile(&config,&config.landcover_filename,"1",config.npft[GRASS]+config.npft[TREE]-config.nbiomass);
   if(config.withlanduse!=NO_LANDUSE)
   {
-    if(checklandusefile(&config,&config.landuse_filename,"landusemap",FALSE,
+    if(checklandusefile(&config,&config.landuse_filename,"landusemap",FALSE,TRUE,
                           &config.landusemap,&config.landusemap_size,"1",config.npft[GRASS]+config.npft[TREE],config.npft[CROP]))
       bad++;
     else
@@ -570,7 +570,7 @@ Bool filesexist(Config config, /**< LPJmL configuration */
     }
     if(config.with_nitrogen&& config.fertilizer_input==FERTILIZER &&!config.fix_fertilization)
     {
-      if(checklandusefile(&config,&config.fertilizer_nr_filename,"fertilizermap",FALSE,
+      if(checklandusefile(&config,&config.fertilizer_nr_filename,"fertilizermap",FALSE,FALSE,
                           &config.fertilizermap,&config.fertilizermap_size,"1",config.npft[GRASS]+config.npft[TREE],config.npft[CROP]))
         bad++;
       else
@@ -578,7 +578,7 @@ Bool filesexist(Config config, /**< LPJmL configuration */
     }
     if(config.manure_input)
     {
-      if(checklandusefile(&config,&config.manure_nr_filename,"manuremap",FALSE,
+      if(checklandusefile(&config,&config.manure_nr_filename,"manuremap",FALSE,FALSE,
                           &config.manuremap,&config.manuremap_size,"1",config.npft[GRASS]+config.npft[TREE],config.npft[CROP]))
         bad++;
       else
@@ -586,7 +586,7 @@ Bool filesexist(Config config, /**< LPJmL configuration */
     }
     if(config.residue_treatment==READ_RESIDUE_DATA)
     {
-      if(checklandusefile(&config,&config.residue_data_filename,"residuemap",FALSE,
+      if(checklandusefile(&config,&config.residue_data_filename,"residuemap",FALSE,FALSE,
                           &config.residuemap,&config.residuemap_size,"1",config.npft[GRASS]+config.npft[TREE],config.npft[CROP]))
         bad++;
       else

@@ -153,13 +153,13 @@ Bool annual_biomass_tree(Stand *stand,         /**< Pointer to stand */
         getoutput(&stand->cell->output,HARVESTN,config)+=yield.nitrogen*stand->frac;
         if(config->pft_output_scaled)
         {
-          getoutputindex(&stand->cell->output,PFT_HARVESTC,rbtree(ncft)+biomass_tree->irrigation.irrigation*nirrig,config)+=yield.carbon*stand->frac;
-          getoutputindex(&stand->cell->output,PFT_HARVESTN,rbtree(ncft)+biomass_tree->irrigation.irrigation*nirrig,config)+=yield.nitrogen*stand->frac;
+          getoutputindex(&stand->cell->output,PFT_HARVESTC,rbtree(ncft,config)+biomass_tree->irrigation.irrigation*nirrig,config)+=yield.carbon*stand->frac;
+          getoutputindex(&stand->cell->output,PFT_HARVESTN,rbtree(ncft,config)+biomass_tree->irrigation.irrigation*nirrig,config)+=yield.nitrogen*stand->frac;
         }
         else
         {
-          getoutputindex(&stand->cell->output,PFT_HARVESTC,rbtree(ncft)+biomass_tree->irrigation.irrigation*nirrig,config)+=yield.carbon;
-          getoutputindex(&stand->cell->output,PFT_HARVESTN,rbtree(ncft)+biomass_tree->irrigation.irrigation*nirrig,config)+=yield.nitrogen;
+          getoutputindex(&stand->cell->output,PFT_HARVESTC,rbtree(ncft,config)+biomass_tree->irrigation.irrigation*nirrig,config)+=yield.carbon;
+          getoutputindex(&stand->cell->output,PFT_HARVESTN,rbtree(ncft,config)+biomass_tree->irrigation.irrigation*nirrig,config)+=yield.nitrogen;
         }
         biomass_tree->growing_time=0;
       }
@@ -249,8 +249,8 @@ Bool annual_biomass_tree(Stand *stand,         /**< Pointer to stand */
         isdead=TRUE;
     }
 
-  getoutputindex(&stand->cell->output,CFTFRAC,rbtree(ncft)+biomass_tree->irrigation.irrigation*nirrig,config)=stand->frac;
-  getoutputindex(&stand->cell->output,CFT_NHARVEST,rbtree(ncft)+biomass_tree->irrigation.irrigation*nirrig,config)+=1.0;
+  getoutputindex(&stand->cell->output,CFTFRAC,rbtree(ncft,config)+biomass_tree->irrigation.irrigation*nirrig,config)=stand->frac;
+  getoutputindex(&stand->cell->output,CFT_NHARVEST,rbtree(ncft,config)+biomass_tree->irrigation.irrigation*nirrig,config)+=1.0;
 
   free(present);
   free(fpc_type);
@@ -259,7 +259,7 @@ Bool annual_biomass_tree(Stand *stand,         /**< Pointer to stand */
     free(fpc_inc2);
   if(isdead)
   {
-    update_irrig(stand,rbtree(ncft),ncft,config);
+    update_irrig(stand,rbtree(ncft,config),ncft,config);
     if(setaside(stand->cell,stand,stand->cell->ml.with_tillage,intercrop,npft,ncft,biomass_tree->irrigation.irrigation,year,config))
       return TRUE;
   }
@@ -270,8 +270,8 @@ Bool annual_biomass_tree(Stand *stand,         /**< Pointer to stand */
     biomass_tree->growing_time++;
     foreachpft(pft,p,&stand->pftlist)
     {
-      getoutputindex(&stand->cell->output,PFT_VEGC,npft-config->nbiomass-config->nagtree-config->nwft+rbtree(ncft)+biomass_tree->irrigation.irrigation*nirrig,config)+=vegc_sum(pft);
-      getoutputindex(&stand->cell->output,PFT_VEGN,npft-config->nbiomass-config->nagtree-config->nwft+rbtree(ncft)+biomass_tree->irrigation.irrigation*nirrig,config)+=vegn_sum(pft)+pft->bm_inc.nitrogen;
+      getoutputindex(&stand->cell->output,PFT_VEGC,npft-config->nbiomass-config->nagtree-config->nwft+rbtree(ncft,config)+biomass_tree->irrigation.irrigation*nirrig,config)+=vegc_sum(pft);
+      getoutputindex(&stand->cell->output,PFT_VEGN,npft-config->nbiomass-config->nagtree-config->nwft+rbtree(ncft,config)+biomass_tree->irrigation.irrigation*nirrig,config)+=vegn_sum(pft)+pft->bm_inc.nitrogen;
       getoutputindex(&stand->cell->output,FPC_BFT,getpftpar(pft, id)-npft+config->nbiomass+config->nagtree+config->nwft+2*config->ngrass+biomass_tree->irrigation.irrigation*(config->nbiomass+2*config->ngrass),config)+=pft->fpc;
     }
   }

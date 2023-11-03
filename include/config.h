@@ -260,6 +260,7 @@ struct config
   Bool aquifer_irrig;       /**< Aquifer irrigation possible?*/
 #endif
   int irrig_scenario;       /**< irrigation scenario (NO:0, LIM:1, POT:2, ALL:3, IRRIG on RAINFED: 4) */
+  Bool only_others;         /**< output of annual and perennial others merged to others (TRUE/FALSE) */
   Bool rw_manage;           /**< rain-water management enabled: reduced soil evaporation + rain-water harvesting */
   Bool pft_output_scaled;   /**< PFT output grid scaled */
   char *json_suffix;        /**< suffix for JSON metafiles */
