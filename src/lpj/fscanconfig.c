@@ -676,7 +676,7 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
   fscanname(file,name,"layer_index");
   config->layer_index=strdup(name);
   checkptr(config->layer_index);
-  if(fscanbool(file,&config->only_others,"only_others",FALSE,verbose))
+  if(fscanbool(file,&config->only_others,"merge_others",FALSE,verbose))
     return TRUE;
   config->outnames=fscanoutputvar(file,NOUT,verbose);
   if(config->outnames==NULL)
