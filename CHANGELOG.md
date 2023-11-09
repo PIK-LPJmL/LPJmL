@@ -19,6 +19,32 @@ of `major.minor.patch` with
 
 ## [Unreleased]
 
+## [5.7.10] - 2023-10-27
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Jannes Breier (breier@pik-potsdam.de), Constanze Werner (cowerner@pik-potsdam.de), Christoph Mueller (cmueller@pik-potsdam.de)
+
+### Added
+
+- name of grid file and `"terr_area"` output file written to output JSON files. A link to the corresponding JSON file is added.
+- list of utilities added to `INSTALL` file.
+- `-json` flag added to `cdf2clm` utility.
+
+### Changed
+
+- `fscanfloat()` accepts now also integer input.
+
+### Removed
+
+- obsolete constant definitions in `conf.h`.
+
+### Fixed
+
+- opening of grid file in JSON metafile format fixed in `opencoord()`.
+- default soil map is set for soil data in NetCDF format.
+
 ## [5.7.9] - 2023-10-23
 
 ### Contributors
@@ -28,11 +54,11 @@ of `major.minor.patch` with
 
 ### Changed
 
-- constant wood density has been replaced by PFT-specific parameter `"wood_density"`,
+- constant wood density has been replaced by PFT-specific parameter `"wood_density"`.
 
 ### Removed
 
-- Unused flag `"biomass_grass_harvest"` removed from configuration
+- Unused flag `"biomass_grass_harvest"` removed from configuration.
 
 ### Fixed
 

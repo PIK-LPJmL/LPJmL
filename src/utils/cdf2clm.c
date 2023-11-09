@@ -23,28 +23,6 @@
 #if defined(USE_NETCDF) || defined(USE_NETCDF4)
 #include <netcdf.h>
 
-static void printjson(const char *filename,const char *arglist,const Header *header,
-                      List *map,const char *map_name,const char *id,int version)
-{
-  FILE *file;
-  char *json_filename;
-  json_filename=malloc(strlen(filename)+strlen(".json")+1);
-  if(json_filename==NULL)
-  {
-    printallocerr("filename");
-    return;
-  }
-  strcat(strcpy(json_filename,filename),".json");
-  file=fopen(json_filename,"w");
-  if(file==NULL)
-  {
-    printfcreateerr(json_filename);
-    return;
-  }
-  fprintjson(file,filename,arglist,header,map,map_name,CLM,id,FALSE,version);
-  fclose(file);
-} /* of 'printjson' */
-
 static void printindex(size_t i,Time time,size_t var_len)
 {
   switch(time)
@@ -344,7 +322,9 @@ int main(int argc,char **argv)
   List *map=NULL;
   Time time;
   size_t var_len;
-  char *id,*arglist;
+  char *id,*arglist,*out_json;
+  Filename grid_name;
+  Type grid_type;
   /* set default values */
   filename.var=NULL;
   filename.map=MAP_NAME;
@@ -492,6 +472,7 @@ int main(int argc,char **argv)
     printallocerr("coords");
     return EXIT_FAILURE;
   }
+  grid_type=getcoordtype(coordfile);
   config.ngridcell=numcoord(coordfile);
   getcellsizecoord(&header.cellsize_lon,&header.cellsize_lat,coordfile);
   config.resolution.lat=header.cellsize_lat;
@@ -634,10 +615,27 @@ int main(int argc,char **argv)
   fclose(file);
   if(isjson)
   {
+    out_json=malloc(strlen(outname)+strlen(".json")+1);
+    if(out_json==NULL)
+    {
+      printallocerr("filename");
+      return EXIT_FAILURE;
+    }
+    strcat(strcpy(out_json,outname),".json");
     arglist=catstrvec(argv,argc);
-    printjson(outname,arglist,&header,map,filename.map,id,version);
+    file=fopen(out_json,"w");
+    if(file==NULL)
+    {
+      printfcreateerr(out_json);
+      return EXIT_FAILURE;
+    }
+    if(version<4)
+      header.nbands/=header.nstep;
+    grid_name.name=argv[i];
+    grid_name.fmt=CLM;
+    fprintjson(file,outname,arglist,&header,map,filename.map,&grid_name,grid_type,CLM,id,FALSE,version);
+    fclose(file);
   }
-
   return EXIT_SUCCESS;
 #else
   fprintf(stderr,"ERROR401: NetCDF is not supported in this version of %s.\n",argv[0]);
