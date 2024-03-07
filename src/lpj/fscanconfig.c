@@ -310,7 +310,7 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
   config->no_ndeposition=FALSE;
   config->cropsheatfrost=FALSE;
   config->black_fallow=FALSE;
-  config->double_harvest=FALSE;
+  config->separate_harvests=FALSE;
   config->npp_controlled_bnf = FALSE;
   config->prescribe_lsuha=FALSE;
   if(config->with_nitrogen)
@@ -405,7 +405,7 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
         if(fscanbool(file,&config->fire_on_grassland,"fire_on_grassland",TRUE,verbose))
           return TRUE;
       }
-      if(fscanbool(file,&config->double_harvest,"double_harvest",TRUE,verbose))
+      if(fscanbool(file,&config->separate_harvests,"separate_harvests",TRUE,verbose))
         return TRUE;
       if(config->withlanduse==CONST_LANDUSE || config->withlanduse==ALL_CROPS || config->withlanduse==ONLY_CROPS)
         fscanint2(file,&config->landuse_year_const,"landuse_year_const");
@@ -501,10 +501,6 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
         return TRUE;
       if(fscankeywords(file,&config->tillage_type,"tillage_type",tillage,3,TRUE,verbose))
         return TRUE;
-      if(config->tillage_type)
-      {
-        fscanint2(file,&config->till_startyear,"till_startyear");
-      }
       if(fscankeywords(file,&config->residue_treatment,"residue_treatment",residue_treatment,3,TRUE,verbose))
         return TRUE;
     }
@@ -585,6 +581,12 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
   {
     if(verbose)
       fputs("ERROR230: No crop PFTs defined in 'pftpar' and land use enabled.\n",stderr);
+    return TRUE;
+  }
+  if(fscanparamcft(file,config))
+  {
+    if(verbose)
+      fputs("ERROR230: Cannot read LPJ parameter 'param'.\n",stderr);
     return TRUE;
   }
   config->nbiomass=getnculttype(config->pftpar,config->npft[GRASS]+config->npft[TREE],BIOMASS);

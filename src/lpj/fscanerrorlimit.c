@@ -1,11 +1,10 @@
 /**************************************************************************************/
 /**                                                                                \n**/
-/**       d  o  u  b  l  e  _  h  a  r  v  e  s  t  .  c                           \n**/
+/**               f  s  c  a  n  e  r  r  o  r  l  i  m  i  t  .  c                \n**/
 /**                                                                                \n**/
 /**     C implementation of LPJmL                                                  \n**/
 /**                                                                                \n**/
-/**     Function to distribute 2 harvests in one calendar year to                  \n**/
-/**     separate output files                                                      \n**/
+/**     Functions reads error limits from configuration file                       \n**/
 /**                                                                                \n**/
 /** (C) Potsdam Institute for Climate Impact Research (PIK), see COPYRIGHT file    \n**/
 /** authors, and contributors see AUTHORS file                                     \n**/
@@ -17,14 +16,23 @@
 
 #include "lpj.h"
 
-void double_harvest(int test,
-                    Real *out,
-                    Real *out2,
-                    Real in
-                   )
+Bool fscanerrorlimit(LPJfile *file,      /**< pointer to LPJ file */
+                     Error_limit *limit, /**< on return error limits read */
+                     const char *name,   /**< name of limit variable */
+                     Verbosity verb      /**< verbosity level (NO_ERR,ERR,VERB) */
+                    )                    /** \return TRUE on error */
 {
-  if(test>0)
-    *out2=in;
-  else
-    *out=in;
-} /* of 'double_harvest' */ 
+  LPJfile *f;
+  f=fscanstruct(file,name,verb);
+  if(f==NULL)
+    return TRUE;
+  if(fscanreal(f,&limit->stocks.carbon,"carbon",FALSE,verb))
+    return TRUE;
+  if(fscanreal(f,&limit->stocks.nitrogen,"nitrogen",FALSE,verb))
+    return TRUE;
+  if(fscanreal(f,&limit->w_local,"water_local",FALSE,verb))
+    return TRUE;
+  if(fscanreal(f,&limit->w_global,"water_global",FALSE,verb))
+    return TRUE;
+  return FALSE;
+} /* of 'fscanerrorlimit' */

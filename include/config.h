@@ -137,7 +137,6 @@ struct config
   Bool crop_resp_fix;      /**< with fixed crop respiration (TRUE/FALSE) */
   Bool cropsheatfrost;
   int tillage_type;      /**< type of tillage NO_TILLAGE=0, TILLAGE=1, READ_TILLAGE=2 */
-  int till_startyear;    /**< year in which tillage should start */
   int residue_treatment; /** residue options: READ_RESIDUE_DATA, NO_RESIDUE_REMOVE, FIXED_RESIDUE_REMOVE (uses param residues_in_soil) */
   Bool black_fallow;      /**< simulation with black fallow */
   Bool till_fallow;         /**< apply tillage on black fallow */
@@ -150,7 +149,7 @@ struct config
   Bool global_netcdf;     /**< enable global grid for NetCDF output */
   Bool float_grid;        /**< enable float datatype for binary grid file */
   Bool landuse_restart;   /**< land use enabled in restart file */
-  Bool double_harvest;
+  Bool separate_harvests;
   int wateruse;           /**< enable wateruse (NO_WATERUSE, WATERUSE, ALL_WATERUSE) */
   int sdate_option_restart;     /**< sdate option in restart file */
   int crop_option_restart;      /**< crop option in restart file */
