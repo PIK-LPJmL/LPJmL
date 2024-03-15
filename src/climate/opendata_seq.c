@@ -17,7 +17,7 @@
 #include "lpj.h"
 
 Bool opendata_seq(Climatefile *file,        /**< pointer to file */
-                  List **map,               /**< pointer to map or NULL */
+                  Map **map,                /**< pointer to map or NULL */
                   const Filename *filename, /**< filename */
                   const char *name,         /**< name of data */
                   const char *unit,         /**< unit or NULL */
@@ -52,7 +52,7 @@ Bool opendata_seq(Climatefile *file,        /**< pointer to file */
   }
   else
   {
-    if(openclmdata(file,map,filename,name,datatype,scalar,nbands,config))
+    if(openclmdata(file,map,filename,unit,name,datatype,scalar,nbands,config))
       return TRUE;
   }
   if(ischeck && file->var_len!=nbands)

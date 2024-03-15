@@ -3,13 +3,16 @@
 cdf2clm \- convert NetCDF files into CLM files
 .SH SYNOPSIS
 .B cdf2clm
-[\-v] [\-scale factor] [\-units u] [\-var name] [\-time name] [\-map name] [\-json] [\-id string] [\-version v] [\-float] [\-o clmfile]
+[\-h] [\-v] [\-scale factor] [\-units u] [\-var name] [\-time name] [\-map name] [\-id string] [\-version v] [\-float] [\-zero] [\-json] [\-o clmfile]
 gridfile netcdffile ...
 .SH DESCRIPTION
 Program converts NetCDF input data into CLM input data.
 .SH OPTIONS
 .TP
-\-v
+\-h,\--help
+print help text
+.TP
+\-v,\--verbose
 print name of NetCDF files
 .TP
 \-scale factor
@@ -36,6 +39,9 @@ version of clm header, default is 3
 \-float
 write float values in clm file, default is short
 .TP
+\-zero
+write zero values in clm file if data is not found
+.TP
 \-json
 JSON metafile is created with suffix '.json'
 .TP
@@ -49,9 +55,9 @@ filename of grid data file
 filename of NetCDF file(s) converted
 .SH EXAMPLES
 .TP
-Create data file for temperature:
+Create CLM data file and corresponding JSON metafile for temperature:
 .B cdf2clm
--units celsius -var tas -o temp1901-2010.clm  grid.clm tmp*.nc
+-float -json -units celsius -var tas -o temp1901-2010.clm  grid.clm tmp*.nc
 .PP
 .SH EXIT STATUS
 .B cdf2clm

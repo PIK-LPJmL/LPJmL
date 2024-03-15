@@ -22,7 +22,7 @@
 #endif
 
 Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
-                        List **map,           /**< pointer to map or NULL */
+                        Map **map,            /**< pointer to map or NULL */
                         const char *name,     /**< filename */
                         const Filename *filename, /**< filename properties */
                         const char *units,    /**< units or NULL */
@@ -36,6 +36,7 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
   int m=0,d=0,time_diff;
   double *date;
   size_t len,time_len;
+  char var_name[NC_MAX_NAME];
   Bool isopen,isdim;
   file->isopen=FALSE;
   if(name==NULL || file==NULL)
@@ -351,8 +352,9 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
   {
     if(ndims!=2 && ndims!=3)
     {
-      fprintf(stderr,"ERROR408: Invalid number of dimensions %d in '%s', must be 2 or 3.\n",
-              ndims,name);
+      nc_inq_varname(file->ncid,file->varid,var_name);
+      fprintf(stderr,"ERROR408: Invalid number of dimensions %d for variable '%s' in '%s', must be 2 or 3.\n",
+              ndims,var_name,name);
       free_netcdf(file->ncid);
       return TRUE;
     }
@@ -362,8 +364,9 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
   {
     if(ndims!=3 && ndims!=4)
     {
-      fprintf(stderr,"ERROR408: Invalid number of dimensions %d in '%s', must be 3 or 4.\n",
-              ndims,name);
+      nc_inq_varname(file->ncid,file->varid,var_name);
+      fprintf(stderr,"ERROR408: Invalid number of dimensions %d for variable '%s' in '%s', must be 3 or 4.\n",
+              ndims,var_name,name);
       free_netcdf(file->ncid);
       return TRUE;
     }

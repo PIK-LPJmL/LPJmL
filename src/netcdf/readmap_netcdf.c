@@ -20,11 +20,11 @@
 
 #include <netcdf.h>
 
-List *readmap_netcdf(int ncid,        /**< id of NetcDF file */
-                     const char *name /**< name of map to read */
-                    )                 /** \return Map array or NULL */
+Map *readmap_netcdf(int ncid,        /**< id of NetcDF file */
+                    const char *name /**< name of map to read */
+                   )                 /** \return Map array or NULL */
 {
-  List *map=NULL;
+  Map *map=NULL;
   size_t len,offset[2],count[2];
   char *s;
   nc_type type;
@@ -44,10 +44,10 @@ List *readmap_netcdf(int ncid,        /**< id of NetcDF file */
       }
       nc_inq_vardimid(ncid,var_id,dimids);
       nc_inq_dimlen(ncid,dimids[0],&len);
-      map=newlist(len);
+      map=newmap(FALSE,len);
       if(map==NULL)
       {
-        printallocerr(name);
+        printallocerr("map");
         return NULL;
       }
       nc_inq_dimlen(ncid,dimids[1],&len);
@@ -60,16 +60,16 @@ List *readmap_netcdf(int ncid,        /**< id of NetcDF file */
       offset[1]=0;
       count[0]=1;
       count[1]=len;
-      for(i=0;i<getlistlen(map);i++)
+      for(i=0;i<getmapsize(map);i++)
       {
         offset[0]=i;
         rc=nc_get_vara_text(ncid,var_id,offset,count,s);
         if(!strcmp(s,NULL_NAME) || strlen(s)==0)
-          getlistitem(map,i)=NULL;
+          getmapitem(map,i)=NULL;
         else
         {
-          getlistitem(map,i)=strdup(s);
-          if(getlistitem(map,i)==NULL)
+          getmapitem(map,i)=strdup(s);
+          if(getlistitem(map->list,i)==NULL)
             printallocerr("name");
         }
       }

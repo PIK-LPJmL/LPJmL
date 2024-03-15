@@ -178,8 +178,8 @@ extern void output_gbw(Output *,const Stand *,Real,Real,Real,Real,
                        Bool,const Config *);
 extern void cmplandusemap(const char *,const int *,int,const char *,const int *,int,int,int,const Config *);
 extern const char *getcftname(int,int,int,const Config *);
-extern int *getcftmap(const List *,const char *,Bool,Bool,int,int,const Config *);
-extern void getmap(List *,const char *,const char *,Bool,Bool,int **,int *,int,int,Config *);
+extern int *getcftmap(const Map *,const char *,Bool,Bool,int,int,const Config *);
+extern Bool getmap(Map *,const char *,const char *,Bool,Bool,int **,int *,int,int,Config *);
 
 /* Declaration of variables */
 

@@ -16,12 +16,12 @@
 
 #include "lpj.h"
 
-Bool openfile_netcdf(Climatefile *file,    /**< data file */
-                     List **map,               /**< pointer to map or NULL */
+Bool openfile_netcdf(Climatefile *file,        /**< data file */
+                     Map **map,                /**< pointer to map or NULL */
                      const Filename *filename, /**< filename */
-                     const char *units,    /**< units or NULL */
-                     const Config *config  /**< LPJ configuration */
-                    )                      /** \return TRUE on error */
+                     const char *units,        /**< units or NULL */
+                     const Config *config      /**< LPJ configuration */
+                    )                          /** \return TRUE on error */
 {
   if(openclimate_netcdf(file,map,filename->name,filename,units,config))
     return TRUE;

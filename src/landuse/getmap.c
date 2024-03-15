@@ -16,7 +16,7 @@
 
 #include "lpj.h"
 
-void getmap(List *map,            /**< string array */
+Bool getmap(Map *map,            /**< string array */
             const char *filename, /**< filename of landuse file */
             const char *name,
             Bool cftonly,
@@ -31,22 +31,30 @@ void getmap(List *map,            /**< string array */
   int *landusemap;
   if(map!=NULL)
   {
+    if(map->isfloat)
+    {
+      if(isroot(*config))
+        fprintf(stderr,"ERROR255: '%s' array in '%s' must be of type string, not float.\n",
+                name,filename);
+      return TRUE;
+    }
     landusemap=getcftmap(map,filename,cftonly,isfallow,npft,ncft,config);
     if(landusemap!=NULL)
     {
       if(*cftmap==NULL)
       {
         *cftmap=landusemap;
-        *cftmapsize=getlistlen(map);
+        *cftmapsize=getmapsize(map);
       }
       else
       {
         if(isroot(*config))
-          cmplandusemap(filename,landusemap,getlistlen(map),
+          cmplandusemap(filename,landusemap,getmapsize(map),
                         name,*cftmap,*cftmapsize,npft,ncft,config);
         free(landusemap);
       }
     }
     freemap(map);
   }
+  return FALSE;
 } /* of 'getmap' */

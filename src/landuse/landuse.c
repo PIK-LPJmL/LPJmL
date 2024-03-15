@@ -75,7 +75,7 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
                    )               /** \return allocated landuse or NULL */
 {
   Landuse landuse;
-  List *map=NULL;
+  Map *map=NULL;
   landuse=new(struct landuse);
   if(landuse==NULL)
   {
@@ -90,8 +90,12 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
     freelanduse(landuse,config);
     return NULL;
   }
-  getmap(map,config->landuse_filename.name,"landusemap",FALSE,TRUE,
-         &config->landusemap,&config->landusemap_size,npft,ncft,config);
+  if(getmap(map,config->landuse_filename.name,"landusemap",FALSE,TRUE,
+         &config->landusemap,&config->landusemap_size,npft,ncft,config))
+  {
+    freelanduse(landuse,config);
+    return NULL;
+  }
   if(config->landusemap==NULL)
     config->landusemap=defaultcftmap(&config->landusemap_size,"landusemap",FALSE,TRUE,npft,ncft,config);
   if(landuse->landuse.var_len!=2*config->landusemap_size && landuse->landuse.var_len!=4*config->landusemap_size)
@@ -138,8 +142,12 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
       freelanduse(landuse,config);
       return NULL;
     }
-    getmap(map,config->fertilizer_nr_filename.name,"fertilizermap",FALSE,FALSE,
-           &config->fertilizermap,&config->fertilizermap_size,npft,ncft,config);
+    if(getmap(map,config->fertilizer_nr_filename.name,"fertilizermap",FALSE,FALSE,
+           &config->fertilizermap,&config->fertilizermap_size,npft,ncft,config))
+    {
+      freelanduse(landuse,config);
+      return NULL;
+    }
     if(config->fertilizermap==NULL)
       config->fertilizermap=defaultcftmap(&config->fertilizermap_size,"fertilizermap",FALSE,FALSE,npft,ncft,config);
     if(config->fertilizer_nr_filename.fmt!=SOCK)
@@ -163,8 +171,12 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
       freelanduse(landuse,config);
       return NULL;
     }
-    getmap(map,config->manure_nr_filename.name,"manuremap",FALSE,FALSE,
-           &config->manuremap,&config->manuremap_size,npft,ncft,config);
+    if(getmap(map,config->manure_nr_filename.name,"manuremap",FALSE,FALSE,
+           &config->manuremap,&config->manuremap_size,npft,ncft,config))
+    {
+      freelanduse(landuse,config);
+      return NULL;
+    }
     if(config->manuremap==NULL)
       config->manuremap=defaultcftmap(&config->manuremap_size,"manuremap",FALSE,FALSE,npft,ncft,config);
     if(landuse->manure_nr.var_len!=2*config->manuremap_size)
@@ -199,8 +211,12 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
       freelanduse(landuse,config);
       return NULL;
     }
-    getmap(map,config->residue_data_filename.name,"residuemap",FALSE,FALSE,
-           &config->residuemap,&config->residuemap_size,npft,ncft,config);
+    if(getmap(map,config->residue_data_filename.name,"residuemap",FALSE,FALSE,
+           &config->residuemap,&config->residuemap_size,npft,ncft,config))
+    {
+      freelanduse(landuse,config);
+      return NULL;
+    }
     if(config->residuemap==NULL)
       config->residuemap=defaultcftmap(&config->residuemap_size,"residuemap",FALSE,FALSE,npft,ncft,config);
     if(landuse->residue_on_field.var_len!=config->residuemap_size)

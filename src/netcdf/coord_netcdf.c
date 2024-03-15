@@ -489,7 +489,7 @@ Bool readcoord_netcdf(Coord_netcdf coord,Coord *c,const Coord *resol,unsigned in
   return TRUE;
 } /* of 'readcoord_netcdf' */
 
-Coord_netcdf opencoord_netcdf(const char *filename,List **map,const char *map_name,const char *var,Bool isout)
+Coord_netcdf opencoord_netcdf(const char *filename,Map **map,const char *map_name,const char *var,Bool isout)
 {
 #if defined(USE_NETCDF) || defined(USE_NETCDF4)
   Coord_netcdf coord;
@@ -674,7 +674,7 @@ Coord_netcdf opencoord_netcdf(const char *filename,List **map,const char *map_na
       {
         rc=nc_get_att_uchar(coord->ncid,coord->varid,"_FillValue",&coord->missing_value.b);
         if(rc)
-          coord->missing_value.s=MISSING_VALUE_BYTE;
+          coord->missing_value.b=MISSING_VALUE_BYTE;
       }
       coord->type=LPJ_BYTE;
       break;

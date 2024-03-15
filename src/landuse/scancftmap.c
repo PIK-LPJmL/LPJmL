@@ -56,17 +56,17 @@ int *scancftmap(LPJfile *file,       /**< pointer to LPJ config file */
 {
   int *cftmap;
   Verbosity verbose;
-  List *map;
+  Map *map;
   if(iskeydefined(file,name))
   {
     verbose=(isroot(*config)) ? config->scan_verbose : NO_ERR;
-    map=fscanstringarray(file,name,verbose);
+    map=fscanmap(file,name,verbose);
     if(map==NULL)
     {
       *size= -1;
       return NULL;
     }
-    *size=getlistlen(map);
+    *size=getmapsize(map);
     cftmap=getcftmap(map,name,cftonly,isfallow,npft,ncft,config);
     freemap(map);
   }

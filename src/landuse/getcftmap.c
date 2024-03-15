@@ -19,7 +19,7 @@
 
 const char *fallow_names[1]={"fallow"};
 
-int *getcftmap(const List *list,    /**< pointer to string array  */
+int *getcftmap(const Map *map,    /**< pointer to string array  */
                const char *name,    /**< name or filename for map */
                Bool cftonly,        /**< scan only crop PFTs */
                Bool isfallow,       /**< include fallow */
@@ -32,7 +32,7 @@ int *getcftmap(const List *list,    /**< pointer to string array  */
   int *cftmap;
   int cft;
   Bool first=TRUE,nofallow=TRUE;
-  cftmap=newvec(int,getlistlen(list));
+  cftmap=newvec(int,getmapsize(map));
   if(cftmap==NULL)
   {
     printallocerr("cftmap");
@@ -50,14 +50,14 @@ int *getcftmap(const List *list,    /**< pointer to string array  */
   else
     for(cft=0;cft<getnirrig(ncft,config)+config->only_others;cft++)
       undef[cft]=TRUE;
-  for(cft=0;cft<getlistlen(list);cft++)
+  for(cft=0;cft<getmapsize(map);cft++)
   {
-    if(getlistitem(list,cft)==NULL)
+    if(getmapitem(map,cft)==NULL)
     {
       cftmap[cft]=NOT_FOUND;
       continue;
     }
-    cftmap[cft]=findpftname(getlistitem(list,cft),config->pftpar+npft,ncft);
+    cftmap[cft]=findpftname(getmapitem(map,cft),config->pftpar+npft,ncft);
     if(cftmap[cft]!=NOT_FOUND)
     {
       undef[cftmap[cft]]=FALSE;
@@ -65,14 +65,14 @@ int *getcftmap(const List *list,    /**< pointer to string array  */
     }
     if(!cftonly)
     {
-      cftmap[cft]=findstr(getlistitem(list,cft),grassland_names,NGRASS);
+      cftmap[cft]=findstr(getmapitem(map,cft),grassland_names,NGRASS);
       if(cftmap[cft]!=NOT_FOUND)
       {
         cftmap[cft]+=ncft;
         undef[cftmap[cft]]=FALSE;
         continue;
       }
-      cftmap[cft]=findstr(getlistitem(list,cft),biomass_names,NBIOMASSTYPE);
+      cftmap[cft]=findstr(getmapitem(map,cft),biomass_names,NBIOMASSTYPE);
       if(cftmap[cft]!=NOT_FOUND)
       {
         cftmap[cft]+=ncft+NGRASS;
@@ -81,7 +81,7 @@ int *getcftmap(const List *list,    /**< pointer to string array  */
       }
       if(isfallow)
       {
-        cftmap[cft]=findstr(getlistitem(list,cft),fallow_names,1);
+        cftmap[cft]=findstr(getmapitem(map,cft),fallow_names,1);
         if(cftmap[cft]!=NOT_FOUND)
         {
           cftmap[cft]=FALLOW;
@@ -91,7 +91,7 @@ int *getcftmap(const List *list,    /**< pointer to string array  */
       }
       if(config->nwptype)
       {
-        cftmap[cft]=findstr(getlistitem(list,cft),woodplantation_names,config->nwptype);
+        cftmap[cft]=findstr(getmapitem(map,cft),woodplantation_names,config->nwptype);
         if(cftmap[cft]!=NOT_FOUND)
         {
           cftmap[cft]+=ncft+NGRASS+NBIOMASSTYPE;
@@ -101,7 +101,7 @@ int *getcftmap(const List *list,    /**< pointer to string array  */
       }
       if(config->nagtree)
       {
-        cftmap[cft]=findpftname(getlistitem(list,cft),config->pftpar+npft-config->nagtree,config->nagtree);
+        cftmap[cft]=findpftname(getmapitem(map,cft),config->pftpar+npft-config->nagtree,config->nagtree);
         if(cftmap[cft]!=NOT_FOUND)
         {
         cftmap[cft]+=ncft+NGRASS+NBIOMASSTYPE+config->nwptype;
@@ -113,7 +113,7 @@ int *getcftmap(const List *list,    /**< pointer to string array  */
     if(cftmap[cft]==NOT_FOUND)
     {
       if(isroot(*config))
-        fprintf(stderr,"WARNING011: Unknown CFT \"%s\" in map '%s', will be ignored.\n",(char *)getlistitem(list,cft),name);
+        fprintf(stderr,"WARNING011: Unknown CFT \"%s\" in map '%s', will be ignored.\n",(char *)getmapitem(map,cft),name);
     }
   } /* of for(cft=0...) */
   if(isroot(*config))
