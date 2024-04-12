@@ -891,17 +891,17 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
     for(cell=0; cell<config->ngridcell; cell++)
     {
       initlandfrac(grid[cell].ml.residue_on_field,0,ncft,config->nagtree);
-      if(readlandfracmap(grid[cell].ml.residue_on_field,config->fertilizermap,
-                         config->fertilizermap_size,data,&count,ncft,config->nwptype))
+      if(readlandfracmap(grid[cell].ml.residue_on_field,config->residuemap,
+                         config->residuemap_size,data,&count,ncft,config->nwptype))
       {
         fprintf(stderr,"ERROR149: Residue rate input=%g for band %d less than zero for cell %d (%s) in year %d.\n",
                 data[count],count % config->fertilizermap_size,
                 cell+config->startgrid,sprintcoord(line,&grid[cell].coord),yearr);
         return TRUE;
       }
-      count-=config->fertilizermap_size;
-      readlandfracmap(grid[cell].ml.residue_on_field+1,config->fertilizermap,
-                      config->fertilizermap_size,data,&count,ncft,config->nwptype);
+      count-=config->residuemap_size;
+      readlandfracmap(grid[cell].ml.residue_on_field+1,config->residuemap,
+                      config->residuemap_size,data,&count,ncft,config->nwptype);
     }
     free(data);
   }
