@@ -66,29 +66,29 @@ Bool mpi_openclimate_netcdf(Climatefile *file,        /**< climate data file */
   if(map!=NULL)
   {
     if(isroot(*config))
-      len=(*map==NULL) ? 0 : getlistlen(*map);
+      len=(*map==NULL) ? 0 : getmapsize(*map);
     MPI_Bcast(&len,1,MPI_INT,0,config->comm);
     if(len==0)
       *map=NULL;
     else
     {
       if(!isroot(*config))
-        *map=newlist(len);
-      for(i=0;i<getlistlen(*map);i++)
+        *map=newmap(FALSE,len);
+      for(i=0;i<getmapsize(*map);i++)
       {
         if(isroot(*config))
-          len=(getlistitem(*map,i)==NULL) ? 0 : strlen(getlistitem(*map,i))+1;
+          len=(getmapitem(*map,i)==NULL) ? 0 : strlen(getmapitem(*map,i))+1;
         MPI_Bcast(&len,1,MPI_INT,0,config->comm);
         if(len==0)
-          getlistitem(*map,i)=NULL;
+          getmapitem(*map,i)=NULL;
         else
         {
           if(!isroot(*config))
           {
-            getlistitem(*map,i)=malloc(len);
-            check(getlistitem(*map,i));
+            getmapitem(*map,i)=malloc(len);
+            check(getmapitem(*map,i));
           }
-          MPI_Bcast(getlistitem(*map,i),len,MPI_CHAR,0,config->comm);
+          MPI_Bcast(getmapitem(*map,i),len,MPI_CHAR,0,config->comm);
         }
       }
     }
