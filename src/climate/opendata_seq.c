@@ -52,7 +52,7 @@ Bool opendata_seq(Climatefile *file,        /**< pointer to file */
   }
   else
   {
-    if(openclmdata(file,map,filename,unit,name,datatype,scalar,nbands,config))
+    if(openclmdata(file,map,filename,name,unit,datatype,scalar,nbands,config))
       return TRUE;
   }
   if(ischeck && file->var_len!=nbands)
