@@ -114,7 +114,13 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
   if(config->sdate_option==PRESCRIBED_SDATE)
   {
     /* open sdate input data */
-    if(opendata(&landuse->sdate,NULL,&config->sdate_filename,"sowing",NULL,LPJ_INT,LPJ_SHORT,1.0,2*config->sdatemap_size,FALSE,config))
+    if(opendata(&landuse->sdate,&map,&config->sdate_filename,"sowing",NULL,LPJ_INT,LPJ_SHORT,1.0,2*config->sdatemap_size,FALSE,config))
+    {
+      freelanduse(landuse,config);
+      return NULL;
+    }
+    if(getmap(map,config->sdate_filename.name,"sdatemap",TRUE,FALSE,
+              &config->sdatemap,&config->sdatemap_size,npft,ncft,config))
     {
       freelanduse(landuse,config);
       return NULL;
@@ -137,7 +143,13 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
   if(config->crop_phu_option==PRESCRIBED_CROP_PHU)
   {
     /* open sdate input data */
-    if(opendata(&landuse->crop_phu,NULL,&config->crop_phu_filename,"crop phu",NULL,LPJ_FLOAT,LPJ_SHORT,1.0,2*config->crop_phumap_size,FALSE,config))
+    if(opendata(&landuse->crop_phu,&map,&config->crop_phu_filename,"crop phu",NULL,LPJ_FLOAT,LPJ_SHORT,1.0,2*config->crop_phumap_size,FALSE,config))
+    {
+      freelanduse(landuse,config);
+      return NULL;
+    }
+    if(getmap(map,config->crop_phu_filename.name,"crop_phumap",TRUE,FALSE,
+              &config->crop_phumap,&config->crop_phumap_size,npft,ncft,config))
     {
       freelanduse(landuse,config);
       return NULL;
@@ -165,7 +177,7 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
       return NULL;
     }
     if(getmap(map,config->fertilizer_nr_filename.name,"fertilizermap",FALSE,FALSE,
-           &config->fertilizermap,&config->fertilizermap_size,npft,ncft,config))
+              &config->fertilizermap,&config->fertilizermap_size,npft,ncft,config))
     {
       freelanduse(landuse,config);
       return NULL;
@@ -228,7 +240,7 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
   if(config->residue_treatment==READ_RESIDUE_DATA)
   {
     /* open residue data */
-    if(opendata(&landuse->residue_on_field,&map,&config->residue_data_filename,"residue extraction",NULL,LPJ_FLOAT,LPJ_SHORT,1.0,config->residuemap_size,FALSE,config))
+    if(opendata(&landuse->residue_on_field,&map,&config->residue_data_filename,"residue extraction","1",LPJ_FLOAT,LPJ_SHORT,1.0,config->residuemap_size,FALSE,config))
     {
       freelanduse(landuse,config);
       return NULL;
