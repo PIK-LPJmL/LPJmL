@@ -38,7 +38,7 @@ void cmplandusemap(const char *filename,   /**< filename of landuse file */
   if(size>size2)
     fprintf(stderr,"WARNING037: Size of map in '%s'=%d is greater than size of '%s'=%d.\n",
             filename,size,name,size2);
-  else if(size<config->landusemap_size)
+  else if(size<size2)
     fprintf(stderr,"WARNING037: Size of map in '%s'=%d is less than size of '%s'=%d.\n",
             filename,size,name,size2);
 } /* of 'cmplandusemap' */
