@@ -768,10 +768,16 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
       if(config->residuemap_size==-1)
         return TRUE;
     }
-    if(config->sdate_option==PRESCRIBED_SDATE || config->crop_phu_option==PRESCRIBED_CROP_PHU)
+    if(config->sdate_option==PRESCRIBED_SDATE)
     {
-      config->cftmap=scancftmap(file,&config->cftmap_size,"cftmap",TRUE,FALSE,TRUE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
-      if(config->cftmap==NULL)
+      config->sdatemap=scancftmap(file,&config->sdatemap_size,"sdatemap",TRUE,FALSE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
+      if(config->sdatemap_size==-1)
+        return TRUE;
+    }
+    if(config->crop_phu_option==PRESCRIBED_CROP_PHU)
+    {
+      config->crop_phumap=scancftmap(file,&config->crop_phumap_size,"crop_phumap",TRUE,FALSE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
+      if(config->crop_phumap_size==-1)
         return TRUE;
     }
     scanclimatefilename(input,&config->countrycode_filename,FALSE,FALSE,"countrycode");

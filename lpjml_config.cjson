@@ -2,7 +2,7 @@
 /**                                                                                \n**/
 /**           l  p  j  m  l  _  c  o  n  f  i  g  .  c  j  s  o  n                 \n**/
 /**                                                                                \n**/
-/** Default configuration file for LPJmL C Version 5.8.11                           \n**/
+/** Default configuration file for LPJmL C Version 5.8.11                          \n**/
 /**                                                                                \n**/
 /** Configuration file is divided into five sections:                              \n**/
 /**                                                                                \n**/
@@ -195,33 +195,43 @@
                     "boreal broadleaved summergreen tree", "boreal needleleaved summergreen tree",
                     "Tropical C4 grass", "Temperate C3 grass", "Polar C3 grass"],
 
+#if defined OLD_LU || defined MADRAT
+
   /* the following array describes the order of the bands in the land use file */
   "landusemap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
-                  "temperate roots", "tropical roots", "oil crops sunflower",
-                  "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
-                  "sugarcane","annual others","grassland","biomass grass","biomass tree"],
+                   "temperate roots", "tropical roots", "oil crops sunflower",
+                   "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
+                   "sugarcane","annual others","grassland","biomass grass","biomass tree"],
 
   /* the following array describes the order of the bands in the fertilizer and manure file */
   "fertilizermap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
-                    "temperate roots", "tropical roots", "oil crops sunflower",
-                    "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
-                    "sugarcane","annual others","grassland","biomass grass","biomass tree"],
+                     "temperate roots", "tropical roots", "oil crops sunflower",
+                     "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
+                     "sugarcane","annual others","grassland","biomass grass","biomass tree"],
 
   "manuremap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
                  "temperate roots", "tropical roots", "oil crops sunflower",
                  "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
                  "sugarcane","annual others","grassland","biomass grass","biomass tree"],
 
+#endif
+
+#if 0
   "residuemap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
                  "temperate roots", "tropical roots", "oil crops sunflower",
                  "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
                  "sugarcane","annual others","grassland","biomass grass","biomass tree"],
-
-  /* the following array describes the order of the CFTs in the sowing date and crop PHU file */
-  "cftmap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
+  /* the following array describes the order of the CFTs in the sowing date file */
+  "sdatemap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
               "temperate roots", "tropical roots", "oil crops sunflower",
               "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
               "sugarcane"],
+  /* the following array describes the order of the CFTs in the crop PHU file */
+  "crop_phumap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
+                   "temperate roots", "tropical roots", "oil crops sunflower",
+                   "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
+                   "sugarcane"],
+#endif
 
 /*===================================================================*/
 /*  III. Input data section                                          */
@@ -245,7 +255,7 @@
   ,
 
   /* output data settings */
-  "merge_others" : true,     /* output of others_annual and others_perennial merged to others (true/false) */
+  "merge_others" : false,     /* output of others_annual and others_perennial merged to others (true/false) */
   "output_metafile" : true,   /* json metafile created (true/false) */
   "default_fmt" : "raw",      /* default format for output files: "raw","txt","cdf","clm","sock" */
   "default_suffix" : ".bin",  /* default file suffix for output files */

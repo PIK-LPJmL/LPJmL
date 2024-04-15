@@ -114,8 +114,19 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
   if(config->sdate_option==PRESCRIBED_SDATE)
   {
     /* open sdate input data */
-    if(opendata(&landuse->sdate,NULL,&config->sdate_filename,"sowing",NULL,LPJ_INT,LPJ_SHORT,1.0,2*config->cftmap_size,TRUE,config))
+    if(opendata(&landuse->sdate,NULL,&config->sdate_filename,"sowing",NULL,LPJ_INT,LPJ_SHORT,1.0,2*config->sdatemap_size,FALSE,config))
     {
+      freelanduse(landuse,config);
+      return NULL;
+    }
+    if(config->sdatemap==NULL)
+      config->sdatemap=defaultcftmap(&config->sdatemap_size,"sdatemap",TRUE,FALSE,npft,ncft,config);
+    if(landuse->sdate.var_len!=2*config->sdatemap_size)
+    {
+      if(isroot(*config))
+        fprintf(stderr,
+                "ERROR147: Invalid number of bands=%zu in sowing date data file, must be %d.\n",
+                landuse->sdate.var_len,2*config->sdatemap_size);
       freelanduse(landuse,config);
       return NULL;
     }
@@ -126,8 +137,19 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
   if(config->crop_phu_option==PRESCRIBED_CROP_PHU)
   {
     /* open sdate input data */
-    if(opendata(&landuse->crop_phu,NULL,&config->crop_phu_filename,"crop phu",NULL,LPJ_FLOAT,LPJ_SHORT,1.0,2*config->cftmap_size,TRUE,config))
+    if(opendata(&landuse->crop_phu,NULL,&config->crop_phu_filename,"crop phu",NULL,LPJ_FLOAT,LPJ_SHORT,1.0,2*config->crop_phumap_size,FALSE,config))
     {
+      freelanduse(landuse,config);
+      return NULL;
+    }
+    if(config->crop_phumap==NULL)
+      config->crop_phumap=defaultcftmap(&config->crop_phumap_size,"crop_phumap",TRUE,FALSE,npft,ncft,config);
+    if(landuse->crop_phu.var_len!=2*config->crop_phumap_size)
+    {
+      if(isroot(*config))
+        fprintf(stderr,
+                "ERROR147: Invalid number of bands=%zu in crop PHU date data file, must be %d.\n",
+                landuse->crop_phu.var_len,2*config->crop_phumap_size);
       freelanduse(landuse,config);
       return NULL;
     }
@@ -384,16 +406,16 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
       {
         for(j=0;j<2*ncft;j++)
           grid[cell].ml.sdate_fixed[j]=0;
-        for(j=0;j<config->cftmap_size;j++)
-          if(config->cftmap[j]==NOT_FOUND || config->cftmap[j]==FALLOW)
+        for(j=0;j<config->sdatemap_size;j++)
+          if(config->sdatemap[j]==NOT_FOUND || config->sdatemap[j]==FALLOW)
             count++; /* ignore data */
           else
-            grid[cell].ml.sdate_fixed[config->cftmap[j]]=dates[count++];
-        for(j=0;j<config->cftmap_size;j++)
-          if(config->cftmap[j]==NOT_FOUND || config->cftmap[j]==FALLOW)
+            grid[cell].ml.sdate_fixed[config->sdatemap[j]]=dates[count++];
+        for(j=0;j<config->sdatemap_size;j++)
+          if(config->sdatemap[j]==NOT_FOUND || config->sdatemap[j]==FALLOW)
             count++; /* ignore data */
           else
-            grid[cell].ml.sdate_fixed[config->cftmap[j]+ncft]=dates[count++];
+            grid[cell].ml.sdate_fixed[config->sdatemap[j]+ncft]=dates[count++];
       }
       else
         count+=2*ncft;
@@ -411,16 +433,16 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
       {
         for(j=0; j<2*ncft; j++)
           grid[cell].ml.crop_phu_fixed[j]=0;
-        for(j=0;j<config->cftmap_size;j++)
-          if(config->cftmap[j]==NOT_FOUND || config->cftmap[j]==FALLOW)
+        for(j=0;j<config->crop_phumap_size;j++)
+          if(config->crop_phumap[j]==NOT_FOUND || config->crop_phumap[j]==FALLOW)
             count++; /* ignore data */
           else
-            grid[cell].ml.crop_phu_fixed[config->cftmap[j]]=data[count++];
-        for(j=0;j<config->cftmap_size;j++)
-          if(config->cftmap[j]==NOT_FOUND || config->cftmap[j]==FALLOW)
+            grid[cell].ml.crop_phu_fixed[config->crop_phumap[j]]=data[count++];
+        for(j=0;j<config->crop_phumap_size;j++)
+          if(config->crop_phumap[j]==NOT_FOUND || config->crop_phumap[j]==FALLOW)
             count++; /* ignore data */
           else
-            grid[cell].ml.crop_phu_fixed[config->cftmap[j]+ncft]=data[count++];
+            grid[cell].ml.crop_phu_fixed[config->crop_phumap[j]+ncft]=data[count++];
       }
       else
         count+=2*ncft;

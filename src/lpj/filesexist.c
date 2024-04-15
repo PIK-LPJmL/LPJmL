@@ -546,7 +546,13 @@ Bool filesexist(Config config, /**< LPJmL configuration */
     else
       bad+=checklanduse(&config);
     if(config.sdate_option==PRESCRIBED_SDATE)
-      bad+=checkdatafile(&config,&config.sdate_filename,"sowing",NULL,LPJ_SHORT,2*config.cftmap_size);
+    {
+      if(checklandusefile(&config,&config.sdate_filename,"sdatemap",TRUE,FALSE,
+                          &config.sdatemap,&config.sdatemap_size,NULL,config.npft[GRASS]+config.npft[TREE],config.npft[CROP]))
+        bad++;
+      else
+        bad+=checkdatafile(&config,&config.sdate_filename,"sowing",NULL,LPJ_SHORT,2*config.sdatemap_size);
+    }
     if(config.iscotton)
     {
       bad+=checkinputdata(&config,&config.sowing_cotton_rf_filename,"sowing cotton rf",NULL,LPJ_SHORT);
@@ -557,7 +563,13 @@ Bool filesexist(Config config, /**< LPJmL configuration */
     if(config.sdate_option==PRESCRIBED_SDATE)
       bad+=checkinputfile(&config,&config.sdate_filename,NULL,2*config.npft[CROP]);
     if(config.crop_phu_option==PRESCRIBED_CROP_PHU)
-      bad+=checkdatafile(&config,&config.crop_phu_filename,"crop phu",NULL,LPJ_SHORT,2*config.cftmap_size);
+    {
+      if(checklandusefile(&config,&config.crop_phu_filename,"crop_phumap",TRUE,FALSE,
+                          &config.crop_phumap,&config.crop_phumap_size,NULL,config.npft[GRASS]+config.npft[TREE],config.npft[CROP]))
+        bad++;
+      else
+        bad+=checkdatafile(&config,&config.crop_phu_filename,"crop phu",NULL,LPJ_SHORT,2*config.crop_phumap_size);
+    }
     if(config.countrycode_filename.fmt==CDF)
     {
       bad+=checkinputfile(&config,&config.countrycode_filename,NULL,0);
