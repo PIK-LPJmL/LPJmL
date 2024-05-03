@@ -65,6 +65,7 @@ Map *newmap(Bool isfloat,int size)
     free(map);
     return NULL;
   }
+  return map;
 } /* of 'newmap' */
 
 void freemap(Map *map)
