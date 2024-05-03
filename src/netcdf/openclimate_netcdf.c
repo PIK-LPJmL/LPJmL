@@ -181,7 +181,7 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
           free(s);
           return TRUE;
         }
-        if(!strcmp(name,"years"))
+        if(!strcmp(s2,"years"))
         {
           file->time_step=YEAR;
           file->firstyear+=time[0];
@@ -190,7 +190,7 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
           else
             file->delta_year=1;
         }
-        else if(!strcmp(name,"days"))
+        else if(!strcmp(s2,"days"))
         {
           if(time[1]-time[0]==1)
             file->time_step=DAY;
@@ -200,7 +200,7 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
             file->time_step=MONTH;
           file->firstyear+=time[0]/NDAYYEAR;
         }
-        else if(strstr(name,"months")!=NULL)
+        else if(strstr(s2,"months")!=NULL)
         {
           if(time_len==1)
             file->time_step=YEAR;
@@ -208,7 +208,7 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
             file->time_step=MONTH;
           file->firstyear+=time[0]/12;
         }
-        else if(!strcmp(name,"hours"))
+        else if(!strcmp(s2,"hours"))
         {
           if(time_len==1)
             file->time_step=YEAR;
