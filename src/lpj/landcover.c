@@ -23,10 +23,11 @@ struct landcover
   int size;
 };
 
-Landcover initlandcover(int npft,            /**< number of natural PFTs */
-                        const Config *config /**< LPJmL configuration */
-                       )                     /** \return landcover data or NULL */
+Landcover initlandcover(int npft,      /**< number of natural PFTs */
+                        Config *config /**< LPJmL configuration */
+                       )               /** \return landcover data or NULL */
 {
+  Map *map=NULL;
   Landcover landcover;
   int i;
   
@@ -36,20 +37,35 @@ Landcover initlandcover(int npft,            /**< number of natural PFTs */
     printallocerr("landcover");
     return NULL;
   }
-  if(opendata(&landcover->file,NULL,&config->landcover_filename,"landcover","1",LPJ_FLOAT,LPJ_SHORT,0.01,getnnat(npft,config),TRUE,config))
+  if(opendata(&landcover->file,&map,&config->landcover_filename,"landcover","1",LPJ_FLOAT,LPJ_SHORT,0.01,getnnat(npft,config),FALSE,config))
   {
     free(landcover);
     return NULL;
   }
-  landcover->size=config->ngridcell*getnnat(npft,config);
-  if((landcover->frac=newvec(Real,landcover->size))==NULL)
+  if(getmap(map,config->landcover_filename.name,"landusemap",FALSE,TRUE,
+         &config->landcovermap,&config->landcovermap_size,getnnat(npft,config),0,config))
+  {
+    free(landcover);
+    return NULL;
+  }
+  if(landcover->file.var_len!=config->landcovermap_size)
+  {
+    if(isroot(*config))
+      fprintf(stderr,
+              "ERROR147: Invalid number of bands=%zu in landcover data file, must be %d\n",
+              landcover->file.var_len,config->landcovermap_size);
+    free(landcover);
+    return NULL;
+  }
+  landcover->size=getnnat(npft,config);
+  if((landcover->frac=newvec(Real,landcover->size*config->ngridcell))==NULL)
   {
     printallocerr("frac");
     closeclimatefile(&landcover->file,isroot(*config));
     free(landcover);
     return NULL;
   }
-  for(i=0;i<landcover->size;i++)
+  for(i=0;i<landcover->size*config->ngridcell;i++)
     landcover->frac[i]=0;
   return landcover;
 } /* of 'initlandcover' */
@@ -68,7 +84,7 @@ Bool readlandcover(Landcover landcover, /**< landcover data */
 {
   Real *data;
   int i,j,count;
-  for(i=0;i<landcover->size;i++)
+  for(i=0;i<landcover->size*config->ngridcell;i++)
     landcover->frac[i]=0;
   data=readdata(&landcover->file,NULL,grid,"landcover",year,config);
   if(data==NULL)
@@ -77,8 +93,8 @@ Bool readlandcover(Landcover landcover, /**< landcover data */
   for(i=0;i<config->ngridcell;i++)
     for(j=0;j<config->landcovermap_size;j++)
     {
-      if(data[count]!=NOT_FOUND)
-        landcover->frac[i*landcover->size/config->ngridcell+config->landcovermap[j]]+=data[count];
+      if(config->landcovermap[j]!=NOT_FOUND)
+        landcover->frac[i*landcover->size+config->landcovermap[j]]+=data[count];
       count++;
     }
   free(data);
@@ -89,7 +105,7 @@ Real *getlandcover(Landcover landcover, /**< landcover data */
                    int index            /**< cell index */
                   )                     /** \return land cover array of specified cell */
 {
-  return landcover->frac+index*landcover->file.var_len;
+  return landcover->frac+index*landcover->size;
 } /* of 'getlandcover' */
 
 void freelandcover(Landcover landcover, /**< landcover data */
