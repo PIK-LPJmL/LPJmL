@@ -30,8 +30,12 @@ Bool receive_coupler(int index,           /**< index of input file */
 #ifdef USE_MPI
   int *counts;
   int *offsets;
-#endif
+#if COUPLER_VERSION == 4
   int rc;
+#endif
+#else
+  int rc;
+#endif
   if(isroot(*config))
   {
     send_token_coupler(GET_DATA,index,config);
@@ -112,6 +116,8 @@ Bool receive_coupler(int index,           /**< index of input file */
     case LPJ_DOUBLE:
       rc=readdouble_socket(config->socket,data,config->nall*size);
       break;
+    default:
+      rc=TRUE;
   }
 #ifdef DEBUG_COUPLER
   printf(", received.\n");

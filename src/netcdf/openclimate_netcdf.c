@@ -336,6 +336,9 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
       file->nyear=1;
       file->n=config->ngridcell;
       break;
+    case SECOND:
+      fputs("ERROR436: Invalid time step second.\n",stderr);
+      return TRUE;
   }
   if(getvar_netcdf(file,name,filename->var,filename->unit,units,config))
   {
@@ -390,7 +393,7 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
   if(map!=NULL)
   {
     *map=readmap_netcdf(file->ncid,(filename->map==NULL) ? MAP_NAME : filename->map);
-    if(*map==NULL & filename->map!=NULL)
+    if(*map==NULL && filename->map!=NULL)
       fprintf(stderr,"WARNING409: Missing or invalid map '%s' in '%s'.\n",filename->map,name);
   }
   file->isopen=TRUE;
