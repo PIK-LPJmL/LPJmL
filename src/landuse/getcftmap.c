@@ -17,7 +17,7 @@
 #include "lpj.h"
 #include "grassland.h"
 
-const char *fallow_names[1]={"fallow"};
+char *fallow_names[1]={"fallow"};
 
 int *getcftmap(const Map *map,    /**< pointer to string array  */
                const char *name,    /**< name or filename for map */

@@ -235,6 +235,7 @@ struct config
   Bool with_lakes;     /**< enable lakes (TRUE/FALSE) */
   Bool extflow;        /** external flow enabled */
   Bool permafrost;     /**< permafrost module enabled */
+  Bool percolation_heattransfer; /**< water heat transfer enabled */
   Bool johansen;       /**< johansen enabled */
   Bool gsi_phenology;	/**< GSI phenology enabled (TRUE/FALSE) */
   Bool transp_suction_fcn; /**< transpiration reduction function enabled */
@@ -311,8 +312,8 @@ typedef struct
   Bool (*fcn)(LPJfile *,Pftpar *,const Config *); /**< pointer to PFT-specific scan function */
 } Pfttype;
 
-extern const char *crop_phu_options[];
-extern const char *grazing_type[];
+extern char *crop_phu_options[];
+extern char *grazing_type[];
 
 /* Declaration of functions */
 

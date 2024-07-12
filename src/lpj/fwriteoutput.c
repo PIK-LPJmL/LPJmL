@@ -1109,6 +1109,7 @@ void fwriteoutput(Outputfile *output,  /**< output file array */
   writeoutputvar(SNOWF,1);
   writeoutputvar(MELT,1);
   writeoutputvar(SWE,ndate1);
+  writeoutputvar(LITTERTEMP,ndate1);
   writeoutputvar(SNOWRUNOFF,1);
   writeoutputvar(RUNOFF_SURF,1);
   writeoutputvar(RUNOFF_LAT,1);
@@ -1573,6 +1574,9 @@ void fwriteoutput(Outputfile *output,  /**< output file array */
                   }
                 }
                 break;
+              default:
+                /* do nothing */
+                break;
             }
           }
         }
@@ -1634,6 +1638,9 @@ void fwriteoutput(Outputfile *output,  /**< output file array */
                     getoutputindex(&grid[cell].output,PFT_NSAPW,pft->par->id,config)+=tree->ind.sapwood.nitrogen;
                   }
                 }
+                break;
+              default:
+                /* do nothing */
                 break;
             }
           }
@@ -1697,6 +1704,9 @@ void fwriteoutput(Outputfile *output,  /**< output file array */
                   }
                 }
                 break;
+              default:
+                /* do nothing */
+                break;
             }
           }
         }
@@ -1758,6 +1768,9 @@ void fwriteoutput(Outputfile *output,  /**< output file array */
                     getoutputindex(&grid[cell].output,PFT_NHAWO,pft->par->id,config)+=tree->ind.heartwood.nitrogen;
                   }
                 }
+                break;
+              default:
+                /* do nothing */
                 break;
             } /* of switch */
           }
