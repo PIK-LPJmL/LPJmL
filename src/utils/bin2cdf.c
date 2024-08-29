@@ -329,7 +329,7 @@ static Cdf *create_cdf(const char *filename,
       rc=nc_def_var(cdf->ncid,name,NC_SHORT,(ispft) ? 4 : 3,dim,&cdf->varid);
       break;
     default:
-      fprintf(stderr,"Invalid datatype %d.\n",type);
+      fprintf(stderr,"Invalid datatype %d.\n",(int)type);
       return NULL;
   }
   error(rc);
@@ -1108,7 +1108,7 @@ int main(int argc,char **argv)
       miss_short=strtol(missing_value,&endptr,10);
       if(*endptr!='\0')
       {
-        fprintf(stderr,"Inavlid number '%s' for missing value.\n",missing_value);
+        fprintf(stderr,"Invalid number '%s' for missing value.\n",missing_value);
         return EXIT_FAILURE;
       }
     }
@@ -1117,7 +1117,7 @@ int main(int argc,char **argv)
       miss=strtod(missing_value,&endptr);
       if(*endptr!='\0')
       {
-        fprintf(stderr,"Inavlid number '%s' for missing value.\n",missing_value);
+        fprintf(stderr,"Invalid number '%s' for missing value.\n",missing_value);
         return EXIT_FAILURE;
       }
     }

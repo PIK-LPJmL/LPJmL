@@ -1,6 +1,6 @@
 /**************************************************************************************/
 /**                                                                                \n**/
-/**        f  p  r  i  n  t  r  e  g  i  o  n  p  a  r  .  c                       \n**/
+/**                    compute_mean_layer_temps_from_enth.c                        \n**/
 /**                                                                                \n**/
 /** (C) Potsdam Institute for Climate Impact Research (PIK), see COPYRIGHT file    \n**/
 /** authors, and contributors see AUTHORS file                                     \n**/
@@ -12,16 +12,23 @@
 
 #include "lpj.h"
 
-void fprintregionpar(FILE *file, /**< pointer to text file */
-                     const Regionpar regionpar[], /**< array of region params */
-                     int nregions /**< size of array */
-                    )
+void compute_mean_layer_temps_from_enth(Real temp[],                /**< temperature vector that is written (deg C) */
+                                        const Real enth[],          /**< input enthalpy vector (J/m^3) */
+                                        const Soil_thermal_prop *th /**< soil thermal properties */
+                                       )
 {
-  int i;
-  fputs("Region                                       bifratio fuelratio woodconsum\n"
-        "-------------------------------------------- -------- --------- ----------\n",file);
-  for(i=0;i<nregions;i++)
-   fprintf(file,"%-44s %8.5f %9.5f %10.5f\n",regionpar[i].name,
-           regionpar[i].bifratio,regionpar[i].fuelratio,regionpar[i].woodconsum);
-  fputs("-------------------------------------------- -------- --------- ----------\n",file);
-} /* of 'fprintregionpar' */
+  int layer, j;
+  int gp; /* gridpoint */
+  Real T = 0.0, Tmean = 0.0;
+  for(layer=0; layer<NSOILLAYER; ++layer)
+  {
+    for(j=0; j<GPLHEAT; ++j)
+    {
+      gp = layer*GPLHEAT+j;
+      T = ENTH2TEMP(enth, th, gp);
+      Tmean += T/GPLHEAT;
+    }
+    temp[layer] = Tmean; /* assign the resulting mean */
+    Tmean = 0.0;
+  }
+} /* of 'compute_mean_layer_temps_from_enth' */

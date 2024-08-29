@@ -350,7 +350,7 @@ int main(int argc,char **argv)
             }
             break;
           default:
-            fprintf(stderr,"Invalid datatype %d in '%s'.\n",type,argv[y*nbands*nstep+m]);
+            fprintf(stderr,"Invalid datatype %d in '%s'.\n",(int)type,argv[y*nbands*nstep+m]);
             return EXIT_FAILURE;
         } /* of 'switch' */
         nrows_first=nrows;
