@@ -36,19 +36,19 @@ struct coord_netcdf
     short s;
     float f;
   } missing_value;
-  float *lon;
-  float *lat;
+  double *lon;
+  double *lat;
   size_t lon_len,lat_len;
   size_t offsets[2];
 };
 
-const float *getlon_netcdf(const Coord_netcdf coord,int *nlon)
+const double *getlon_netcdf(const Coord_netcdf coord,int *nlon)
 {
   *nlon=coord->lon_len;
   return coord->lon;
 } /* of 'getlon_netcdf' */
 
-const float *getlat_netcdf(const Coord_netcdf coord,int *nlat)
+const double *getlat_netcdf(const Coord_netcdf coord,int *nlat)
 {
   *nlat=coord->lat_len;
   return coord->lat;
@@ -545,8 +545,12 @@ Coord_netcdf opencoord_netcdf(const char *filename,Map **map,const char *map_nam
       nc_inq_varname(coord->ncid,i,name);
       if(strcmp(name,LON_NAME) && strcmp(name,LAT_NAME) && strcmp(name,TIME_NAME))
       {
-        coord->varid=i;
-        break;
+        nc_inq_varndims(coord->ncid,i,&ndims);
+        if(ndims>1)
+        {
+          coord->varid=i;
+          break;
+        }
       }
     }
     if(i==nvars)
@@ -571,8 +575,8 @@ Coord_netcdf opencoord_netcdf(const char *filename,Map **map,const char *map_nam
   if(ndims!=2)
   {
     if(isout)
-      fprintf(stderr,"ERROR408: Invalid number of dimensions %d in '%s', must be 2.\n",
-              ndims,filename);
+      fprintf(stderr,"ERROR408: Invalid number of dimensions %d for '%s' in '%s', must be 2.\n",
+              ndims,(var==NULL) ? name : var,filename);
     nc_close(coord->ncid);
     free(coord);
     return NULL;
@@ -605,7 +609,7 @@ Coord_netcdf opencoord_netcdf(const char *filename,Map **map,const char *map_nam
     return NULL;
   }
   nc_inq_dimlen(coord->ncid,dimids[ndims-1],&coord->lon_len);
-  coord->lon=newvec(float,coord->lon_len);
+  coord->lon=newvec(double,coord->lon_len);
   if(coord->lon==NULL)
   {
     printallocerr("lon");
@@ -614,7 +618,7 @@ Coord_netcdf opencoord_netcdf(const char *filename,Map **map,const char *map_nam
     free(coord);
     return NULL;
   }
-  rc=nc_get_var_float(coord->ncid,var_id,coord->lon);
+  rc=nc_get_var_double(coord->ncid,var_id,coord->lon);
   if(rc)
   {
     if(isout)
@@ -641,7 +645,7 @@ Coord_netcdf opencoord_netcdf(const char *filename,Map **map,const char *map_nam
   }
   nc_inq_dimlen(coord->ncid,dimids[ndims-2],&coord->lat_len);
   free(dimids);
-  coord->lat=newvec(float,coord->lat_len);
+  coord->lat=newvec(double,coord->lat_len);
   if(coord->lat==NULL)
   {
     printallocerr("lat");
@@ -650,7 +654,7 @@ Coord_netcdf opencoord_netcdf(const char *filename,Map **map,const char *map_nam
     free(coord);
     return NULL;
   }
-  rc=nc_get_var_float(coord->ncid,var_id,coord->lat);
+  rc=nc_get_var_double(coord->ncid,var_id,coord->lat);
   if(rc)
   {
     if(isout)
@@ -659,6 +663,7 @@ Coord_netcdf opencoord_netcdf(const char *filename,Map **map,const char *map_nam
     closecoord_netcdf(coord);
     return NULL;
   }
+  nc_inq_varname(coord->ncid,coord->varid,name);
   nc_inq_vartype(coord->ncid,coord->varid,&type);
   switch(type)
   {
