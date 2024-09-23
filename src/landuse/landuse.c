@@ -111,7 +111,7 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
     fputs("WARNING024: Land-use input does not include irrigation systems, suboptimal country values are used.\n",stderr);
   if(config->landuse_filename.fmt!=SOCK)
     checkyear("land-use",&landuse->landuse,config);
-  if(config->sdate_option==PRESCRIBED_SDATE)
+  if(config->sdate_option>=PRESCRIBED_SDATE)
   {
     /* open sdate input data */
     if(opendata(&landuse->sdate,&map,&config->sdate_filename,"sowing",NULL,LPJ_INT,LPJ_SHORT,1.0,2*config->sdatemap_size,FALSE,config))
@@ -140,7 +140,7 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
   } /* End sdate */
 
   /* Multiple-years PRESCRIBED_CROP_PHU */
-  if(config->crop_phu_option==PRESCRIBED_CROP_PHU)
+  if(config->crop_phu_option>=PRESCRIBED_CROP_PHU)
   {
     /* open sdate input data */
     if(opendata(&landuse->crop_phu,&map,&config->crop_phu_filename,"crop phu",NULL,LPJ_FLOAT,LPJ_SHORT,1.0,2*config->crop_phumap_size,FALSE,config))
@@ -407,7 +407,7 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
   String line;
 
   /* Initialize yearly prescribed sdate */
-  if(config->sdate_option==PRESCRIBED_SDATE)
+  if(config->sdate_option>=PRESCRIBED_SDATE)
   {
     dates=readintdata(&landuse->sdate,grid,"sowing dates",yearsdate,config);
     if(dates==NULL)
@@ -428,12 +428,24 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
             count++; /* ignore data */
           else
             grid[cell].ml.sdate_fixed[config->sdatemap[j]+ncft]=dates[count++];
+        if(config->sdate_option==PRESCRIBED_SDATE_ALL_IRRIG)
+        {
+          for(j=0;j<config->sdatemap_size;j++)
+            if(config->sdatemap[j]!=NOT_FOUND)
+              grid[cell].ml.sdate_fixed[config->sdatemap[j]]=grid[cell].ml.sdate_fixed[config->sdatemap[j]+ncft];
+        }
+        else if(config->sdate_option==PRESCRIBED_SDATE_ALL_RAINFED)
+        {
+          for(j=0;j<config->sdatemap_size;j++)
+            if(config->sdatemap[j]!=NOT_FOUND)
+              grid[cell].ml.sdate_fixed[config->sdatemap[j]+ncft]=grid[cell].ml.sdate_fixed[config->sdatemap[j]];
+        }
       }
       else
         count+=2*ncft;
     free(dates);
   }
-  if(config->crop_phu_option==PRESCRIBED_CROP_PHU)
+  if(config->crop_phu_option>=PRESCRIBED_CROP_PHU)
   {
     /* assigning crop phus data */
     data=readdata(&landuse->crop_phu,NULL,grid,"crop phus",yearphu,config);
@@ -455,6 +467,18 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
             count++; /* ignore data */
           else
             grid[cell].ml.crop_phu_fixed[config->crop_phumap[j]+ncft]=data[count++];
+        if(config->crop_phu_option==PRESCRIBED_CROP_PHU_ALL_IRRIG)
+        {
+          for(j=0;j<config->crop_phumap_size;j++)
+            if(config->crop_phumap[j]!=NOT_FOUND)
+              grid[cell].ml.crop_phu_fixed[config->crop_phumap[j]]=grid[cell].ml.crop_phu_fixed[config->crop_phumap[j]+ncft];
+        }
+        else if(config->crop_phu_option==PRESCRIBED_CROP_PHU_ALL_RAINFED)
+        {
+          for(j=0;j<config->crop_phumap_size;j++)
+            if(config->crop_phumap[j]!=NOT_FOUND)
+              grid[cell].ml.crop_phu_fixed[config->crop_phumap[j]+ncft]=grid[cell].ml.crop_phu_fixed[config->crop_phumap[j]];
+        }
       }
       else
         count+=2*ncft;

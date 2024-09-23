@@ -17,7 +17,7 @@
 #include "lpj.h"
 
 Bool openclmdata(Climatefile *file,        /**< pointer to file */
-                 Map **map,                /**< poinzter to map or NULL */
+                 Map **map,                /**< pointer to map or NULL */
                  const Filename *filename, /**< filename */
                  const char *name,         /**< name of data */
                  const char *unit,         /**< unit of data or NULL */

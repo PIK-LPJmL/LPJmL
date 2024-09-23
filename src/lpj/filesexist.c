@@ -580,7 +580,7 @@ Bool filesexist(Config config, /**< LPJmL configuration */
       bad++;
     else
       bad+=checklanduse(&config);
-    if(config.sdate_option==PRESCRIBED_SDATE)
+    if(config.sdate_option>=PRESCRIBED_SDATE)
     {
       if(checklandusefile(&config,&config.sdate_filename,"sdatemap",TRUE,FALSE,
                           &config.sdatemap,&config.sdatemap_size,NULL,config.npft[GRASS]+config.npft[TREE],config.npft[CROP]))
@@ -595,7 +595,7 @@ Bool filesexist(Config config, /**< LPJmL configuration */
       bad+=checkinputdata(&config,&config.sowing_cotton_ir_filename,"sowing cotton ir",NULL,LPJ_SHORT);
       bad+=checkinputdata(&config,&config.harvest_cotton_ir_filename,"harvest cotton ir",NULL,LPJ_SHORT);
     }
-    if(config.crop_phu_option==PRESCRIBED_CROP_PHU)
+    if(config.crop_phu_option>=PRESCRIBED_CROP_PHU)
     {
       if(checklandusefile(&config,&config.crop_phu_filename,"crop_phumap",TRUE,FALSE,
                           &config.crop_phumap,&config.crop_phumap_size,NULL,config.npft[GRASS]+config.npft[TREE],config.npft[CROP]))
