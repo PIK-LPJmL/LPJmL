@@ -499,19 +499,15 @@ Bool filesexist(Config config, /**< LPJmL configuration */
   }
   if(config.ispopulation)
     bad+=checkdatafile(&config,&config.popdens_filename,"popdens","km-2",LPJ_SHORT,1);
-  if(config.with_nitrogen)
+  if(!config.unlim_nitrogen && !config.no_ndeposition)
   {
-    if(config.with_nitrogen==LIM_NITROGEN && !config.no_ndeposition)
-    {
-      bad+=checkclmfile(&config,"NO3 deposition",&config.no3deposition_filename,"g/m2/day",LPJ_FLOAT,FALSE);
-      bad+=checkclmfile(&config,"NH4 deposition",&config.nh4deposition_filename,"g/m2/day",LPJ_FLOAT,FALSE);
-    }
-    bad+=checkinputdata(&config,&config.soilph_filename,"soilPH",NULL,LPJ_SHORT);
+    bad+=checkclmfile(&config,"NO3 deposition",&config.no3deposition_filename,"g/m2/day",LPJ_FLOAT,FALSE);
+    bad+=checkclmfile(&config,"NH4 deposition",&config.nh4deposition_filename,"g/m2/day",LPJ_FLOAT,FALSE);
   }
+  bad+=checkinputdata(&config,&config.soilph_filename,"soilPH",NULL,LPJ_SHORT);
   if(config.grassharvest_filename.name!=NULL)
     bad+=checkinputdata(&config,&config.grassharvest_filename,"grassharvest",NULL,LPJ_SHORT);
-  if(config.with_nitrogen || config.fire==SPITFIRE || config.fire==SPITFIRE_TMAX)
-    bad+=checkclmfile(&config,"wind speed",&config.wind_filename,"m/s",LPJ_SHORT,TRUE);
+  bad+=checkclmfile(&config,"wind speed",&config.wind_filename,"m/s",LPJ_SHORT,TRUE);
   if(config.fire==SPITFIRE || config.fire==SPITFIRE_TMAX)
   {
     if(config.fdi==WVPD_INDEX)
@@ -609,7 +605,7 @@ Bool filesexist(Config config, /**< LPJmL configuration */
       bad+=checkinputdata(&config,&config.elevation_filename,"elevation","m",LPJ_SHORT);
       bad+=checkinputfile(&config,&config.reservoir_filename,NULL,LPJ_FLOAT,10);
     }
-    if(config.with_nitrogen&& config.fertilizer_input==FERTILIZER &&!config.fix_fertilization)
+    if(config.fertilizer_input==FERTILIZER &&!config.fix_fertilization)
     {
       if(checklandusefile(&config,&config.fertilizer_nr_filename,"fertilizermap",FALSE,FALSE,
                           &config.fertilizermap,&config.fertilizermap_size,"1",config.npft[GRASS]+config.npft[TREE],config.npft[CROP]))
@@ -617,7 +613,7 @@ Bool filesexist(Config config, /**< LPJmL configuration */
       else
        bad+=checkdatafile(&config,&config.fertilizer_nr_filename,"fertilizer","g/m2",LPJ_SHORT,2*config.fertilizermap_size);
     }
-    if(config.manure_input)
+    if (config.manure_input&&!config.fix_fertilization)
     {
       if(checklandusefile(&config,&config.manure_nr_filename,"manuremap",FALSE,FALSE,
                           &config.manuremap,&config.manuremap_size,"1",config.npft[GRASS]+config.npft[TREE],config.npft[CROP]))
