@@ -623,7 +623,7 @@ Bool filesexist(Config config, /**< LPJmL configuration */
     }
     if(config.residue_treatment==READ_RESIDUE_DATA)
     {
-      if(checklandusefile(&config,&config.residue_data_filename,"residuemap",FALSE,FALSE,
+      if(checklandusefile(&config,&config.residue_data_filename,"residuemap",FALSE,TRUE,
                           &config.residuemap,&config.residuemap_size,"1",config.npft[GRASS]+config.npft[TREE],config.npft[CROP]))
         bad++;
       else

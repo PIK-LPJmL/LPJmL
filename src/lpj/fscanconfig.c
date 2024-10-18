@@ -736,7 +736,7 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
     }
     if (config->residue_treatment == READ_RESIDUE_DATA)
     {
-      config->residuemap=scancftmap(file,&config->residuemap_size,"residuemap",FALSE,FALSE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
+      config->residuemap=scancftmap(file,&config->residuemap_size,"residuemap",FALSE,TRUE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
       if(config->residuemap_size==-1)
         return TRUE;
     }
