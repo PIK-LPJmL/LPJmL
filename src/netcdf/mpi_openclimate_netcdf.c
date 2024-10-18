@@ -17,7 +17,7 @@
 
 #include "lpj.h"
 
-#if defined(USE_NETCDF) || defined(USE_NETCDF4)
+#ifdef USE_NETCDF
 #include <netcdf.h>
 #endif
 
@@ -28,7 +28,7 @@ Bool mpi_openclimate_netcdf(Climatefile *file,        /**< climate data file */
                             const Config *config      /**< LPJ configuration */
                            )                          /** \return TRUE on error */
 {
-#if defined(USE_NETCDF) || defined(USE_NETCDF4)
+#ifdef USE_NETCDF
   int rc;
 #ifdef USE_MPI
   int i,len;
