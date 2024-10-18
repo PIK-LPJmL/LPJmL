@@ -315,7 +315,7 @@ static Cell *newgrid2(Config *config,          /* Pointer to LPJ configuration *
       checkptr(grid[i].ml.fertilizer_nr);
       grid[i].ml.manure_nr=newlandfrac(ncft,config->nagtree);
       checkptr(grid[i].ml.manure_nr);
-      grid[i].ml.irrig_system=new(Irrig_system);
+      grid[i].ml.irrig_system=newirrigsystem(ncft,config->nagtree);
       checkptr(grid[i].ml.irrig_system);
       grid[i].ml.residue_on_field=newlandfrac(ncft,config->nagtree);
       checkptr(grid[i].ml.residue_on_field);
