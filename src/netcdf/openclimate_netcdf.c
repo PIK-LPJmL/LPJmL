@@ -192,26 +192,56 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
         }
         else if(!strcmp(s2,"days"))
         {
-          if(time[1]-time[0]==1)
-            file->time_step=DAY;
-          else if(time[1]-time[0]==NDAYYEAR)
+          if(time_len==1)
+          {
             file->time_step=YEAR;
+            file->delta_year=1;
+          }
           else
-            file->time_step=MONTH;
+          {
+            if(time[1]-time[0]==1)
+            {
+              file->time_step=DAY;
+              file->delta_year=1;
+            }
+            else if(time[1]-time[0]>=NDAYYEAR)
+            {
+              file->time_step=YEAR;
+              file->delta_year=(time[1]-time[0])/NDAYYEAR;
+            }
+            else
+            {
+              file->delta_year=1;
+              file->time_step=MONTH;
+            }
+          }
           file->firstyear+=time[0]/NDAYYEAR;
         }
         else if(strstr(s2,"months")!=NULL)
         {
           if(time_len==1)
+          {
             file->time_step=YEAR;
-          else
+            file->delta_year=1;
+          }
+          else if(time[1]-time[0]==1)
+          {
             file->time_step=MONTH;
-          file->firstyear+=time[0]/12;
+            file->delta_year=1;
+          }
+          else if((time[1]-time[0]) % NMONTH==0)
+          {
+            file->time_step=YEAR;
+            file->delta_year=(time[1]-time[0])/NMONTH;
+          }
+          file->firstyear+=time[0]/NMONTH;
         }
         else if(!strcmp(s2,"hours"))
         {
+          file->delta_year=1;
           if(time_len==1)
             file->time_step=YEAR;
+          else
           {
             if(time_len>2)
               time_diff=time[2]-time[1];
@@ -334,6 +364,7 @@ Bool openclimate_netcdf(Climatefile *file,    /**< climate data file */
     case MISSING_TIME:
       file->firstyear=0;
       file->nyear=1;
+      file->delta_year=1;
       file->n=config->ngridcell;
       break;
     case SECOND:
