@@ -25,7 +25,7 @@ of `major.minor.patch` with
 
 ### Added
 
-- Boolean flag `"merge_others"` added to merge the output of others_annual and others_perennial into others.
+- Boolean flag `"merge_others"` added to merge the output of `others_annual` and `others_perennial` into others.
 - Land-use band `"fallow"` added.
 - Maps are read from JSON metafiles and NetCDF input files.
 
@@ -52,7 +52,7 @@ The following land use map allows 2 different type of others in the input file:
 
 ### Removed
 
-- CFT and land-use maps removed from `lpjml_config.cjson`. They are now read from the JSON metafiles. If such maps are deined in the lpjml configuration file they replace the definitions in the JSON metafile.
+- CFT and land-use maps removed from `lpjml_config.cjson`. They are now read from the JSON metafiles. If such maps are defined in the lpjml configuration file they replace the definitions in the JSON metafile.
 
 
 ## [5.9.15] - 2024-11-07
