@@ -13,6 +13,7 @@
 /**************************************************************************************/
 
 #include <stdio.h>
+#include <string.h>
 #include "types.h"
 
 char *getbuilddate(void)
@@ -20,3 +21,15 @@ char *getbuilddate(void)
   static char *s=__DATE__;
   return s;
 } /* of 'getbuilddate' */
+
+char *getrepo(void)
+{
+  static char *s=(strlen(GIT_REPO)==0) ?  "https://github.com/PIK-LPJmL/LPJmL" : GIT_REPO;
+  return s;
+} /* of 'getrepo' */
+
+char *gethash(void)
+{
+  static char *s=GIT_HASH;
+  return s;
+} /* of 'gethash' */
