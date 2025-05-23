@@ -148,7 +148,7 @@ static Bool readmydata(Climatefile *file,    /* climate data file */
         }
         if(file->datatype==LPJ_FLOAT)
         {
-          if(f[file->nlon*address[0]+address[1]]==file->missing_value.f)
+          if(ismissingvalue(f[file->nlon*address[0]+address[1]],file->missing_value.f))
           {
             fprintf(stderr,"ERROR423: Missing value for cell=%d (",cell);
             fprintcoord(stderr,coords+cell);
@@ -281,7 +281,8 @@ int main(int argc,char **argv)
                  USAGE,argv[0]);
           return EXIT_FAILURE;
         }
-        filename.var=argv[++iarg];
+        filename.var=strdup(argv[++iarg]);
+        check(filename.var);
       }
 #ifdef USE_UDUNITS
       else if(!strcmp(argv[iarg],"-units"))
@@ -292,7 +293,8 @@ int main(int argc,char **argv)
                  USAGE,argv[0]);
           return EXIT_FAILURE;
         }
-        units=argv[++iarg];
+        units=strdup(argv[++iarg]);
+        check(units);
       }
 #endif
       else if(!strcmp(argv[iarg],"-map"))
@@ -607,9 +609,18 @@ int main(int argc,char **argv)
     grid_name.name=argv[iarg];
     grid_name.fmt=(isclm) ? CLM : RAW;
     fprintjson(file,outname,title,source,history,arglist,&header,map,map_name,attrs,n_attr,filename.var,units,standard_name,long_name,&grid_name,grid_type,(isclm) ? CLM : RAW,LPJOUTPUT_HEADER,FALSE,LPJOUTPUT_VERSION);
+    free(out_json);
+    free(arglist);
     fclose(file);
   }
+  free(filename.var);
+  free(units);
+  free(long_name);
+  free(standard_name);
+  free(history);
+  free(source);
   freemap(map);
+  free(grid);
   return EXIT_SUCCESS;
 #else
   fprintf(stderr,"ERROR401: NetCDF is not supported in this version of %s.\n",argv[0]);
