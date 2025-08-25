@@ -107,28 +107,29 @@ void freelandfrac(Landfrac *landfrac /**< land fractions (non-irrig., irrig.) */
   }
 } /* of 'freelandfrac' */
 
-Bool fwritelandfrac(FILE *file,                 /**< pointer to binary file */
+Bool fwritelandfrac(Bstruct file,               /**< pointer to restart file */
+                    const char *name,           /**< name of object */
                     const Landfrac landfrac[2], /**< land fractions (non-irrig., irrig.) */
                     int ncft,                   /**< number of crop PFTs */
                     int nagtree                 /**< number of agriculture tree PFTs */
                    )                            /** \return TRUE on error */
 {
   int i;
+  bstruct_writebeginarray(file,name,2);
   for(i=0;i<2;i++)
   {
-    fwrite(landfrac[i].crop,sizeof(Real),ncft,file);
-    fwrite(landfrac[i].ag_tree,sizeof(Real),nagtree,file);
-    fwrite(&landfrac[i].others_annual,sizeof(Real),1,file);
-    fwrite(&landfrac[i].others_perennial,sizeof(Real),1,file);
-    fwrite(&landfrac[i].grassland,sizeof(Real),1,file);
-    fwrite(&landfrac[i].woodplantation,sizeof(Real),1,file);
-    fwrite(&landfrac[i].fallow,sizeof(Real),1,file);
-    fwrite(&landfrac[i].biomass_grass,sizeof(Real),1,file);
-    if(fwrite(&landfrac[i].biomass_tree,sizeof(Real),1,file)!=1)
-      return TRUE;
-
+    bstruct_writebeginstruct(file,NULL);
+    bstruct_writerealarray(file,"crop",landfrac[i].crop,ncft);
+    bstruct_writerealarray(file,"ag_tree",landfrac[i].ag_tree,nagtree);
+    bstruct_writereal(file,"others_annual",landfrac[i].others_annual);
+    bstruct_writereal(file,"others_perennial",landfrac[i].others_perennial);
+    bstruct_writereal(file,"grassland",landfrac[i].grassland);
+    bstruct_writereal(file,"woodplantation",landfrac[i].woodplantation);
+    bstruct_writereal(file,"biomass_grass",landfrac[i].biomass_grass);
+    bstruct_writereal(file,"biomass_tree",landfrac[i].biomass_tree);
+    bstruct_writeendstruct(file);
   }
-  return FALSE;
+  return bstruct_writeendarray(file);
 } /* of 'fwritelandfrac' */
 
 void fprintlandfrac(FILE *file,               /**< pointer to text file */
@@ -151,28 +152,46 @@ void fprintlandfrac(FILE *file,               /**< pointer to text file */
   fprintf(file," %g",landfrac->biomass_tree);
 } /* of 'fprintlandfrac' */
 
-Bool freadlandfrac(FILE *file,           /**< pointer to binary file */
+Bool freadlandfrac(Bstruct file,         /**< pointer to restart file */
+                   const char *name,     /**< name of object */
                    Landfrac landfrac[2], /**< land fractions (non-irrig., irrig.) */
                    int ncft,             /**< number of crop PFTs */
-                   int nagtree,          /**< number of agriculture tree PFTs */
-                   Bool swap             /**< byte order has to be swapped (TRUE/FALSE) */
+                   int nagtree           /**< number of agriculture tree PFTs */
                   )                      /** \return TRUE on error */
 {
-  int i;
+  int size,i;
+  if(bstruct_readbeginarray(file,name,&size))
+    return TRUE;
+  if(size!=2)
+  {
+    fprintf(stderr,"ERROR227: Size of %s=%d is not 2.\n",
+            name,size);
+    return TRUE;
+  }
   for(i=0;i<2;i++)
   {
-    freadreal(landfrac[i].crop,ncft,swap,file);
-    freadreal(landfrac[i].ag_tree,nagtree,swap,file);
-    freadreal(&landfrac[i].others_annual,1,swap,file);
-    freadreal(&landfrac[i].others_perennial,1,swap,file);
-    freadreal(&landfrac[i].grassland,1,swap,file);
-    freadreal(&landfrac[i].woodplantation,1,swap,file);
-    freadreal(&landfrac[i].fallow,1,swap,file);
-    freadreal(&landfrac[i].biomass_grass,1,swap,file);
-    if(freadreal(&landfrac[i].biomass_tree,1,swap,file)!=1)
+    if(bstruct_readbeginstruct(file,NULL))
+      return TRUE;
+    if(bstruct_readrealarray(file,"crop",landfrac[i].crop,ncft))
+      return TRUE;
+    if(bstruct_readrealarray(file,"ag_tree",landfrac[i].ag_tree,nagtree))
+      return TRUE;
+    if(bstruct_readreal(file,"others_annual",&landfrac[i].others_annual))
+      return TRUE;
+    if(bstruct_readreal(file,"others_perennial",&landfrac[i].others_perennial))
+      return TRUE;
+    if(bstruct_readreal(file,"grassland",&landfrac[i].grassland))
+      return TRUE;
+    if(bstruct_readreal(file,"woodplantation",&landfrac[i].woodplantation))
+      return TRUE;
+    if(bstruct_readreal(file,"biomass_grass",&landfrac[i].biomass_grass))
+      return TRUE;
+    if(bstruct_readreal(file,"biomass_tree",&landfrac[i].biomass_tree))
+      return TRUE;
+    if(bstruct_readendstruct(file,NULL))
       return TRUE;
   }
-  return FALSE;
+  return bstruct_readendarray(file,name);
 } /* of 'freadlandfrac' */
 
 Real landfrac_sum(const Landfrac landfrac[2], /**< land fractions (non-irrig., irrig.) */
