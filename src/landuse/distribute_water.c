@@ -85,7 +85,7 @@ void distribute_water(Cell *cell,            /**< pointer to LPJ cell */
 
   cell->discharge.withdrawal= cell->discharge.withdrawal_gw=0.0;
   foreachstand(stand,s,cell->standlist)
-    if(stand->type->landusetype==AGRICULTURE || stand->type->landusetype==GRASSLAND || stand->type->landusetype==OTHERS || stand->type->landusetype==BIOMASS_GRASS || stand->type->landusetype==BIOMASS_TREE || stand->type->landusetype==WOODPLANTATION || stand->type->landusetype==AGRICULTURE_TREE || stand->type->landusetype==AGRICULTURE_GRASS)
+    if(stand->type->landusetype==AGRICULTURE || stand->type->landusetype==GRASSLAND || stand->type->landusetype==OTHERS_ANNUAL || stand->type->landusetype==OTHERS_PERENNIAL || stand->type->landusetype==BIOMASS_GRASS || stand->type->landusetype==BIOMASS_TREE || stand->type->landusetype==WOODPLANTATION || stand->type->landusetype==AGRICULTURE_TREE || stand->type->landusetype==AGRICULTURE_GRASS)
     {
       data=stand->data;
       data->irrig_event=FALSE;
@@ -131,46 +131,56 @@ void distribute_water(Cell *cell,            /**< pointer to LPJ cell */
             case GRASSLAND:
               if(config->pft_output_scaled)
               {
-                getoutputindex(&cell->output,CFT_NIR,rmgrass(ncft)+nirrig,config)+=data->net_irrig_amount*stand->frac;
+                getoutputindex(&cell->output,CFT_NIR,rmgrass(ncft,config)+nirrig,config)+=data->net_irrig_amount*stand->frac;
               }
               else
               {
-                getoutputindex(&cell->output,CFT_NIR,rmgrass(ncft)+nirrig,config)+=data->net_irrig_amount;
+                getoutputindex(&cell->output,CFT_NIR,rmgrass(ncft,config)+nirrig,config)+=data->net_irrig_amount;
               }
               break;
-            case OTHERS:
+            case OTHERS_ANNUAL:
               if(config->pft_output_scaled)
               {
-                getoutputindex(&cell->output,CFT_NIR,rothers(ncft)+nirrig,config)+=data->net_irrig_amount*stand->frac;
+                getoutputindex(&cell->output,CFT_NIR,rothers_annual(ncft)+nirrig,config)+=data->net_irrig_amount*stand->frac;
               }
               else
               {
-                getoutputindex(&cell->output,CFT_NIR,rothers(ncft)+nirrig,config)+=data->net_irrig_amount;
+                getoutputindex(&cell->output,CFT_NIR,rothers_annual(ncft)+nirrig,config)+=data->net_irrig_amount;
+              }
+              break;
+            case OTHERS_PERENNIAL:
+              if(config->pft_output_scaled)
+              {
+                getoutputindex(&cell->output,CFT_NIR,rothers_perennial(ncft,config)+nirrig,config)+=data->net_irrig_amount*stand->frac;
+              }
+              else
+              {
+                getoutputindex(&cell->output,CFT_NIR,rothers_perennial(ncft,config)+nirrig,config)+=data->net_irrig_amount;
               }
               break;
             case BIOMASS_GRASS:
               if(config->pft_output_scaled)
-                getoutputindex(&cell->output,CFT_NIR,rbgrass(ncft)+nirrig,config)+=data->net_irrig_amount*stand->frac;
+                getoutputindex(&cell->output,CFT_NIR,rbgrass(ncft,config)+nirrig,config)+=data->net_irrig_amount*stand->frac;
               else
-                getoutputindex(&cell->output,CFT_NIR,rbgrass(ncft)+nirrig,config)+=data->net_irrig_amount;
+                getoutputindex(&cell->output,CFT_NIR,rbgrass(ncft,config)+nirrig,config)+=data->net_irrig_amount;
               break;
             case AGRICULTURE_GRASS: case AGRICULTURE_TREE:
               if(config->pft_output_scaled)
-                getoutputindex(&cell->output,CFT_NIR,agtree(ncft,config->nwptype)+data->pft_id-npft+config->nagtree+nirrig,config)+=data->net_irrig_amount*stand->frac;
+                getoutputindex(&cell->output,CFT_NIR,agtree(ncft,config)+data->pft_id-npft+config->nagtree+nirrig,config)+=data->net_irrig_amount*stand->frac;
               else
-                getoutputindex(&cell->output,CFT_NIR,agtree(ncft,config->nwptype)+data->pft_id-npft+config->nagtree+nirrig,config)+=data->net_irrig_amount;
+                getoutputindex(&cell->output,CFT_NIR,agtree(ncft,config)+data->pft_id-npft+config->nagtree+nirrig,config)+=data->net_irrig_amount;
               break;
             case WOODPLANTATION:
               if(config->pft_output_scaled)
-                getoutputindex(&cell->output,CFT_NIR,rwp(ncft)+nirrig,config)+=data->net_irrig_amount*stand->frac;
+                getoutputindex(&cell->output,CFT_NIR,rwp(ncft,config)+nirrig,config)+=data->net_irrig_amount*stand->frac;
               else
-                getoutputindex(&cell->output,CFT_NIR,rwp(ncft)+nirrig,config)+=data->net_irrig_amount;
+                getoutputindex(&cell->output,CFT_NIR,rwp(ncft,config)+nirrig,config)+=data->net_irrig_amount;
               break;
             case BIOMASS_TREE:
               if(config->pft_output_scaled)
-                getoutputindex(&cell->output,CFT_NIR,rbtree(ncft)+nirrig,config)+=data->net_irrig_amount*stand->frac;
+                getoutputindex(&cell->output,CFT_NIR,rbtree(ncft,config)+nirrig,config)+=data->net_irrig_amount*stand->frac;
               else
-                getoutputindex(&cell->output,CFT_NIR,rbtree(ncft)+nirrig,config)+=data->net_irrig_amount;
+                getoutputindex(&cell->output,CFT_NIR,rbtree(ncft,config)+nirrig,config)+=data->net_irrig_amount;
               break;
             default:
               /* do nothing */
@@ -228,73 +238,85 @@ void distribute_water(Cell *cell,            /**< pointer to LPJ cell */
           case GRASSLAND:
             if(config->pft_output_scaled)
             {
-              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,rmgrass(ncft)+nirrig,config)+=conv_loss*data->conv_evap*stand->frac;
-              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,rmgrass(ncft)+nirrig,config)+=conv_loss*(1-data->conv_evap)*stand->frac;
+              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,rmgrass(ncft,config)+nirrig,config)+=conv_loss*data->conv_evap*stand->frac;
+              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,rmgrass(ncft,config)+nirrig,config)+=conv_loss*(1-data->conv_evap)*stand->frac;
             }
             else
             {
-              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,rmgrass(ncft)+nirrig,config)+=conv_loss*data->conv_evap;
-              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,rmgrass(ncft)+nirrig,config)+=conv_loss*(1-data->conv_evap);
+              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,rmgrass(ncft,config)+nirrig,config)+=conv_loss*data->conv_evap;
+              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,rmgrass(ncft,config)+nirrig,config)+=conv_loss*(1-data->conv_evap);
             }
             break;
-          case OTHERS:
+          case OTHERS_ANNUAL:
             if(config->pft_output_scaled)
             {
-              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,rothers(ncft)+nirrig,config)+=conv_loss*data->conv_evap*stand->frac;
-              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,rothers(ncft)+nirrig,config)+=conv_loss*(1-data->conv_evap)*stand->frac;
+              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,rothers_annual(ncft)+nirrig,config)+=conv_loss*data->conv_evap*stand->frac;
+              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,rothers_annual(ncft)+nirrig,config)+=conv_loss*(1-data->conv_evap)*stand->frac;
             }
             else
             {
-              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,rothers(ncft)+nirrig,config)+=conv_loss*data->conv_evap;
-              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,rothers(ncft)+nirrig,config)+=conv_loss*(1-data->conv_evap);
+              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,rothers_annual(ncft)+nirrig,config)+=conv_loss*data->conv_evap;
+              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,rothers_annual(ncft)+nirrig,config)+=conv_loss*(1-data->conv_evap);
+            }
+            break;
+          case OTHERS_PERENNIAL:
+            if(config->pft_output_scaled)
+            {
+              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,rothers_perennial(ncft,config)+nirrig,config)+=conv_loss*data->conv_evap*stand->frac;
+              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,rothers_perennial(ncft,config)+nirrig,config)+=conv_loss*(1-data->conv_evap)*stand->frac;
+            }
+            else
+            {
+              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,rothers_perennial(ncft,config)+nirrig,config)+=conv_loss*data->conv_evap;
+              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,rothers_perennial(ncft,config)+nirrig,config)+=conv_loss*(1-data->conv_evap);
             }
             break;
           case BIOMASS_GRASS:
             if(config->pft_output_scaled)
             {
-              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,rbgrass(ncft)+nirrig,config)+=conv_loss*data->conv_evap*stand->frac;
-              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,rbgrass(ncft)+nirrig,config)+=conv_loss*(1-data->conv_evap)*stand->frac;
+              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,rbgrass(ncft,config)+nirrig,config)+=conv_loss*data->conv_evap*stand->frac;
+              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,rbgrass(ncft,config)+nirrig,config)+=conv_loss*(1-data->conv_evap)*stand->frac;
             }
             else
             {
-              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,rbgrass(ncft)+nirrig,config)+=conv_loss*data->conv_evap;
-              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,rbgrass(ncft)+nirrig,config)+=conv_loss*(1-data->conv_evap);
+              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,rbgrass(ncft,config)+nirrig,config)+=conv_loss*data->conv_evap;
+              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,rbgrass(ncft,config)+nirrig,config)+=conv_loss*(1-data->conv_evap);
             }
             break;
           case WOODPLANTATION:
             if (config->pft_output_scaled)
             {
-              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,rwp(ncft) +nirrig,config)+=conv_loss*data->conv_evap*stand->frac;
-              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,rwp(ncft) +nirrig,config)+=conv_loss*(1 - data->conv_evap)*stand->frac;
+              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,rwp(ncft,config) +nirrig,config)+=conv_loss*data->conv_evap*stand->frac;
+              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,rwp(ncft,config) +nirrig,config)+=conv_loss*(1 - data->conv_evap)*stand->frac;
             }
             else
             {
-              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,rwp(ncft)+nirrig,config)+=conv_loss*data->conv_evap;
-              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,rwp(ncft)+nirrig,config)+=conv_loss*(1-data->conv_evap);
+              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,rwp(ncft,config)+nirrig,config)+=conv_loss*data->conv_evap;
+              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,rwp(ncft,config)+nirrig,config)+=conv_loss*(1-data->conv_evap);
             }
             break;
           case AGRICULTURE_GRASS: case AGRICULTURE_TREE:
             if(config->pft_output_scaled)
             {
-              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,agtree(ncft,config->nwptype)+data->pft_id-npft+config->nagtree+nirrig,config)+=conv_loss*data->conv_evap*stand->frac;
-              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,agtree(ncft,config->nwptype)+data->pft_id-npft+config->nagtree+nirrig,config)+=conv_loss*(1 - data->conv_evap)*stand->frac;
+              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,agtree(ncft,config)+data->pft_id-npft+config->nagtree+nirrig,config)+=conv_loss*data->conv_evap*stand->frac;
+              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,agtree(ncft,config)+data->pft_id-npft+config->nagtree+nirrig,config)+=conv_loss*(1 - data->conv_evap)*stand->frac;
             }
             else
             {
-              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,agtree(ncft,config->nwptype)+data->pft_id-npft+config->nagtree+nirrig,config)+=conv_loss*data->conv_evap;
-              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,agtree(ncft,config->nwptype)+data->pft_id-npft+config->nagtree+nirrig,config)+=conv_loss*(1 - data->conv_evap);
+              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,agtree(ncft,config)+data->pft_id-npft+config->nagtree+nirrig,config)+=conv_loss*data->conv_evap;
+              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,agtree(ncft,config)+data->pft_id-npft+config->nagtree+nirrig,config)+=conv_loss*(1 - data->conv_evap);
             }
             break;
           default:
             if(config->pft_output_scaled)
             {
-              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,rbtree(ncft)+nirrig,config)+=conv_loss*data->conv_evap*stand->frac;
-              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,rbtree(ncft)+nirrig,config)+=conv_loss*(1-data->conv_evap)*stand->frac;
+              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,rbtree(ncft,config)+nirrig,config)+=conv_loss*data->conv_evap*stand->frac;
+              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,rbtree(ncft,config)+nirrig,config)+=conv_loss*(1-data->conv_evap)*stand->frac;
             }
             else
             {
-              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,rbtree(ncft)+nirrig,config)+=conv_loss*data->conv_evap;
-              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,rbtree(ncft)+nirrig,config)+=conv_loss*(1-data->conv_evap);
+              getoutputindex(&cell->output, CFT_CONV_LOSS_EVAP ,rbtree(ncft,config)+nirrig,config)+=conv_loss*data->conv_evap;
+              getoutputindex(&cell->output, CFT_CONV_LOSS_DRAIN ,rbtree(ncft,config)+nirrig,config)+=conv_loss*(1-data->conv_evap);
             }
         } /* of 'switch' */
 

@@ -49,30 +49,77 @@ static void reducelandfrac(Cell *cell,Real cropsum,int ncft)
         cropsum-=cell->ml.landfrac[i].crop[j];
         cell->ml.landfrac[i].crop[j]=0;
       }
-    for(j=0;j<NGRASS;j++)
-      if(cell->ml.landfrac[i].grass[j]>=cropsum-1)
-      {
+    if(cell->ml.landfrac[i].others_annual>=cropsum-1)
+    {
 #ifdef SAFE
-        printf("reducing landfrac.grass[%d] from %f to %f in cell %g/%g, cropsum %g\n",j,
-               cell->ml.landfrac[i].grass[j],
-               cell->ml.landfrac[i].grass[j]-cropsum+1., cell->coord.lon,cell->coord.lat,
-               cropsum);
+      printf("reducing landfrac.others_annual from %f to %f in cell %g/%g, cropsum %g\n",
+             cell->ml.landfrac[i].others_annual,
+             cell->ml.landfrac[i].others_annual-cropsum+1., cell->coord.lon,cell->coord.lat,
+             cropsum);
 #endif
 
-        cell->ml.landfrac[i].grass[j]-=cropsum-1;
-        cropsum=1;
-        return;
-      }
-      else
-      {
+      cell->ml.landfrac[i].others_annual=cropsum-1;
+      cropsum=1;
+      return;
+    }
+    else
+    {
 #ifdef SAFE
-        printf("reducing landfrac.grass[%d] from %f to 0 in cell %g/%g, cropsum %g\n",j,
-               cell->ml.landfrac[i].grass[j], cell->coord.lon,cell->coord.lat,
-               cropsum);
+      printf("reducing landfrac.others_annual from %f to 0 in cell %g/%g, cropsum %g\n",
+             cell->ml.landfrac[i].others_annual, cell->coord.lon,cell->coord.lat,
+             cropsum);
 #endif
-        cropsum-=cell->ml.landfrac[i].grass[j];
-        cell->ml.landfrac[i].grass[j]=0;
-      }
+      cropsum-=cell->ml.landfrac[i].others_annual;
+      cell->ml.landfrac[i].others_annual=0;
+    }
+    if(cell->ml.landfrac[i].others_perennial>=cropsum-1)
+    {
+#ifdef SAFE
+      printf("reducing landfrac.others_perennial from %f to %f in cell %g/%g, cropsum %g\n",
+             cell->ml.landfrac[i].others_perennial,
+             cell->ml.landfrac[i].others_perennial-cropsum+1., cell->coord.lon,cell->coord.lat,
+             cropsum);
+#endif
+
+      cell->ml.landfrac[i].others_perennial=cropsum-1;
+      cropsum=1;
+      return;
+    }
+    else
+    {
+#ifdef SAFE
+      printf("reducing landfrac.others_perennial from %f to 0 in cell %g/%g, cropsum %g\n",
+             cell->ml.landfrac[i].others_perennial, cell->coord.lon,cell->coord.lat,
+             cropsum);
+#endif
+      cropsum-=cell->ml.landfrac[i].others_perennial;
+      cell->ml.landfrac[i].others_perennial=0;
+    }
+
+
+    if(cell->ml.landfrac[i].grassland>=cropsum-1)
+    {
+#ifdef SAFE
+      printf("reducing landfrac.grassland from %f to %f in cell %g/%g, cropsum %g\n",
+             cell->ml.landfrac[i].grassland,
+             cell->ml.landfrac[i].grassland-cropsum+1., cell->coord.lon,cell->coord.lat,
+             cropsum);
+#endif
+
+      cell->ml.landfrac[i].grassland=cropsum-1;
+      cropsum=1;
+      return;
+    }
+    else
+    {
+#ifdef SAFE
+      printf("reducing landfrac.grassland from %f to 0 in cell %g/%g, cropsum %g\n",
+             cell->ml.landfrac[i].grassland, cell->coord.lon,cell->coord.lat,
+             cropsum);
+#endif
+      cropsum-=cell->ml.landfrac[i].grassland;
+      cell->ml.landfrac[i].grassland=0;
+    }
   }
 } /* of 'reducelandfrac' */
 
@@ -537,9 +584,9 @@ Bool receive_image_luc(Cell *grid,          /**< LPJ grid */
       /* 11 suger cane rainfed */
       grid[i].ml.landfrac[0].crop[SUGARCANE]= (Real)image_landuse[i].suger_cain_rf + (Real)image_landuse[i].sugercrops_bf * 0.5;
       /* 12 grass(0) = others rainfed  */
-      grid[i].ml.landfrac[0].grass[0]= (Real)image_landuse[i].oil_palmfruit_rf + (Real)image_landuse[i].veg_fruits_rf + (Real)image_landuse[i].oth_non_rf + (Real)image_landuse[i].plant_fibres_rf;
+      grid[i].ml.landfrac[0].others_annual= (Real)image_landuse[i].oil_palmfruit_rf + (Real)image_landuse[i].veg_fruits_rf + (Real)image_landuse[i].oth_non_rf + (Real)image_landuse[i].plant_fibres_rf;
       /* 13 grass(1) = grassland managed rainfed */
-      grid[i].ml.landfrac[0].grass[1]=(Real)image_landuse[i].pasture;
+      grid[i].ml.landfrac[0].grassland=(Real)image_landuse[i].pasture;
       /* 14 non bioenergy trees rainfed */
       grid[i].ml.landfrac[0].biomass_grass= (Real)image_landuse[i].non_woody_bf;
       /* 15 bioenergy trees rainfed */
@@ -589,10 +636,10 @@ Bool receive_image_luc(Cell *grid,          /**< LPJ grid */
       grid[i].ml.landfrac[1].crop[SUGARCANE]= (Real)image_landuse[i].suger_cain_ir;
       grid[i].ml.irrig_system->crop[SUGARCANE] = grid[i].ml.manage.par->default_irrig_system;
       /* 29 grass(0) = ir others irrigated  */
-      grid[i].ml.landfrac[1].grass[0]= (Real)image_landuse[i].oil_palmfruit_ir + (Real)image_landuse[i].veg_fruits_ir + (Real)image_landuse[i].oth_non_ir + (Real)image_landuse[i].plant_fibres_ir;
-      grid[i].ml.irrig_system->grass[0] = grid[i].ml.manage.par->default_irrig_system;
+      grid[i].ml.landfrac[1].others_annual= (Real)image_landuse[i].oil_palmfruit_ir + (Real)image_landuse[i].veg_fruits_ir + (Real)image_landuse[i].oth_non_ir + (Real)image_landuse[i].plant_fibres_ir;
+      grid[i].ml.irrig_system->others_annual = grid[i].ml.manage.par->default_irrig_system;
       /* 30 NO irrigated pasture in IMAGE, so intialize to zero */
-      grid[i].ml.landfrac[1].grass[1]=0;
+      grid[i].ml.landfrac[1].grassland=0;
       /* 31 NO irrigated non bioenergy trees, so intialize to zero  */
       grid[i].ml.landfrac[1].biomass_grass=0;
       /* 32 NO irrigated bioenergy trees, so intialize to zero  */

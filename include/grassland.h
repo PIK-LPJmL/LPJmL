@@ -62,8 +62,9 @@ typedef struct
 /* Declaration of functions */
 
 extern Standtype grassland_stand;
-extern Standtype others_stand;
+extern Standtype others_perennial_stand;
 extern char *grassland_names[NGRASS];
+extern char *grassland_names_short[NGRASS-1];
 
 extern Real daily_grassland(Stand *,Real,const Dailyclimate *, int,int,
                             Real,

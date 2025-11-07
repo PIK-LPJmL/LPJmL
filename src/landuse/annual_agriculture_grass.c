@@ -49,7 +49,7 @@ Bool annual_agriculture_grass(Stand* stand,         /**< Pointer to stand */
   for (p = 0; p < npft; p++)
     present[p] = FALSE;
   nnat=getnnat(npft,config);
-  index=agtree(ncft,config->nwptype)+irrigation->pft_id-npft+config->nagtree+irrigation->irrigation*getnirrig(ncft,config);
+  index=agtree(ncft,config)+irrigation->pft_id-npft+config->nagtree+irrigation->irrigation*getnirrig(ncft,config);
   foreachpft(pft, p, &stand->pftlist)
   {
 #ifdef DEBUG3

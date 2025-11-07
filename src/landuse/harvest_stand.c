@@ -462,7 +462,7 @@ Harvest harvest_stand(Output *output, /**< Output data */
                      )                /** \return harvested carbon (gC/m2) */
 {
   Harvest harvest;
-  if (stand->type->landusetype == GRASSLAND || stand->type->landusetype==OTHERS)
+  if (stand->type->landusetype == GRASSLAND || stand->type->landusetype==OTHERS_PERENNIAL)
   {
     switch (stand->type->landusetype == GRASSLAND ? stand->cell->ml.grass_scenario : config->grazing_others)
     {

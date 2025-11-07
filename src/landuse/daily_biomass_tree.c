@@ -122,9 +122,9 @@ Real daily_biomass_tree(Stand *stand,                /**< stand pointer */
       }
 #endif
       if(config->pft_output_scaled)
-        getoutputindex(output,CFT_AIRRIG,rbtree(ncft)+data->irrigation.irrigation*nirrig,config)+=irrig_apply*stand->frac;
+        getoutputindex(output,CFT_AIRRIG,rbtree(ncft,config)+data->irrigation.irrigation*nirrig,config)+=irrig_apply*stand->frac;
       else
-        getoutputindex(output,CFT_AIRRIG,rbtree(ncft)+data->irrigation.irrigation*nirrig,config)+=irrig_apply;
+        getoutputindex(output,CFT_AIRRIG,rbtree(ncft,config)+data->irrigation.irrigation*nirrig,config)+=irrig_apply;
     }
   }
 
@@ -152,7 +152,7 @@ Real daily_biomass_tree(Stand *stand,                /**< stand pointer */
   if(irrig_apply>epsilon)
   {
     /* count irrigation events*/
-    getoutputindex(output,CFT_IRRIG_EVENTS,rbtree(ncft)+data->irrigation.irrigation*nirrig,config)++;
+    getoutputindex(output,CFT_IRRIG_EVENTS,rbtree(ncft,config)+data->irrigation.irrigation*nirrig,config)++;
   }
 
   if((climate->prec+melt+irrig_apply)>0) /* enthalpy of soil infiltration */
@@ -176,13 +176,13 @@ Real daily_biomass_tree(Stand *stand,                /**< stand pointer */
     gpp=water_stressed(pft,aet_stand,gp_stand,gp_stand_leafon,
                        gp_pft[getpftpar(pft,id)],&gc_pft,&rd,
                        &wet[p],eeq,co2,climate->temp,par,daylength,&wdf,
-                       nnat+rbtree(ncft)+data->irrigation.irrigation*nirrig,npft,ncft,config);
+                       nnat+rbtree(ncft,config)+data->irrigation.irrigation*nirrig,npft,ncft,config);
     getoutput(output,RD,config)+=rd*stand->frac;
    if(stand->cell->ml.landfrac[data->irrigation.irrigation].biomass_tree>0.0 &&
       gp_pft[getpftpar(pft,id)]>0.0)
    {
-     getoutputindex(output,PFT_GCGP_COUNT,nnat+rbtree(ncft)+data->irrigation.irrigation*nirrig,config)++;
-     getoutputindex(output,PFT_GCGP,nnat+rbtree(ncft)+data->irrigation.irrigation*nirrig,config)+=gc_pft/gp_pft[getpftpar(pft,id)];
+     getoutputindex(output,PFT_GCGP_COUNT,nnat+rbtree(ncft,config)+data->irrigation.irrigation*nirrig,config)++;
+     getoutputindex(output,PFT_GCGP,nnat+rbtree(ncft,config)+data->irrigation.irrigation*nirrig,config)+=gc_pft/gp_pft[getpftpar(pft,id)];
    }
    npp=npp(pft,gtemp_air,gtemp_soil,gpp-rd-pft->npp_bnf-pft->npp_nrecovery,config);
    pft->npp_bnf=pft->npp_nrecovery=0.0;
@@ -197,13 +197,13 @@ Real daily_biomass_tree(Stand *stand,                /**< stand pointer */
    getoutput(output,PHEN_LIGHT,config) += pft->fpc * pft->phen_gsi.light * stand->frac * (1.0/(1-stand->cell->lakefrac-stand->cell->ml.reservoirfrac));
    getoutput(output,PHEN_WATER,config) += pft->fpc * pft->phen_gsi.wscal * stand->frac * (1.0/(1-stand->cell->lakefrac-stand->cell->ml.reservoirfrac));
    getoutput(output,WSCAL,config) += pft->fpc * pft->wscal * stand->frac * (1.0/(1-stand->cell->lakefrac-stand->cell->ml.reservoirfrac));
-   getoutputindex(output,CFT_FPAR,rbtree(ncft)+data->irrigation.irrigation*nirrig,config)+=(fpar(pft)*stand->frac*(1.0/(1-stand->cell->lakefrac-stand->cell->ml.reservoirfrac)));
+   getoutputindex(output,CFT_FPAR,rbtree(ncft,config)+data->irrigation.irrigation*nirrig,config)+=(fpar(pft)*stand->frac*(1.0/(1-stand->cell->lakefrac-stand->cell->ml.reservoirfrac)));
 
    if(config->pft_output_scaled)
-     getoutputindex(output,PFT_NPP,nnat+rbtree(ncft)+data->irrigation.irrigation*nirrig,config)+=npp*stand->frac;
+     getoutputindex(output,PFT_NPP,nnat+rbtree(ncft,config)+data->irrigation.irrigation*nirrig,config)+=npp*stand->frac;
    else
-     getoutputindex(output,PFT_NPP,nnat+rbtree(ncft)+data->irrigation.irrigation*nirrig,config)+=npp;
-   getoutputindex(output,PFT_LAI,nnat+rbtree(ncft)+data->irrigation.irrigation*nirrig,config)+=actual_lai(pft);
+     getoutputindex(output,PFT_NPP,nnat+rbtree(ncft,config)+data->irrigation.irrigation*nirrig,config)+=npp;
+   getoutputindex(output,PFT_LAI,nnat+rbtree(ncft,config)+data->irrigation.irrigation*nirrig,config)+=actual_lai(pft);
 
   } /* of foreachpft */
 
@@ -238,7 +238,7 @@ Real daily_biomass_tree(Stand *stand,                /**< stand pointer */
 
   /* output for green and blue water for evaporation, transpiration and interception */
   output_gbw(output,stand,frac_g_evap,evap,evap_blue,return_flow_b,aet_stand,green_transp,
-             intercep_stand,intercep_stand_blue,rbtree(ncft)+data->irrigation.irrigation*nirrig,data->irrigation.irrigation,config);
+             intercep_stand,intercep_stand_blue,rbtree(ncft,config)+data->irrigation.irrigation*nirrig,data->irrigation.irrigation,config);
   free(wet);
   return runoff;
 } /* of 'daily_biomass_tree' */

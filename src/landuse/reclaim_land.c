@@ -153,7 +153,7 @@ void remove_vegetation_copy(Soil *soil, /* soil pointer */
     }
 #endif
     /* rest goes to litter */
-    if(stand->type->landusetype!=AGRICULTURE && !(stand->type->landusetype==OTHERS && pft->par->type==CROP))
+    if(stand->type->landusetype!=AGRICULTURE && stand->type->landusetype!=OTHERS_ANNUAL)
     {
       soil->litter.item[pft->litter].agtop.leaf.carbon+=pft->bm_inc.carbon*sfrac;
     }

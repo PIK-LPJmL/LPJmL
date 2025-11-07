@@ -82,7 +82,7 @@ void freemap(Map *map)
 
 char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
                           Header *header,     /**< pointer to file header */
-                          Map **map,         /**< map from json file or NULL */
+                          Map **map,          /**< map from json file or NULL */
                           const char *map_name, /**< name of map or NULL */
                           Attr **attrs,       /**< pointer to array of attributes */
                           int *n_attr,        /**< size of array attribute */

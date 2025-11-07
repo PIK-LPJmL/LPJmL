@@ -385,8 +385,8 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
   config->residue_treatment=NO_RESIDUE_REMOVE;
   config->no_ndeposition=FALSE;
   config->separate_harvests=FALSE;
-  config->others_to_crop = FALSE;
   config->fertilizer_input=NO_FERTILIZER;
+  config->manure_input=FALSE;
   config->npp_controlled_bnf = FALSE;
   config->prescribe_lsuha=FALSE;
   config->natNBP_only=FALSE;
@@ -502,7 +502,6 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
       if(fscankeywords(file,&config->crop_phu_option,"crop_phu_option",crop_phu_options,5,!config->pedantic,verbose))
         return TRUE;
       fscanbool2(file,&config->intercrop,"intercrop");
-      config->manure_input=FALSE;
       config->fix_fertilization=FALSE;
       config->crop_resp_fix=FALSE;
       if(fscanbool(file,&config->crop_resp_fix,"crop_resp_fix",!config->pedantic,verbose))
@@ -538,8 +537,6 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
         return TRUE;
       if(config->laimax_manage==LAIMAX_CONST)
         fscanreal2(file,&config->laimax,"laimax");
-      if (fscanbool(file, &config->others_to_crop, "others_to_crop", !config->pedantic, verbose))
-        return TRUE;
       if(config->river_routing)
       {
         fscanbool2(file,&config->reservoir,"reservoir");
@@ -558,11 +555,8 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
           return TRUE;
       }
       config->grazing_others=GS_DEFAULT;
-      if(!config->others_to_crop)
-      {
-        if(fscankeywords(file,&config->grazing_others,"grazing_others",grazing_type,6,!config->pedantic,verbose))
-          return TRUE;
-      }
+      if(fscankeywords(file,&config->grazing_others,"grazing_others",grazing_type,6,TRUE,verbose))
+        return TRUE;
       if(fscanmowingdays(file,config))
         return TRUE;
       if(fscanbool(file,&config->prescribe_lsuha,"prescribe_lsuha", !config->pedantic, verbose))
@@ -613,6 +607,7 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
       fputs("ERROR230: Cannot read LPJ parameter 'param'.\n",stderr);
     return TRUE;
   }
+  /* Read soil parameter array */
   if(fscansoilpar(file,config))
   {
     if(verbose)
@@ -663,12 +658,12 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
   config->nwptype=(config->nwft) ? NWPTYPE : 0;
   config->ngrass=getngrassnat(config->pftpar,config->npft[GRASS]+config->npft[TREE]);
   config->iscotton=findpftname("cotton",config->pftpar+config->npft[GRASS]+config->npft[TREE]-config->nagtree,config->nagtree)!=NOT_FOUND;
-  if(config->others_to_crop)
+  if(config->withlanduse!=NO_LANDUSE)
   {
+    /* landuse enabled */
     name=fscanstring(file,NULL,"cft_temp",verbose);
     if(name==NULL)
       return TRUE;
-    setotherstocrop();
     config->cft_temp=findpftname(name,config->pftpar+config->npft[GRASS]+config->npft[TREE],config->npft[CROP]);
     if(config->cft_temp==NOT_FOUND)
     {
@@ -694,11 +689,6 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
       }
       return TRUE;
     }
-  }
-  /* Read soil paramater array */
-  if(config->withlanduse!=NO_LANDUSE)
-  {
-    /* landuse enabled */
     if((config->ncountries=fscancountrypar(file,&config->countrypar,config->npft[GRASS]+config->npft[TREE],(config->laimax_manage==LAIMAX_CFT) ? config->npft[CROP] : 0,verbose,config))==0)
     {
       if(verbose)
@@ -732,6 +722,8 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
       fputs("ERRROR230: Cannot read setting for NetCDF output.\n",stderr);
     return TRUE;
   }
+  if(fscanbool(file,&config->only_others,"merge_others",FALSE,verbose))
+    return TRUE;
   config->outnames=fscanoutputvar(file,NOUT,verbose);
   if(config->outnames==NULL)
   {
@@ -788,21 +780,39 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
 
   if(config->withlanduse!=NO_LANDUSE)
   {
-    config->landusemap=scancftmap(file,&config->landusemap_size,"landusemap",FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
-    if(config->landusemap==NULL)
+    config->landusemap=scancftmap(file,&config->landusemap_size,"landusemap",FALSE,TRUE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
+    if(config->landusemap_size==-1)
       return TRUE;
     if(config->withlanduse!=ALL_CROPS && !findcftmap("cotton",config->pftpar,config->landusemap,config->landusemap_size))
       config->iscotton=FALSE;
-    if(config->fertilizer_input==FERTILIZER || config->manure_input || config->residue_treatment==READ_RESIDUE_DATA || config->tillage_type==READ_TILLAGE)
+    if(config->fertilizer_input==FERTILIZER)
     {
-      config->fertilizermap=scancftmap(file,&config->fertilizermap_size,"fertilizermap",FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
-      if(config->fertilizermap==NULL)
+      config->fertilizermap=scancftmap(file,&config->fertilizermap_size,"fertilizermap",FALSE,FALSE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
+      if(config->fertilizermap_size==-1)
         return TRUE;
     }
-    if(config->sdate_option>=PRESCRIBED_SDATE || config->crop_phu_option>=PRESCRIBED_CROP_PHU)
+    if(config->manure_input)
     {
-      config->cftmap=scancftmap(file,&config->cftmap_size,"cftmap",TRUE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
-      if(config->cftmap==NULL)
+      config->manuremap=scancftmap(file,&config->manuremap_size,"manuremap",FALSE,FALSE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
+      if(config->manuremap_size==-1)
+        return TRUE;
+    }
+    if (config->residue_treatment == READ_RESIDUE_DATA)
+    {
+      config->residuemap=scancftmap(file,&config->residuemap_size,"residuemap",FALSE,TRUE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
+      if(config->residuemap_size==-1)
+        return TRUE;
+    }
+    if(config->sdate_option>=PRESCRIBED_SDATE)
+    {
+      config->sdatemap=scancftmap(file,&config->sdatemap_size,"sdatemap",TRUE,FALSE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
+      if(config->sdatemap_size==-1)
+        return TRUE;
+    }
+    if(config->crop_phu_option>=PRESCRIBED_CROP_PHU)
+    {
+      config->crop_phumap=scancftmap(file,&config->crop_phumap_size,"crop_phumap",TRUE,FALSE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
+      if(config->crop_phumap_size==-1)
         return TRUE;
     }
     scanclimatefilename(input,&config->countrycode_filename,FALSE,FALSE,"countrycode");

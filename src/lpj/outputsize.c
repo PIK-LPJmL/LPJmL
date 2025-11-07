@@ -68,7 +68,7 @@ int outputsize(int index,     /**< output index */
     case GROWING_PERIOD2:case CFT_TEMP2:case CFT_PREC2:
     case CFT_SRAD2: case CFT_ABOVEGBMC2: case CFT_ABOVEGBMN2:
     case CFT_PET: case CFT_PET2:
-      return (ncft+NGRASS)*2;
+      return getncrop(ncft,config)*2;
     case FPC_BFT:
       return (config->nbiomass+config->ngrass*2)*2;
     case WFT_VEGC:

@@ -159,7 +159,7 @@ static int checkinputfile(const Config *config,const Filename *filename,const ch
   }
   else
   {
-    file=openinputfile(&header,&swap,filename,headername,unit,datatype,&version,&offset,FALSE,config);
+    file=openinputfile(&header,NULL,&swap,filename,headername,unit,datatype,&version,&offset,FALSE,config);
     if(file==NULL)
       return 1;
     fclose(file);
@@ -192,7 +192,7 @@ static int checkcountryfile(const Config *config,const Filename *filename)
   }
   else
   {
-    file=openinputfile(&header,&swap,filename,headername,NULL,LPJ_SHORT,&version,&offset,FALSE,config);
+    file=openinputfile(&header,NULL,&swap,filename,headername,NULL,LPJ_SHORT,&version,&offset,FALSE,config);
     if(file==NULL)
       return 1;
     fclose(file);
@@ -217,7 +217,7 @@ static int checklanduse(const Config *config)
     return 1;
   }
  /* open landuse input data */
-  if(opendata_seq(&landuse,&config->landuse_filename,"landuse","1",LPJ_SHORT,0.001,2*config->landusemap_size,FALSE,config))
+  if(opendata_seq(&landuse,NULL,&config->landuse_filename,"landuse","1",LPJ_SHORT,0.001,2*config->landusemap_size,FALSE,config))
   {
     return 1;
   }
@@ -241,11 +241,40 @@ static int checkdatafile(const Config *config,const Filename *filename,char *nam
   /* open input data */
   if(filename->fmt==SOCK)
     return 0;
-  if(opendata_seq(&input,filename,name,unit,datatype,1,nbands,TRUE,config))
+  if(opendata_seq(&input,NULL,filename,name,unit,datatype,1,nbands,TRUE,config))
     return 1;
   closeclimatefile(&input,TRUE);
   return 0;
 } /* of 'checkdatafile' */
+
+static int checklandusefile(Config *config,const Filename *filename,const char *name,Bool cftonly,Bool isfallow,int **cftmap,int *cftmapsize,const char *unit,int npft,int ncft)
+{
+  FILE *file;
+  Header header;
+  String headername;
+  int version;
+  Bool swap;
+  Climatefile input;
+  size_t offset;
+  Map *map=NULL;
+  if(filename->fmt==CDF)
+  {
+    if(openfile_netcdf(&input,&map,filename,unit,config))
+      return 1;
+    closeclimate_netcdf(&input,TRUE);
+  }
+  else
+  {
+    file=openinputfile(&header,&map,&swap,filename,headername,NULL,LPJ_SHORT,&version,&offset,FALSE,config);
+    if(file==NULL)
+      return 1;
+    fclose(file);
+  }
+  getmap(map,filename->name,name,cftonly,isfallow,cftmap,cftmapsize,npft,ncft,config);
+  if(*cftmap==NULL)
+    *cftmap=defaultcftmap(cftmapsize,name,cftonly,isfallow,npft,ncft,config);
+  return 0;
+} /* of 'checklandusefile' */
 
 static int checkclmfile(const Config *config,const char *data_name,const Filename *filename,const char *unit,Type datatype,Bool check)
 {
@@ -284,7 +313,7 @@ static int checkclmfile(const Config *config,const char *data_name,const Filenam
       for(year=first;year<=last;year++)
       {
         name=getsprintf(s,year);
-        if(openclimate_netcdf(&input,name,filename->time,filename->var,filename->unit,unit,config))
+        if(openclimate_netcdf(&input,NULL,name,filename,unit,config))
         {
           count++;
         }
@@ -297,7 +326,7 @@ static int checkclmfile(const Config *config,const char *data_name,const Filenam
     }
     else
     {
-      if(openclimate_netcdf(&input,filename->name,filename->time,filename->var,filename->unit,unit,config))
+      if(openclimate_netcdf(&input,NULL,filename->name,filename,unit,config))
         return 1;
       closeclimate_netcdf(&input,TRUE);
       if(check)
@@ -322,7 +351,7 @@ static int checkclmfile(const Config *config,const char *data_name,const Filenam
   }
   else
   {
-    file=openinputfile(&header,&swap,filename,headername,unit,datatype,&version,&offset,FALSE,config);
+    file=openinputfile(&header,NULL,&swap,filename,headername,unit,datatype,&version,&offset,FALSE,config);
     if(file==NULL)
       return 1;
     fclose(file);
@@ -410,10 +439,31 @@ static int checkcoordfileclm(Config *config,const Filename *filename)
 
 static int checkcoordfile(Config *config,const Filename *filename)
 {
+  Map *map=NULL;
+  int *soilmap;
   Coord_netcdf coord_netcdf;
-  coord_netcdf=opencoord_netcdf(filename->name,filename->var,&config->netcdf,TRUE);
+  coord_netcdf=opencoord_netcdf(filename->name,&map,filename->map,filename->var,&config->netcdf,TRUE);
   if(coord_netcdf==NULL)
     return 1;
+  if(map!=NULL)
+  {
+    soilmap=getsoilmap(map,config);
+    if(soilmap!=NULL)
+    {
+      if(config->soilmap!=NULL)
+        cmpsoilmap(soilmap,getmapsize(map),config);
+      free(config->soilmap);
+      config->soilmap=soilmap;
+      config->soilmap_size=getmapsize(map);
+    }
+    freemap(map);
+  }
+  if(config->soilmap==NULL)
+  {
+    config->soilmap=defaultsoilmap(&config->soilmap_size,config);
+    if(config->soilmap==NULL)
+      return 0;
+  }
   getresolution_netcdf(coord_netcdf,&config->resolution);
   closecoord_netcdf(coord_netcdf);
   return 0;
@@ -539,9 +589,19 @@ Bool filesexist(Config config, /**< LPJmL configuration */
     bad+=checkinputfile(&config,&config.landcover_filename,"1",LPJ_SHORT,config.npft[GRASS]+config.npft[TREE]-config.nbiomass);
   if(config.withlanduse!=NO_LANDUSE)
   {
-    bad+=checklanduse(&config);
+    if(checklandusefile(&config,&config.landuse_filename,"landusemap",FALSE,TRUE,
+                          &config.landusemap,&config.landusemap_size,"1",config.npft[GRASS]+config.npft[TREE],config.npft[CROP]))
+      bad++;
+    else
+      bad+=checklanduse(&config);
     if(config.sdate_option>=PRESCRIBED_SDATE)
-      bad+=checkdatafile(&config,&config.sdate_filename,"sowing",NULL,LPJ_SHORT,2*config.cftmap_size);
+    {
+      if(checklandusefile(&config,&config.sdate_filename,"sdatemap",TRUE,FALSE,
+                          &config.sdatemap,&config.sdatemap_size,NULL,config.npft[GRASS]+config.npft[TREE],config.npft[CROP]))
+        bad++;
+      else
+        bad+=checkdatafile(&config,&config.sdate_filename,"sowing",NULL,LPJ_SHORT,2*config.sdatemap_size);
+    }
     if(config.iscotton)
     {
       bad+=checkinputdata(&config,&config.sowing_cotton_rf_filename,"sowing cotton rf",NULL,LPJ_SHORT,0);
@@ -550,7 +610,13 @@ Bool filesexist(Config config, /**< LPJmL configuration */
       bad+=checkinputdata(&config,&config.harvest_cotton_ir_filename,"harvest cotton ir",NULL,LPJ_SHORT,0);
     }
     if(config.crop_phu_option>=PRESCRIBED_CROP_PHU)
-      bad+=checkdatafile(&config,&config.crop_phu_filename,"crop phu",NULL,LPJ_SHORT,2*config.cftmap_size);
+    {
+      if(checklandusefile(&config,&config.crop_phu_filename,"crop_phumap",TRUE,FALSE,
+                          &config.crop_phumap,&config.crop_phumap_size,NULL,config.npft[GRASS]+config.npft[TREE],config.npft[CROP]))
+        bad++;
+      else
+        bad+=checkdatafile(&config,&config.crop_phu_filename,"crop phu",NULL,LPJ_SHORT,2*config.crop_phumap_size);
+    }
     bad+=checkcountryfile(&config,&config.countrycode_filename);
     if(config.reservoir)
     {
@@ -568,19 +634,39 @@ Bool filesexist(Config config, /**< LPJmL configuration */
         bad+=checkinputfile(&config,&config.reservoir_filename,NULL,LPJ_FLOAT,10);
     }
     if(config.fertilizer_input==FERTILIZER &&!config.fix_fertilization)
-      bad+=checkdatafile(&config,&config.fertilizer_nr_filename,"fertilizer","g/m2",LPJ_SHORT,2*config.fertilizermap_size);
+    {
+      if(checklandusefile(&config,&config.fertilizer_nr_filename,"fertilizermap",FALSE,FALSE,
+                          &config.fertilizermap,&config.fertilizermap_size,"1",config.npft[GRASS]+config.npft[TREE],config.npft[CROP]))
+        bad++;
+      else
+       bad+=checkdatafile(&config,&config.fertilizer_nr_filename,"fertilizer","g/m2",LPJ_SHORT,2*config.fertilizermap_size);
+    }
+    if (config.manure_input&&!config.fix_fertilization)
+    {
+      if(checklandusefile(&config,&config.manure_nr_filename,"manuremap",FALSE,FALSE,
+                          &config.manuremap,&config.manuremap_size,"1",config.npft[GRASS]+config.npft[TREE],config.npft[CROP]))
+        bad++;
+      else
+       bad+=checkdatafile(&config,&config.manure_nr_filename,"manure","g/m2",LPJ_SHORT,2*config.manuremap_size);
+    }
+    if(config.residue_treatment==READ_RESIDUE_DATA)
+    {
+      if(checklandusefile(&config,&config.residue_data_filename,"residuemap",FALSE,TRUE,
+                          &config.residuemap,&config.residuemap_size,"1",config.npft[GRASS]+config.npft[TREE],config.npft[CROP]))
+        bad++;
+      else
+        bad+=checkdatafile(&config,&config.residue_data_filename,"residue extraction",NULL,LPJ_SHORT,config.residuemap_size);
+    }
+
 #ifdef IMAGE
     if(config.aquifer_irrig)
     {
       bad+=checkinputfile(&config,&config.aquifer_filename,NULL,LPJ_SHORT,0);
     }
 #endif
-    if (config.manure_input&&!config.fix_fertilization)
-      bad+=checkdatafile(&config,&config.manure_nr_filename,"manure","g/m2",LPJ_SHORT,2*config.fertilizermap_size);
     if(config.tillage_type==READ_TILLAGE)
       bad+=checkdatafile(&config,&config.with_tillage_filename,"tillage",NULL,LPJ_SHORT,1);
     if(config.residue_treatment==READ_RESIDUE_DATA)
-      bad+=checkdatafile(&config,&config.residue_data_filename,"residue extraction",NULL,LPJ_SHORT,config.fertilizermap_size);
     if(config.prescribe_lsuha)
       bad+=checkinputdata(&config,&config.lsuha_filename,"livestock density","lsu/ha",LPJ_SHORT,0);
   }

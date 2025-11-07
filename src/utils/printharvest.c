@@ -66,7 +66,7 @@ int main(int argc,char **argv)
   printf("Simulation: %s\n",config.sim_name);
   if(config.soil_filename.fmt==CDF)
   {
-    cdf=opencoord_netcdf(config.soil_filename.name,
+    cdf=opencoord_netcdf(config.soil_filename.name,NULL,NULL,
                          config.soil_filename.var,
                          &config.netcdf,
                          TRUE);
@@ -224,20 +224,41 @@ int main(int argc,char **argv)
             harvest_sum[i].crop[j]+=harvest*area[cell];
         }
       }
-      for(j=0;j<NGRASS;j++)
+      harvest_sum[i].others_annual=0;
+      for(cell=0;cell<n;cell++)
       {
-        harvest_sum[i].grass[j]=0;
-        for(cell=0;cell<n;cell++)
+        fread_data(file,&harvest,harvest_index);
+        if(!config.pft_output_scaled)
         {
-          fread_data(file,&harvest,harvest_index);
-          if(!config.pft_output_scaled)
-          {
-            fread_data(frac_file,&frac,index);
-            harvest_sum[i].grass[j]+=harvest*area[cell]*frac;
-          }
-          else
-            harvest_sum[i].grass[j]+=harvest*area[cell];
+          fread_data(frac_file,&frac,index);
+          harvest_sum[i].others_annual+=harvest*area[cell]*frac;
         }
+        else
+          harvest_sum[i].others_annual+=harvest*area[cell];
+      }
+      harvest_sum[i].others_perennial=0;
+      for(cell=0;cell<n;cell++)
+      {
+        fread_data(file,&harvest,harvest_index);
+        if(!config.pft_output_scaled)
+        {
+          fread_data(frac_file,&frac,index);
+          harvest_sum[i].others_perennial+=harvest*area[cell]*frac;
+        }
+        else
+          harvest_sum[i].others_perennial+=harvest*area[cell];
+      }
+      harvest_sum[i].grassland=0;
+      for(cell=0;cell<n;cell++)
+      {
+        fread_data(file,&harvest,harvest_index);
+        if(!config.pft_output_scaled)
+        {
+          fread_data(frac_file,&frac,index);
+          harvest_sum[i].grassland+=harvest*area[cell]*frac;
+        }
+        else
+          harvest_sum[i].grassland+=harvest*area[cell];
       }
       harvest_sum[i].biomass_grass=0;
       for(cell=0;cell<n;cell++)
@@ -264,6 +285,8 @@ int main(int argc,char **argv)
           harvest_sum[i].biomass_tree+=harvest*area[cell];
       }
       if(config.nwptype)
+      {
+        harvest_sum[i].woodplantation=0;
         for(cell=0;cell<n;cell++)
         {
           fread_data(file,&harvest,harvest_index);
@@ -275,6 +298,7 @@ int main(int argc,char **argv)
           else
             harvest_sum[i].woodplantation+=harvest*area[cell];
         }
+      }
       for(j=0;j<config.nagtree;j++)
       {
         harvest_sum[i].ag_tree[j]=0;
@@ -284,7 +308,7 @@ int main(int argc,char **argv)
           if(!config.pft_output_scaled)
           {
             fread_data(frac_file,&frac,index);
-            harvest_sum[i].woodplantation+=harvest*area[cell]*frac;
+            harvest_sum[i].ag_tree[j]+=harvest*area[cell]*frac;
           }
           else
             harvest_sum[i].ag_tree[j]+=harvest*area[cell];
@@ -303,11 +327,12 @@ int main(int argc,char **argv)
       printf(",%g",(harvest_sum[0].ag_tree[i]+harvest_sum[1].ag_tree[i]));
       harvest_total+=harvest_sum[0].ag_tree[i]+harvest_sum[1].ag_tree[i];
     }
-    for(i=0;i<NGRASS;i++)
-    {
-      printf(",%g",(harvest_sum[0].grass[i]+harvest_sum[1].grass[i]));
-      harvest_total+=harvest_sum[0].grass[i]+harvest_sum[1].grass[i];
-    }
+    printf(",%g",(harvest_sum[0].others_annual+harvest_sum[1].others_annual));
+    harvest_total+=harvest_sum[0].others_annual+harvest_sum[1].others_annual;
+    printf(",%g",(harvest_sum[0].others_perennial+harvest_sum[1].others_perennial));
+    harvest_total+=harvest_sum[0].others_perennial+harvest_sum[1].others_perennial;
+    printf(",%g",(harvest_sum[0].grassland+harvest_sum[1].grassland));
+    harvest_total+=harvest_sum[0].grassland+harvest_sum[1].grassland;
     printf(",%g",(harvest_sum[0].biomass_grass+harvest_sum[1].biomass_grass));
     harvest_total+=harvest_sum[0].biomass_grass+harvest_sum[1].biomass_grass;
     printf(",%g",(harvest_sum[0].biomass_tree+harvest_sum[1].biomass_tree));

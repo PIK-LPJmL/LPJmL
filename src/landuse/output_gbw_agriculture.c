@@ -51,8 +51,8 @@ void output_gbw_agriculture(Output *output,      /**< output data */
   foreachpft(pft,p,&stand->pftlist)
   {
     crop=pft->data;
-    if(stand->type->landusetype==OTHERS)
-      index=data->irrigation*getnirrig(ncft,config)+rothers(ncft);
+    if(stand->type->landusetype==OTHERS_ANNUAL)
+      index=data->irrigation*getnirrig(ncft,config)+rothers_annual(ncft);
     else
       index=pft->par->id-npft+data->irrigation*getnirrig(ncft,config);
     if(config->pft_output_scaled)

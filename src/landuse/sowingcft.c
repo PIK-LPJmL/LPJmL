@@ -52,8 +52,8 @@ static void cultcftstand(Stocks *flux_estab,  /**< establishment flux */
   Real end=0;
 #endif
 
-  if((nofallow || cell->ml.cropdates[cft].fallow[irrig]<=0)  &&
-      check_lu(cell->standlist,(isother) ? cell->ml.landfrac[irrig].grass[0] : cell->ml.landfrac[irrig].crop[cft],npft+cft,(isother) ? OTHERS : AGRICULTURE,irrig))
+  if((nofallow || cell->ml.cropdates[cft].fallow[irrig]<=0) &&
+     check_lu(cell->standlist,(isother) ? cell->ml.landfrac[irrig].others_annual : cell->ml.landfrac[irrig].crop[cft],npft+cft,(isother) ? OTHERS_ANNUAL : AGRICULTURE,irrig))
   {
 //    if(year==2010 && day==59) fprintf(stdout,"cultcftstand2 on day: %d allocation: %d type: %s standfrac: %g\n",day,*alloc_today,setasidestand->type->name,setasidestand->frac);
     if(!(*alloc_today) && getlandusetype(setasidestand)!=AGRICULTURE)
@@ -172,17 +172,17 @@ void sowingcft(Stocks *flux_estab,  /**< establishment flux */
     difffrac=0;
     foreachstand(stand,s,cell->standlist)
     {
-      if(getlandusetype(stand)==((isother) ? OTHERS : AGRICULTURE))
+      if(getlandusetype(stand)==((isother) ? OTHERS_ANNUAL : AGRICULTURE))
       {
         irrigation=stand->data;
         // determine PFT-ID of crop grown here (use last or first as there is only one crop per cropstand)
         foreachpft(pft,p,&stand->pftlist)
           cft_id=pft->par->id-npft;
-        landfrac=(isother) ? cell->ml.landfrac[irrig].grass[0] : cell->ml.landfrac[irrig].crop[cft_id];
+        landfrac=(isother) ? cell->ml.landfrac[irrig].others_annual : cell->ml.landfrac[irrig].crop[cft_id];
         if(irrigation->irrigation==irrig && stand->frac > (2*param.tinyfrac+epsilon) && stand->frac > landfrac+epsilon && cell->ml.landfrac[irrig].crop[cft]>0)
         {
           difffrac=min(stand->frac-param.tinyfrac,stand->frac-landfrac);
-          pos=addstand((isother) ? &others_stand : &agriculture_stand,cell);
+          pos=addstand((isother) ? &others_annual_stand : &agriculture_stand,cell);
           cropstand=getstand(cell->standlist,pos-1);
           data=cropstand->data;
           cropstand->frac=difffrac;

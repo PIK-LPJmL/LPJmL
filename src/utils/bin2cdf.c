@@ -334,7 +334,7 @@ static Cdf *create_cdf(const char *filename,
       rc=nc_def_var(cdf->ncid,name,NC_SHORT,(ispft) ? 3+start : 2+start,dim,&cdf->varid);
       break;
     default:
-      fprintf(stderr,"Invalid datatype %d.\n",type);
+      fprintf(stderr,"Invalid datatype %d.\n",(int)type);
       free(year);
       free(time_bnds);
       free(lon);

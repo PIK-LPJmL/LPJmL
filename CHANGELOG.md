@@ -36,6 +36,40 @@ of `major.minor.patch` with
 - Flag `-DUSE_TIMING` removed from default compilation flags. Has to be enabled by `./configure.sh -with_timing`.
 
 
+- author: Werner von Bloh (bloh@pik-potsdam.de), Sebastion Ostberg (ostberg@pik-potsdam.de)
+
+### Added
+
+- Boolean flag `"merge_others"` added to merge the output of `others_annual` and `others_perennial` into others.
+- Land-use band `"fallow"` added.
+- Maps are read from JSON metafiles and NetCDF input files.
+
+### Changed
+
+- The `others` land-use type is split into `others_annual` and `others_perennial`. The `others_annual` are represented by crop specified by `"cft_temp"` and `"cft_tropic"` in the configuration file while `others_perennial` are represented by managed grasslands. Therefore it is possible to have additional bands in the land use input file to have both land use types present.
+
+Instead of the flag `"others_to_crop"` the others type has to be set in the land use map:
+```java
+"landusemap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
+                "temperate roots", "tropical roots", "oil crops sunflower",
+                "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
+                "sugarcane","annual others","grassland","biomass grass","biomass tree"],
+```
+The following land use map allows 2 different type of others in the input file:
+```java
+"landusemap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
+                "temperate roots", "tropical roots", "oil crops sunflower",
+                "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
+                "sugarcane","annual others","perennial others","grassland","biomass grass","biomass tree"],
+```
+
+- JSON metafile instead of CLM files read for land-use input in order to read CFT maps.
+
+### Removed
+
+- CFT and land-use maps removed from `lpjml_config.cjson`. They are now read from the JSON metafiles. If such maps are defined in the lpjml configuration file they replace the definitions in the JSON metafile.
+
+
 ## [5.10.1] - 2025-09-30
 
 ### Contributors

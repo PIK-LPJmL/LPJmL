@@ -228,7 +228,6 @@ struct config
   Bool param_out;               /**< print LPJmL parameter */
   Bool ofiles;                  /**< list only all output files */
   Bool check_climate;           /**< check climate input data for NetCDF files */
-  Bool others_to_crop;          /**< move PFT type others into PFT crop, cft_tropic for tropical, cft_temp for temperate */
   int cft_temp;
   int cft_tropic;
   Verbosity scan_verbose;       /**< option -vv 2: verbosely print the read values during fscanconfig. default 1; 0 would supress even error messages */
@@ -304,13 +303,19 @@ struct config
   int *landcovermap;        /**< landcover map */
   int landcovermap_size;    /**< size landcover map */
   int *landusemap;          /**< mapping of bands in land-use file to CFTs */
-  int landusemap_size;      /**< size of landusmap */
-  int *fertilizermap;
-  int fertilizermap_size;
-  int *cftmap;
-  int cftmap_size;
-  int *soilmap;
-  int soilmap_size;
+  int landusemap_size;      /**< size of landuse map */
+  int *fertilizermap;       /**< mapping of bands in fertilizer file to CFTs */
+  int fertilizermap_size;   /**< size of fertilizer map */
+  int *manuremap;           /**< mapping of bands in manure file to CFTs */
+  int manuremap_size;       /**< size of manure map */
+  int *residuemap;          /**< mapping of bands in residue file to CFTs */
+  int residuemap_size;      /**< size of residue map */
+  int *sdatemap;            /**< mapping of bands in sowing data file to CFTs */
+  int sdatemap_size;        /**< size of sowing date map */
+  int *crop_phumap;         /**< mapping of bands in crop PHU file to CFTs */
+  int crop_phumap_size;     /**< size of crop PHU map */
+  int *soilmap;             /**< mapping of soil codes to soil types */
+  int soilmap_size;         /**< size of soil map */
   int grazing;
   int grazing_others;
   int rice_pft;             /**< PFT index of rice */
@@ -319,6 +324,7 @@ struct config
   Bool aquifer_irrig;       /**< Aquifer irrigation possible?*/
 #endif
   int irrig_scenario;       /**< irrigation scenario (NO:0, LIM:1, POT:2, ALL:3, IRRIG on RAINFED: 4) */
+  Bool only_others;         /**< output of annual and perennial others merged to others (TRUE/FALSE) */
   Bool rw_manage;           /**< rain-water management enabled: reduced soil evaporation + rain-water harvesting */
   Bool pft_output_scaled;   /**< PFT output grid scaled */
   char *json_suffix;        /**< suffix for JSON metafiles */

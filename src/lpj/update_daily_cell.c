@@ -528,7 +528,7 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
         }
 #endif
       }
-      if(getlandusetype(stand)==GRASSLAND || getlandusetype(stand)==OTHERS ||
+      if(getlandusetype(stand)==GRASSLAND || getlandusetype(stand)==OTHERS_ANNUAL || getlandusetype(stand)==OTHERS_PERENNIAL ||
          getlandusetype(stand)==AGRICULTURE || getlandusetype(stand)==AGRICULTURE_GRASS || getlandusetype(stand)==AGRICULTURE_TREE ||
          getlandusetype(stand)==BIOMASS_TREE || getlandusetype(stand)==BIOMASS_GRASS || getlandusetype(stand)==WOODPLANTATION)
       {

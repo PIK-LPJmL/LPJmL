@@ -49,7 +49,7 @@ Bool allocation_grass(Litter *litter,   /**< litter pool */
   bm_inc_ind.carbon=pft->bm_inc.carbon/pft->nind;
   bm_inc_ind.nitrogen=pft->bm_inc.nitrogen/pft->nind;
 
-  if(pft->stand->type->landusetype!=GRASSLAND && pft->stand->type->landusetype!=OTHERS && pft->stand->type->landusetype!=BIOMASS_GRASS && pft->stand->type->landusetype!=SETASIDE_RF && pft->stand->type->landusetype!=SETASIDE_IR)
+  if(pft->stand->type->landusetype!=GRASSLAND && pft->stand->type->landusetype!=OTHERS_PERENNIAL && pft->stand->type->landusetype!=BIOMASS_GRASS && pft->stand->type->landusetype!=SETASIDE_RF && pft->stand->type->landusetype!=SETASIDE_IR)
     growing_days=NDAYYEAR;
   else
   {
@@ -72,7 +72,7 @@ Bool allocation_grass(Litter *litter,   /**< litter pool */
 
   pft->wscal_mean=pft->vscal=0;
   /* daily allocation for new grasslands */
-  if(pft->stand->type->landusetype==GRASSLAND || pft->stand->type->landusetype==OTHERS || pft->stand->type->landusetype==BIOMASS_GRASS ||
+  if(pft->stand->type->landusetype==GRASSLAND || pft->stand->type->landusetype==OTHERS_PERENNIAL || pft->stand->type->landusetype==BIOMASS_GRASS ||
       pft->stand->type->landusetype==SETASIDE_IR || pft->stand->type->landusetype==SETASIDE_RF || pft->stand->type->landusetype==SETASIDE_WETLAND)
   {
     /* otherwise there wouldn't be any growth */

@@ -1,8 +1,10 @@
 /**************************************************************************************/
 /**                                                                                \n**/
-/**           s  e  t  o  t  h  e  r  s  t  o  c  r  o  p  .  c                    \n**/
+/**                  i  n  i  t  i  r  r  i  g  s  y  s  t  e  m  .  c             \n**/
 /**                                                                                \n**/
 /**     C implementation of LPJmL                                                  \n**/
+/**                                                                                \n**/
+/** Function initializes irrigation system struct to a specified value             \n**/
 /**                                                                                \n**/
 /** (C) Potsdam Institute for Climate Impact Research (PIK), see COPYRIGHT file    \n**/
 /** authors, and contributors see AUTHORS file                                     \n**/
@@ -13,15 +15,21 @@
 /**************************************************************************************/
 
 #include "lpj.h"
-#include "grassland.h"
-#include "agriculture.h"
 
-void setotherstocrop(void)
+void initirrigsystem(Irrig_system *irrig_system, /**< pointer to irrigation system */
+                     IrrigationType irrig,       /**< irrigation type to initialize with */
+                     int ncft,                   /**< number of crop PFTs */
+                     int nagtree                 /**< number of agricultural trees */
+                    )
 {
-  others_stand.newstand=agriculture_stand.newstand;
-  others_stand.fwrite=agriculture_stand.fwrite;
-  others_stand.fread=agriculture_stand.fread;
-  others_stand.fprint=agriculture_stand.fprint;
-  others_stand.annual=agriculture_stand.annual;
-  others_stand.daily=agriculture_stand.daily;
-} /* of 'setotherstocrop' */
+  int j;
+  for(j=0;j<ncft;j++)
+    irrig_system->crop[j]=irrig;
+  irrig_system->grassland=irrig;
+  irrig_system->others_annual=irrig;
+  irrig_system->others_perennial=irrig;
+  for(j=0;j<nagtree;j++)
+    irrig_system->ag_tree[j]=irrig;
+  irrig_system->biomass_grass=irrig_system->biomass_tree=irrig;
+  irrig_system->woodplantation = irrig;
+} /* of 'initirrigsystem' */

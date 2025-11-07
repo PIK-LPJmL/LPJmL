@@ -14,8 +14,6 @@
 
 #include "lpj.h"
 
-/* define a tiny fraction for allcrops that is always at least 10x epsilon */
-
 Landfrac *newlandfrac(int ncft,   /**< number of crop PFTs */
                       int nagtree /**< number of agriculture tree PFTs */
                      )            /** \return allocated landfrac or NULL */
@@ -44,35 +42,39 @@ Landfrac *newlandfrac(int ncft,   /**< number of crop PFTs */
 } /* of 'newlandfrac' */
 
 void initlandfracitem(Landfrac *landfrac, /**< land fractions */
+                      Real value,         /**< value to initialize with */
                       int ncft,           /**< number of crop PFTs */
                       int nagtree         /**< number of agriculture tree PFTs */
                      )
 {
   int j;
   for(j=0;j<ncft;j++)
-    landfrac->crop[j]=0;
+    landfrac->crop[j]=value;
   for(j=0;j<nagtree;j++)
-    landfrac->ag_tree[j]=0;
-  for(j=0;j<NGRASS;j++)
-    landfrac->grass[j]=0;
-  landfrac->biomass_grass=landfrac->biomass_tree=0;
-  landfrac->woodplantation=0;
+    landfrac->ag_tree[j]=value;
+  landfrac->grassland=value;
+  landfrac->others_annual=value;
+  landfrac->others_perennial=value;
+  landfrac->biomass_grass=landfrac->biomass_tree=value;
+  landfrac->woodplantation=value;
+  landfrac->fallow=value;
 } /* of 'initlandfracitem' */
 
 void initlandfrac(Landfrac landfrac[2], /**< land fractions (non-irrig., irrig.) */
+                  Real value,           /**< value to initialize with */
                   int ncft,             /**< number of crop PFTs */
                   int nagtree           /**< number of agriculture tree PFTs */
                  )
 {
   int i;
   for(i=0;i<2;i++)
-    initlandfracitem(landfrac+i,ncft,nagtree);
+    initlandfracitem(landfrac+i,value,ncft,nagtree);
 } /* of 'initlandfrac' */
 
 void scalelandfrac(Landfrac landfrac[2], /**< land fractions (non-irrig., irrig.) */
                    int ncft,             /**< number of crop PFTs */
                    int nagtree,          /**< number of agriculture tree PFTs */
-                   Real scale            /**< scaling factor (0..11) */
+                   Real scale            /**< scaling factor (0..1) */
                   )
 {
   int i,j;
@@ -82,11 +84,13 @@ void scalelandfrac(Landfrac landfrac[2], /**< land fractions (non-irrig., irrig.
       landfrac[i].crop[j]*=scale;
     for(j=0;j<nagtree;j++)
       landfrac[i].ag_tree[j]*=scale;
-    for(j=0;j<NGRASS;j++)
-      landfrac[i].grass[j]*=scale;
+    landfrac[i].grassland*=scale;
+    landfrac[i].others_annual*=scale;
+    landfrac[i].others_perennial*=scale;
     landfrac[i].biomass_grass*=scale;
     landfrac[i].biomass_tree*=scale;
     landfrac[i].woodplantation*=scale;
+    landfrac[i].fallow*=scale;
   }
 } /* of 'scalelandfrac' */
 
@@ -117,7 +121,9 @@ Bool fwritelandfrac(Bstruct file,               /**< pointer to restart file */
     bstruct_writebeginstruct(file,NULL);
     bstruct_writerealarray(file,"crop",landfrac[i].crop,ncft);
     bstruct_writerealarray(file,"ag_tree",landfrac[i].ag_tree,nagtree);
-    bstruct_writerealarray(file,"grass",landfrac[i].grass,NGRASS);
+    bstruct_writereal(file,"others_annual",landfrac[i].others_annual);
+    bstruct_writereal(file,"others_perennial",landfrac[i].others_perennial);
+    bstruct_writereal(file,"grassland",landfrac[i].grassland);
     bstruct_writereal(file,"woodplantation",landfrac[i].woodplantation);
     bstruct_writereal(file,"biomass_grass",landfrac[i].biomass_grass);
     bstruct_writereal(file,"biomass_tree",landfrac[i].biomass_tree);
@@ -137,9 +143,11 @@ void fprintlandfrac(FILE *file,               /**< pointer to text file */
     fprintf(file," %g",landfrac->crop[i]);
   for(i=0;i<nagtree;i++)
     fprintf(file," %g",landfrac->ag_tree[i]);
-  for(i=0;i<NGRASS;i++)
-    fprintf(file," %g",landfrac->grass[i]);
+  fprintf(file," %g",landfrac->others_annual);
+  fprintf(file," %g",landfrac->others_perennial);
+  fprintf(file," %g",landfrac->grassland);
   fprintf(file," %g",landfrac->woodplantation);
+  fprintf(file," %g",landfrac->fallow);
   fprintf(file," %g",landfrac->biomass_grass);
   fprintf(file," %g",landfrac->biomass_tree);
 } /* of 'fprintlandfrac' */
@@ -168,7 +176,11 @@ Bool freadlandfrac(Bstruct file,         /**< pointer to restart file */
       return TRUE;
     if(bstruct_readrealarray(file,"ag_tree",landfrac[i].ag_tree,nagtree))
       return TRUE;
-    if(bstruct_readrealarray(file,"grass",landfrac[i].grass,NGRASS))
+    if(bstruct_readreal(file,"others_annual",&landfrac[i].others_annual))
+      return TRUE;
+    if(bstruct_readreal(file,"others_perennial",&landfrac[i].others_perennial))
+      return TRUE;
+    if(bstruct_readreal(file,"grassland",&landfrac[i].grassland))
       return TRUE;
     if(bstruct_readreal(file,"woodplantation",&landfrac[i].woodplantation))
       return TRUE;
@@ -195,11 +207,13 @@ Real landfrac_sum(const Landfrac landfrac[2], /**< land fractions (non-irrig., i
     sum+=landfrac[irrig].crop[j];
   for(j=0;j<nagtree;j++)
     sum+=landfrac[irrig].ag_tree[j];
-  for(j=0;j<NGRASS;j++)
-    sum+=landfrac[irrig].grass[j];
+  sum+=landfrac[irrig].grassland;
+  sum+=landfrac[irrig].others_annual;
+  sum+=landfrac[irrig].others_perennial;
   sum+=landfrac[irrig].biomass_grass;
   sum+=landfrac[irrig].biomass_tree;
   sum+=landfrac[irrig].woodplantation;
+  sum+=landfrac[irrig].fallow;
   return sum;
 } /* of 'landfrac_sum' */
 
@@ -219,10 +233,16 @@ Bool readlandfracmap(Landfrac *landfrac, /**< land fractions */
       return TRUE;
     if(map[i]==NOT_FOUND)
       (*count)++; /* ignore data */
+    else if(map[i]==FALLOW)
+      landfrac->fallow+=data[(*count)++];
     else if(map[i]<ncft)
       landfrac->crop[map[i]]+=data[(*count)++];
-    else if(map[i]<ncft+NGRASS)
-      landfrac->grass[map[i]-ncft]+=data[(*count)++];
+    else if(map[i]==ncft)
+      landfrac->others_annual+=data[(*count)++];
+    else if(map[i]==ncft+1)
+      landfrac->others_perennial+=data[(*count)++];
+    else if(map[i]==ncft+2)
+      landfrac->grassland+=data[(*count)++];
     else if(map[i]==ncft+NGRASS)
       landfrac->biomass_grass+=data[(*count)++];
     else if(map[i]==ncft+NGRASS+1)
