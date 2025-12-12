@@ -94,6 +94,8 @@
   "fix_landuse_year" : 1901,             /* year after land use is fixed */
   "fix_co2" : false,                     /* fix atmospheric CO2  after specfied year */
   "fix_co2_year" : 1901,                 /* year after CO2 is fixed */
+  "fix_ch4" : false,                     /* fix atmospheric CH4 after specfied year */
+  "fix_ch4_year" : 1901,                 /* year after CH4 is fixed */
 #ifdef FROM_RESTART
   "methane" : "prescribed", /* methane fixed, other values: "fixed", "prescribed", "dynamic" */
   "new_seed" : false,       /* read random seed from restart file */
