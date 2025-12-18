@@ -54,6 +54,24 @@ The following land use map allows 2 different type of others in the input file:
 - CFT and land-use maps removed from `lpjml_config.cjson`. They are now read from the JSON metafiles. If such maps are defined in the lpjml configuration file they replace the definitions in the JSON metafile.
 
 
+## [6.0.1] - 2025-12-18
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Sibyll Schaphoff (sibylls@pik-potsdam.de), Maik Billing (billing@pik-potsdam.de)
+
+### Changed
+
+- Declaration of `mixsoilenergy()` moved from `setaside.c` to `landuse.h`.
+
+### Removed
+
+- Unused functions `snow.old()`, `soiltemp()` and related functions removed.
+- Setting without permafrost removed
+- Soil variables `state[]`, `alag`, `amp`, and `meanw1` removed.
+
+
 ## [6.0.0] - 2025-11-25
 
 - author: Sibyll Schaphoff (sibylls@pik-potsdam.de), David Hötten (davidho@pik-potsdam.de), Werner von Bloh (bloh@pik-potsdam.de
@@ -84,7 +102,6 @@ The following land use map allows 2 different type of others in the input file:
   - boolean flag `"natNBP_only"` defined to calculate NBP from natural vegetaton only
   - optional input for ice cover can be read by setting `"with_glaciers" : true`
   - optional reading in of climate anomalies for CLIMBER applications, enabled by setting `"anomaly" : true`.
-
 
 ### Changed
 
