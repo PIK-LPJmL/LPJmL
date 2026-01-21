@@ -154,7 +154,6 @@ IMAGE               include coupler to IMAGE model
 LINEAR_DECAY        use linearized functions for litter decay
 MICRO_HEATING       enable microbial heating
 NO_FAIL_BALANCE     lpjml does not terminate on balance errors
-NRECOVEY_COST       costs for N recovery enabled
 PERMUTE             random permutation of PFT list
 SAFE                code is compiled with additional checks
 STRICT_JSON         strict JSON checking
@@ -162,7 +161,7 @@ USE_MPI             compile parallel version of LPJmL
 USE_NETCDF          enable NetCDF input/output
 USE_RAND48          use drand48() random number generator
 USE_UDUNITS         enable unit conversion in NetCDF files
-USE_TIMING          enable timing for LPJmL functions for performace analysis
+USE_TIMING          enable timing for LPJmL functions for performance analysis
 WITH_FIRE_MOISTURE  enable moisture dependent fire emissions
 WITH_FPE            floating point exceptions are enabled for debugging purposes
 ------------------- --------------------------------------------------------------
