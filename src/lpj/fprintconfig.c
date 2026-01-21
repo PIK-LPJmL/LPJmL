@@ -335,6 +335,9 @@ void fprintconfig(FILE *file,          /**< File pointer to text output file */
       len=printsim(file,len,&count,s);
     }
   }
+  if(config->nrecovery_cost)
+    len=printsim(file,len,&count,"N recovery costs");
+  if(config->fix_climate)
   if(config->no_ndeposition)
     len=printsim(file,len,&count,"no N deposition");
   if(config->river_routing)

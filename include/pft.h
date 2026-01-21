@@ -356,9 +356,6 @@ extern Stocks timber_harvest(Pft *,Soil *,Poolpar,Real,Real,Real *,Stocks *,cons
 #define nuptake(pft,n_plant_demand,ndemand_leaf,npft,ncft,config) pft->par->nuptake(pft,n_plant_demand,ndemand_leaf,npft,ncft,config)
 #define ndemand(pft,nleaf,vcmax,temp) pft->par->ndemand(pft,nleaf,vcmax,temp)
 #define vmaxlimit(pft,temp) pft->par->vmaxlimit(pft,temp)
-
-#ifdef NRECOVERY_COST
 #define nrecover_price(leafN,leafC,sla) (0.01/((leafN)/((leafC) * (sla))))
-#endif
 
 #endif

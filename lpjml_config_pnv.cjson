@@ -71,6 +71,7 @@
   "soilpar_option" : "no_fixed_soilpar", /* calculation of soil parameters, options "no_fixed_soilpar", "fixed_soilpar", "prescribed_soilpar" */
   "soilpar_fixyear" : 1900, /* year to fix soilpars for soilpar_option fixed_soilpar */
   "with_nitrogen" : "lim",  /* options: "lim", "unlim" */
+  "nrecovery_cost" : false, /* costs for N recovery enabled (true/false) */
   "store_climate" : true,   /* store climate data in spin-up phase */
   "landfrac_from_file" : true, /* read cell area from file (true/false) */
   "shuffle_spinup_climate" : true, /* shuffle spinup climate and/or climate in fix_climate run */
@@ -85,8 +86,10 @@
   "fix_deposition_shuffle" : true,       /* randomly shuffle depositions in the interval */
   "fix_landuse" : false,                 /* fix landuse after fix_landuse_year; different than landuse = const - where all years are the same */
   "fix_landuse_year" : 1901,             /* year after land use is fixed */
-  "fix_co2" : false,                     /* fix atmospheric CO2  after specfied year */
+  "fix_co2" : false,                     /* fix atmospheric CO2 after specified year */
   "fix_co2_year" : 1901,                 /* year after CO2 is fixed */
+  "fix_ch4" : false,                     /* fix atmospheric CH4 after specified year */
+  "fix_ch4_year" : 1901,                 /* year after CH4 is fixed */
 #ifdef FROM_RESTART
   "methane" : "prescribed", /* methane fixed, other values: "fixed", "prescribed", "dynamic" */
   "new_seed" : false,       /* read random seed from restart file */

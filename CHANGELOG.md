@@ -19,6 +19,19 @@ of `major.minor.patch` with
 
 ## [Unreleased]
 
+
+- author: Werner von Bloh (bloh@pik-potsdam.de)
+- code review:
+
+### Added
+
+- Flag `"fix_ch4"` and `"fix_ch4_year"` added to specify whether atmospheroc CH4 should be fixed for a specified year.
+
+### Changed
+
+- Compilation flag `-DNRECOVERY_COST` replaced by run-time flag `"nrecovery_cost"` in LPjmL configuration file.
+
+
 ## [6.0.0] - 2025-11-25
 
 - author: Sibyll Schaphoff (sibylls@pik-potsdam.de), David Hötten (davidho@pik-potsdam.de), Werner von Bloh (bloh@pik-potsdam.de
