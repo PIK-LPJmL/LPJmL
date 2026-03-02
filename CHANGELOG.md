@@ -25,7 +25,7 @@ of `major.minor.patch` with
 
 ### Added
 
-- Flag `"fix_ch4"` and `"fix_ch4_year"` added to specify whether atmospheroc CH4 should be fixed for a specified year.
+- Flag `"fix_ch4"` and `"fix_ch4_year"` added to specify whether atmospheric CH4 should be fixed for a specified year.
 
 ### Changed
 
