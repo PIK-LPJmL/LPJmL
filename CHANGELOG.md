@@ -27,9 +27,11 @@ of `major.minor.patch` with
 
 - Flag `"fix_ch4"` and `"fix_ch4_year"` added to specify whether atmospheric CH4 should be fixed for a specified year.
 
-### Changed
+### Removed
 
-- Compilation flag `-DNRECOVERY_COST` replaced by run-time flag `"nrecovery_cost"` in LPjmL configuration file.
+- Compilation flag `-DNRECOVERY_COST` and corresponding code removed.
+- Parameter `""fnpp_nrecovery"` removed from `pft.par`.
+- Unused file `readco2.c` removed.
 
 
 ## [6.0.3] - 2026-02-23
