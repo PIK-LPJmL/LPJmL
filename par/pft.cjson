@@ -206,8 +206,7 @@
       "swc_bnf" : {"low" : SWC_BNF_LOW, "high" : SWC_BNF_HIGH},
       "nfixpot" : 0.5,  /* Yu and Zhuang 2020 middle of proposed range*/
       "maxbnfcost" : MAXBNFCOSTTR,
-      "bnf_cost" : BNF_COST,
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "bnf_cost" : BNF_COST
     },
 
   /*--------------------------------------------------------------------------*/
@@ -331,8 +330,7 @@
       "swc_bnf" : {"low" : SWC_BNF_LOW, "high" : SWC_BNF_HIGH},
       "nfixpot" : 0.5,  /* Yu and Zhuang 2020 tropical forest*/
       "maxbnfcost" : MAXBNFCOSTTR,
-      "bnf_cost" : BNF_COST,
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "bnf_cost" : BNF_COST
     },
   /*--------------------------------------------------------------------------*/
   /* 2. pft */
@@ -458,8 +456,7 @@
       "swc_bnf" : {"low" : SWC_BNF_LOW, "high" : SWC_BNF_HIGH},
       "nfixpot" : 0.5,  /* Yu and Zhuang 2020 middle of proposed range*/
       "maxbnfcost" : MAXBNFCOSTTR,
-      "bnf_cost" : BNF_COST,
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "bnf_cost" : BNF_COST
     },
   /*---------------------------------------------------------------------------------------------*/
   /* 3. pft */
@@ -583,8 +580,7 @@
       "swc_bnf" : {"low" : SWC_BNF_LOW, "high" : SWC_BNF_HIGH},
       "nfixpot" : 0.5,  /* Yu and Zhuang 2020 middle of proposed range*/
       "maxbnfcost" : MAXBNFCOSTTE,
-      "bnf_cost" : BNF_COST,
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "bnf_cost" : BNF_COST
   },
   /*--------------------------------------------------------------------------*/
   /* 4. pft */
@@ -709,8 +705,7 @@
       "swc_bnf" : {"low" : SWC_BNF_LOW, "high" : SWC_BNF_HIGH},
       "nfixpot" : 0.5,  /* Yu and Zhuang 2020 middle of proposed range*/
       "maxbnfcost" : MAXBNFCOSTTE,
-      "bnf_cost" : BNF_COST,
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "bnf_cost" : BNF_COST
     },
   /*--------------------------------------------------------------------------*/
   /* 5. pft */
@@ -836,8 +831,7 @@
       "swc_bnf" : {"low" : SWC_BNF_LOW, "high" : SWC_BNF_HIGH},
       "nfixpot" : 0.5,  /* Yu and Zhuang 2020 middle of proposed range*/
       "maxbnfcost" : MAXBNFCOSTTE,
-      "bnf_cost" : BNF_COST,
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "bnf_cost" : BNF_COST
     },
   /*--------------------------------------------------------------------------*/
   /* 6. pft */
@@ -961,8 +955,7 @@
       "swc_bnf" : {"low" : SWC_BNF_LOW, "high" : SWC_BNF_HIGH},
       "nfixpot" : 0.5,  /* Yu and Zhuang 2020 middle of proposed range*/
       "maxbnfcost" : MAXBNFCOSTBO,
-      "bnf_cost" : BNF_COST,
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "bnf_cost" : BNF_COST
     },
   /*--------------------------------------------------------------------------*/
   /* 7. pft */
@@ -1088,8 +1081,7 @@
       "swc_bnf" : {"low" : SWC_BNF_LOW, "high" : SWC_BNF_HIGH},
       "nfixpot" : 0.5,  /* Yu and Zhuang 2020 middle of proposed range*/
       "maxbnfcost" : MAXBNFCOSTBO,
-      "bnf_cost" : BNF_COST,
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "bnf_cost" : BNF_COST
     },
   /*--------------------------------------------------------------------------*/
   /* 8. pft */
@@ -1215,8 +1207,7 @@
       "swc_bnf" : {"low" : SWC_BNF_LOW, "high" : SWC_BNF_HIGH},
       "nfixpot" : 0.5,  /* Yu and Zhuang 2020 middle of proposed range*/
       "maxbnfcost" : MAXBNFCOSTBO,
-      "bnf_cost" : BNF_COST,
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "bnf_cost" : BNF_COST
   },
   /*--------------------------------------------------------------------------*/
   /* 9. pft */
@@ -1320,8 +1311,7 @@
       "swc_bnf" : {"low" : SWC_BNF_LOW, "high" : SWC_BNF_HIGH},
       "nfixpot" : 0.5,  /* Yu and Zhuang 2020 middle of proposed range*/
       "maxbnfcost" : MAXBNFCOSTTR,
-      "bnf_cost" : BNF_COST,
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "bnf_cost" : BNF_COST
     },
   /*--------------------------------------------------------------------------*/
   /* 10. pft */
@@ -1425,8 +1415,7 @@
       "swc_bnf" : {"low" : SWC_BNF_LOW, "high" : SWC_BNF_HIGH},
       "nfixpot" : 0.5,  /* Yu and Zhuang 2020 middle of proposed range*/
       "maxbnfcost" : MAXBNFCOSTTE,
-      "bnf_cost" : BNF_COST,
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "bnf_cost" : BNF_COST
     },
   /*--------------------------------------------------------------------------*/
   /* 11. pft */
@@ -1530,8 +1519,7 @@
       "swc_bnf" : {"low" : SWC_BNF_LOW, "high" : SWC_BNF_HIGH},
       "nfixpot" : 0.5,  /* Yu and Zhuang 2020 middle of proposed range*/
       "maxbnfcost" : MAXBNFCOSTBO,
-      "bnf_cost" : BNF_COST,
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "bnf_cost" : BNF_COST
     },
   /*--------------------------------------------------------------------------*/
   /* 12. pft */
@@ -1635,8 +1623,7 @@
       "swc_bnf" : {"low" : SWC_BNF_LOW, "high" : SWC_BNF_HIGH},
       "nfixpot" : 0.5,  /* Yu and Zhuang 2020 grassland*/
       "maxbnfcost" : MAXBNFCOSTTE,
-      "bnf_cost" : BNF_COST,
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "bnf_cost" : BNF_COST
     },
   /*--------------------------------------------------------------------------*/
   /* 13. pft */
@@ -1740,8 +1727,7 @@
       "swc_bnf" : {"low" : SWC_BNF_LOW, "high" : SWC_BNF_HIGH},
       "nfixpot" : 0.5,  /* Yu and Zhuang 2020 grassland*/
       "maxbnfcost" : MAXBNFCOSTTE,
-      "bnf_cost" : BNF_COST,
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "bnf_cost" : BNF_COST
     },
   /*----------------------------------------------------------------------------------------*/
   /* 1. bft */
@@ -1872,8 +1858,7 @@
       "swc_bnf" : {"low" : SWC_BNF_LOW, "high" : SWC_BNF_HIGH},
       "nfixpot" : 0.5,  /* Yu and Zhuang 2020 middle of proposed range*/
       "maxbnfcost" : MAXBNFCOSTTE,
-      "bnf_cost" : BNF_COST,
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "bnf_cost" : BNF_COST
     },
   /*--------------------------------------------------------------------------*/
   /* 2. bft */
@@ -2000,8 +1985,7 @@
       "swc_bnf" : {"low" : SWC_BNF_LOW, "high" : SWC_BNF_HIGH},
       "nfixpot" : 0.5,  /* Yu and Zhuang 2020 middle of proposed range*/
       "maxbnfcost" : MAXBNFCOSTTE,
-      "bnf_cost" : BNF_COST,
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "bnf_cost" : BNF_COST
     },
   /*--------------------------------------------------------------------------*/
   /* 3. bft ONLY FOR BIOENERGY*/
@@ -2104,8 +2088,7 @@
       "swc_bnf" : {"low" : SWC_BNF_LOW, "high" : SWC_BNF_HIGH},
       "nfixpot" : 0.5,  /* Yu and Zhuang 2020 middle of proposed range*/
       "maxbnfcost" : MAXBNFCOSTTR,
-      "bnf_cost" : BNF_COST,
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "bnf_cost" : BNF_COST
     },
   /*--------------------------------------------------------------------------*/
   /* 1. wft */
@@ -2231,7 +2214,6 @@
       "nfixpot" : 0.5,  /* Yu and Zhuang 2020 middle of proposed range*/
       "maxbnfcost" : MAXBNFCOSTTE,
       "bnf_cost" : BNF_COST,
-      "fnpp_nrecovery" : FNPP_RECOVERY, /* fraction of NPP available for N recovery */
       "rotation" : 500,            /* rotation */
       "max_rotation_length" : 500, /* max_rotation_length */
       "P_init" : 0.15394           /* Initial stand density (only used for wood plantations) */
@@ -2360,7 +2342,6 @@
       "nfixpot" : 0.5,  /* Yu and Zhuang 2020 middle of proposed range*/
       "maxbnfcost" : MAXBNFCOSTTR,
       "bnf_cost" : BNF_COST,
-      "fnpp_nrecovery" : FNPP_RECOVERY, /* fraction of NPP available for N recovery */
       "rotation" : 500,              /* rotation */
       "max_rotation_length" : 500,   /* max_rotation_length */
       "P_init" : 0.147257            /* Initial stand density (only used for wood plantations) */
@@ -2489,7 +2470,6 @@
       "nfixpot" : 0.5,  /* Yu and Zhuang 2020 middle of proposed range*/
       "maxbnfcost" : MAXBNFCOSTBO,
       "bnf_cost" : BNF_COST,
-      "fnpp_nrecovery" : FNPP_RECOVERY, /* fraction of NPP available for N recovery */
       "rotation" : 500,            /* rotation */
       "max_rotation_length" : 500, /* max_rotation_length */
       "P_init" : 0.169781          /* Initial stand density (only used for wood plantations) */
@@ -2617,8 +2597,7 @@
       "max_rotation_length" : 25, /* max_rotation_length */
       "harvest_ratio" : 0,        /* harvest ratio for cultural trees */
       "cnratio_fruit" : 10,
-      "with_grass" : true,   /* grass PFT allowed under agriculture tree? */
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "with_grass" : true   /* grass PFT allowed under agriculture tree? */
     },
   /*--------------------------------------------------------------------------*/
   /* 14. cft */
@@ -2743,8 +2722,7 @@
       "max_rotation_length" : 200, /* max_rotation_length */
       "harvest_ratio" : 0.15,      /* harvest ratio for cultural trees */
       "cnratio_fruit" : 10,
-      "with_grass" : true,   /* grass PFT allowed under agriculture tree? */
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "with_grass" : true   /* grass PFT allowed under agriculture tree? */
     },
   /*--------------------------------------------------------------------------*/
   /* 15. cft */
@@ -2868,8 +2846,7 @@
       "max_rotation_length" : 1, /* max_rotation_length */
       "harvest_ratio" : 0.19,    /* fraction of biomass increment put into fruits */
       "cnratio_fruit" : 10,
-      "with_grass" : false,   /* grass PFT allowed under agriculture tree? */
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "with_grass" : false   /* grass PFT allowed under agriculture tree? */
     },
   /*--------------------------------------------------------------------------*/
   /* 1. cft */
@@ -2992,8 +2969,7 @@
       "himin" : 0.20,         /* himin: minimum harvest index HI reached at harvest*/
       "shapesenescencenorm" : 2.0, /* shapesenescencenorm */
       "cn_ratio" : {"leaf" : CTON_LEAF, "root" : CTON_ROOT, "so" : CTON_SO, "pool" : CTON_POOL}, /* C:N mass ratio for root, storage organ, and pool */
-      "ratio" : {"root": 1.16, "so": 0.99, "pool": 3},                    /* relative C:N ratios of root, storage organ, and pool; for roots: Friend et al. 1997, Ecological Modeling, Table 4 */
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "ratio" : {"root": 1.16, "so": 0.99, "pool": 3}                    /* relative C:N ratios of root, storage organ, and pool; for roots: Friend et al. 1997, Ecological Modeling, Table 4 */
     },
   /*--------------------------------------------------------------------------*/
   /* 2. cft */
@@ -3116,8 +3092,7 @@
       "himin" : 0.25,         /* himin: minimum harvest index HI reached at harvest*/
       "shapesenescencenorm" : 2.0, /* shapesenescencenorm */
       "cn_ratio" : {"leaf" : CTON_LEAF, "root" : CTON_ROOT, "so" : CTON_SO, "pool" : CTON_POOL}, /* C:N mass ratio for root, storage organ, and pool */
-      "ratio" : {"root": 1.16, "so": 1.3, "pool": 3},                    /* relative C:N ratios of root, storage organ, and pool; for roots: Friend et al. 1997, Ecological Modeling, Table 4 */
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "ratio" : {"root": 1.16, "so": 1.3, "pool": 3}                    /* relative C:N ratios of root, storage organ, and pool; for roots: Friend et al. 1997, Ecological Modeling, Table 4 */
     },
   /*--------------------------------------------------------------------------*/
   /* 3. cft */
@@ -3240,8 +3215,7 @@
       "himin" : 0.30,         /* himin: minimum harvest index HI reached at harvest*/
       "shapesenescencenorm" : 2.0, /* shapesenescencenorm */
       "cn_ratio" : {"leaf" : CTON_LEAF, "root" : CTON_ROOT, "so" : CTON_SO, "pool" : CTON_POOL}, /* C:N mass ratio for root, storage organ, and pool */
-      "ratio" : {"root": 1.16, "so": 0.83, "pool": 3},                    /* relative C:N ratios of root, storage organ, and pool; for roots: Friend et al. 1997, Ecological Modeling, Table 4 */
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "ratio" : {"root": 1.16, "so": 0.83, "pool": 3}                    /* relative C:N ratios of root, storage organ, and pool; for roots: Friend et al. 1997, Ecological Modeling, Table 4 */
     },
   /*--------------------------------------------------------------------------*/
   /* 4. cft */
@@ -3364,8 +3338,7 @@
       "himin" : 0.10,         /* himin: minimum harvest index HI reached at harvest*/
       "shapesenescencenorm" : 2.0, /* shapesenescencenorm */
       "cn_ratio" : {"leaf" : CTON_LEAF, "root" : CTON_ROOT, "so" : CTON_SO, "pool" : CTON_POOL}, /* C:N mass ratio for root, storage organ, and pool */
-      "ratio" : {"root": 1.16, "so": 0.99, "pool": 3},                    /* relative C:N ratios of root, storage organ, and pool; for roots: Friend et al. 1997, Ecological Modeling, Table 4 */
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "ratio" : {"root": 1.16, "so": 0.99, "pool": 3}                    /* relative C:N ratios of root, storage organ, and pool; for roots: Friend et al. 1997, Ecological Modeling, Table 4 */
     },
   /*--------------------------------------------------------------------------*/
   /* 5. cft */
@@ -3494,8 +3467,7 @@
       "swc_bnf" : {"low" : SWC_BNF_LOW, "high" : SWC_BNF_HIGH},  /* Ma et al., 2022 faba bean*/
       "nfixpot" : 0.5,  /* Yu and Zhuang 2020 middle of proposed range*/
       "maxbnfcost" : MAXBNFCOST,
-      "bnf_cost" : BNF_COST,
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "bnf_cost" : BNF_COST
     },
   /*--------------------------------------------------------------------------*/
   /* 6. cft */
@@ -3618,8 +3590,7 @@
       "himin" : 1.25,         /* himin: minimum harvest index HI reached at harvest*/
       "shapesenescencenorm" : 0.5, /* shapesenescencenorm */
       "cn_ratio" : {"leaf" : CTON_LEAF, "root" : CTON_ROOT, "so" : CTON_SO, "pool" : CTON_POOL}, /* C:N mass ratio for root, storage organ, and pool */
-      "ratio" : {"root": 1.16, "so": 1.74, "pool": 3},                    /* relative C:N ratios of root, storage organ, and pool; for roots: Friend et al. 1997, Ecological Modeling, Table 4 */
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "ratio" : {"root": 1.16, "so": 1.74, "pool": 3}                    /* relative C:N ratios of root, storage organ, and pool; for roots: Friend et al. 1997, Ecological Modeling, Table 4 */
     },
   /*--------------------------------------------------------------------------*/
   /* 7. cft */
@@ -3742,8 +3713,7 @@
       "himin" : 1.10,         /* himin: minimum harvest index HI reached at harvest*/
       "shapesenescencenorm" : 0.5, /* shapesenescencenorm */
       "cn_ratio" : {"leaf" : CTON_LEAF, "root" : CTON_ROOT, "so" : CTON_SO, "pool" : CTON_POOL}, /* C:N mass ratio for root, storage organ, and pool */
-      "ratio" : {"root": 1.16, "so": 3.27, "pool": 3},                    /* relative C:N ratios of root, storage organ, and pool; for roots: Friend et al. 1997, Ecological Modeling, Table 4 */
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "ratio" : {"root": 1.16, "so": 3.27, "pool": 3}                    /* relative C:N ratios of root, storage organ, and pool; for roots: Friend et al. 1997, Ecological Modeling, Table 4 */
     },
   /*--------------------------------------------------------------------------*/
   /* 8. cft */
@@ -3866,8 +3836,7 @@
       "himin" : 0.20,         /* himin: minimum harvest index HI reached at harvest*/
       "shapesenescencenorm" : 2.0, /* shapesenescencenorm */
       "cn_ratio" : {"leaf" : CTON_LEAF, "root" : CTON_ROOT, "so" : CTON_SO, "pool" : CTON_POOL}, /* C:N mass ratio for root, storage organ, and pool */
-      "ratio" : {"root": 1.16, "so": 1.04, "pool": 3},                    /* relative C:N ratios of root, storage organ, and pool; for roots: Friend et al. 1997, Ecological Modeling, Table 4 */
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "ratio" : {"root": 1.16, "so": 1.04, "pool": 3}                    /* relative C:N ratios of root, storage organ, and pool; for roots: Friend et al. 1997, Ecological Modeling, Table 4 */
     },
   /*--------------------------------------------------------------------------*/
   /* 9. cft */
@@ -3996,8 +3965,7 @@
       "swc_bnf" : {"low" : 0.2, "high" : 0.8},  /* Ma et al., 2022 soy bean*/
       "nfixpot" : 0.5,  /* Yu and Zhuang 2020 middle of proposed range*/
       "maxbnfcost" : MAXBNFCOST,
-      "bnf_cost" : BNF_COST,
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "bnf_cost" : BNF_COST
     },
   /*--------------------------------------------------------------------------*/
   /* 10. cft */
@@ -4120,8 +4088,7 @@
       "himin" : 0.30,         /* himin: minimum harvest index HI reached at harvest*/
       "shapesenescencenorm" : 0.5, /* shapesenescencenorm */
       "cn_ratio" : {"leaf" : CTON_LEAF, "root" : CTON_ROOT, "so" : CTON_SO, "pool" : CTON_POOL}, /* C:N mass ratio for root, storage organ, and pool */
-      "ratio" : {"root": 1.16, "so": 0.68, "pool": 3},                    /* relative C:N ratios of root, storage organ, and pool; for roots: Friend et al. 1997, Ecological Modeling, Table 4 */
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "ratio" : {"root": 1.16, "so": 0.68, "pool": 3}                    /* relative C:N ratios of root, storage organ, and pool; for roots: Friend et al. 1997, Ecological Modeling, Table 4 */
     },
   /*--------------------------------------------------------------------------*/
   /* 11. cft */
@@ -4244,8 +4211,7 @@
       "himin" : 0.15,         /* himin: minimum harvest index HI reached at harvest*/
       "shapesenescencenorm" : 2.0, /* shapesenescencenorm */
       "cn_ratio" : {"leaf" : CTON_LEAF, "root" : CTON_ROOT, "so" : CTON_SO, "pool" : CTON_POOL}, /* C:N mass ratio for root, storage organ, and pool */
-      "ratio" : {"root": 1.16, "so": 0.76, "pool": 3},                    /* relative C:N ratios of root, storage organ, and pool; for roots: Friend et al. 1997, Ecological Modeling, Table 4 */
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "ratio" : {"root": 1.16, "so": 0.76, "pool": 3}                    /* relative C:N ratios of root, storage organ, and pool; for roots: Friend et al. 1997, Ecological Modeling, Table 4 */
     },
   /*--------------------------------------------------------------------------*/
   /* 12. cft */
@@ -4368,8 +4334,7 @@
       "himin" : 0.80,         /* himin: minimum harvest index HI reached at harvest*/
       "shapesenescencenorm" : 2.0, /* shapesenescencenorm */
       "cn_ratio" : {"leaf" : CTON_LEAF, "root" : CTON_ROOT, "so" : CTON_SO, "pool" : CTON_POOL}, /* C:N mass ratio for root, storage organ, and pool */
-      "ratio" : {"root": 1.16, "so": 4.57, "pool": 3},                    /* relative C:N ratios of root, storage organ, and pool; for roots: Friend et al. 1997, Ecological Modeling, Table 4 */
-      "fnpp_nrecovery" : FNPP_RECOVERY /* fraction of NPP available for N recovery */
+      "ratio" : {"root": 1.16, "so": 4.57, "pool": 3}                    /* relative C:N ratios of root, storage organ, and pool; for roots: Friend et al. 1997, Ecological Modeling, Table 4 */
     }
   ]
 /*--------------------------------------------------------------------------*/

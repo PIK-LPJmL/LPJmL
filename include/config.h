@@ -183,7 +183,6 @@ struct config
   Bool isnetcdf4;       /**< output file is in NetCDF4 format (TRUE/FALSE) */
   int fdi;
   Bool unlim_nitrogen;      /**< enable unlimited nitrogen (TRUE/FALSE) */
-  Bool nrecovery_cost;      /**< costs for N recovery enabled (TRUE/FALSE) */
   Bool crop_resp_fix;      /**< with fixed crop respiration (TRUE/FALSE) */
   int tillage_type;      /**< type of tillage NO_TILLAGE=0, TILLAGE=1, READ_TILLAGE=2 */
   int residue_treatment; /**< residue options: READ_RESIDUE_DATA, NO_RESIDUE_REMOVE, FIXED_RESIDUE_REMOVE (uses param residues_in_soil) */
