@@ -331,7 +331,7 @@ Climate *initclimate(const Cell grid[], /**< LPJ grid */
       return NULL;
     }
   }
-  if(readtracegas(&climate->co2,&config->co2_filename,config))
+  if(readtracegas(&climate->co2,&config->co2_filename,config->fix_co2,config->fix_co2_year,config))
   {
     if(isroot(*config))
       fprintf(stderr,"ERROR236: Cannot read CO2 data file.\n");
@@ -349,7 +349,7 @@ Climate *initclimate(const Cell grid[], /**< LPJ grid */
 #endif
   if (config->with_methane && config->with_dynamic_ch4==PRESCRIBED_CH4)
   {
-    if (readtracegas(&climate->ch4, &config->ch4_filename,config))
+    if (readtracegas(&climate->ch4, &config->ch4_filename,config->fix_ch4,config->fix_ch4_year,config))
     {
       if(isroot(*config))
         fprintf(stderr,"ERROR236: Cannot read CH4 data file.\n");
