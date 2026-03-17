@@ -28,11 +28,16 @@ of `major.minor.patch` with
 ### Added
 
 - Flag `"fix_ch4"` and `"fix_ch4_year"` added to specify whether atmospheric CH4 should be fixed for a specified year.
+- Operator `short` added to utility `mathclm` to convert data to short.
+
+### Changed
+
+- Default map name changed to `"map"` in utility `mathclm`.
 
 ### Removed
 
 - Compilation flag `-DNRECOVERY_COST` and corresponding code removed.
-- Parameter `""fnpp_nrecovery"` removed from `pft.par`.
+- Parameter `""fnpp_nrecovery"` removed from `pft.cjson`.
 - Unused file `readco2.c` removed.
 
 ### Fixed
@@ -41,6 +46,8 @@ of `major.minor.patch` with
 
 
 ## [6.0.4] - 2026-03-06
+
+### Contributors
 
 - author: Stephen Wirth (wirth@pik-potsdam.de), Werner von Bloh (bloh@pik-potsdam.de)
 - code review: Christoph Müller (cmueller@pik-potsdam.de), Stephen Wirth (wirth@pik-potsdam.de), Werner von Bloh (bloh@pik-potsdam.de)
