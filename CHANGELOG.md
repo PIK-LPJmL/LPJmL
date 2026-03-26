@@ -29,10 +29,7 @@ of `major.minor.patch` with
 
 - Flag `"fix_ch4"` and `"fix_ch4_year"` added to specify whether atmospheric CH4 should be fixed for a specified year.
 - Operator `short` added to utility `mathclm` to convert data to short.
-
-### Changed
-
-- Default map name changed to `"map"` in utility `mathclm`.
+- Option `-map` added to utility `mathclm` to set name of map read from metafile.
 
 ### Removed
 

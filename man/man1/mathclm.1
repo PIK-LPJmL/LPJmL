@@ -3,7 +3,7 @@
 mathclm \- performs mathematical operations with clm files
 .SH SYNOPSIS
 .B mathclm
-[\-v] [\-f] [\-longheader] [-raw] [-json] [-metafile] [-type {byte|short|int|float|double}] {add|sub|mul|div|avg|max|min|repl|float|int|sum|tsum|tmean} \fIinfile1.clm\fP [{\fIinfile2.clm\fP|value}] \fIoutfile.clm\fP
+[\-v] [\-f] [\-longheader] [-raw] [-json] [-metafile] [-map name] [-type {byte|short|int|float|double}] {add|sub|mul|div|avg|max|min|repl|float|int|short|sum|tsum|tmean} \fIinfile1.clm\fP [{\fIinfile2.clm\fP|value}] \fIoutfile.clm\fP
 .SH DESCRIPTION
 Program performs mathematical operations on clm files.
 .SH OPTIONS
@@ -26,10 +26,13 @@ Additional JSON metafile written.
 \-metafile
 Files are JSON metafiles describing the structure of the data. An additional JSON metafile with suffix \fI.json\fP is written.
 .TP
+\-map name
+Name of map in JSON metafile, default is "map".
+.TP
 -type {byte|short|int|float|double}
 Set datatype of clm file. Default is short.
 .TP
-add|sub|mul|div|avg|max|min|repl|float|int|sum|tsum|mean
+add|sub|mul|div|avg|max|min|repl|float|int|short|sum|tsum|tmean
 Mathematical operation to be performed. The following operations are defined:
 .TP
 add
@@ -61,6 +64,9 @@ Convert numbers to float.
 .TP
 int
 Convert numbers to int.
+.TP
+short
+Convert numbers to short.
 .TP
 sum
 Sum all values of each band and write the sum into one band keeping the time steps. The number of bands is set to 1.
