@@ -30,7 +30,7 @@ int getnsoilcode(const Filename *filename,       /**< filename of soil code file
   Header header;
   if(filename->fmt==CDF)
   {
-    coord=opencoord_netcdf(filename->name,filename->var,nc_config,isout);
+    coord=opencoord_netcdf(filename->name,NULL,NULL,filename->var,nc_config,isout);
     if(coord==NULL)
     {
       if(isout)
@@ -80,6 +80,7 @@ int getnsoilcode(const Filename *filename,       /**< filename of soil code file
         fputs("ERROR165: Cannot get number of cells from soil code file.\n",stderr);
       return -1;
     }
+    fclose(file);
     return header.ncell; 
   }
   else /* file is in CLM/CLM2 format */

@@ -2,7 +2,7 @@
 /**                                                                                \n**/
 /**              p  f  t  .  c  j  s  o  n                                         \n**/
 /**                                                                                \n**/
-/**  PFT and CFT parameter file for LPJmL version 6.0.4                            \n**/
+/**  PFT and CFT parameter file for LPJmL version 6.0.6                            \n**/
 /**  CFTs parameters must be put after PFTs                                        \n**/
 /**                                                                                \n**/
 /** (C) Potsdam Institute for Climate Impact Research (PIK), see COPYRIGHT file    \n**/
@@ -85,7 +85,7 @@
 #define FNPP_RECOVERY 0.05 /* fraction of NPP available for N recovery */
 
   [
-    /* first pft */
+    /* 1. pft */
     {
       "name" : "tropical broadleaved evergreen tree",
       "type" : "tree",
@@ -210,6 +210,7 @@
     },
 
   /*--------------------------------------------------------------------------*/
+  /* 2. pft */
     {
       "name" : "tropical broadleaved evergreen tree floodtolerant",
       "type" : "tree",
@@ -333,7 +334,7 @@
       "bnf_cost" : BNF_COST
     },
   /*--------------------------------------------------------------------------*/
-  /* 2. pft */
+  /* 3. pft */
     {
       "name" : "tropical broadleaved raingreen tree",
       "type" : "tree",
@@ -459,7 +460,7 @@
       "bnf_cost" : BNF_COST
     },
   /*---------------------------------------------------------------------------------------------*/
-  /* 3. pft */
+  /* 4. pft */
     {
       "name": "temperate needleleaved evergreen tree",
       "type" : "tree",
@@ -583,7 +584,7 @@
       "bnf_cost" : BNF_COST
   },
   /*--------------------------------------------------------------------------*/
-  /* 4. pft */
+  /* 5. pft */
     {
       "name" : "temperate broadleaved evergreen tree",
       "type" : "tree",
@@ -708,7 +709,7 @@
       "bnf_cost" : BNF_COST
     },
   /*--------------------------------------------------------------------------*/
-  /* 5. pft */
+  /* 6. pft */
     {
       "name" : "temperate broadleaved summergreen tree",
       "type" : "tree",
@@ -834,7 +835,7 @@
       "bnf_cost" : BNF_COST
     },
   /*--------------------------------------------------------------------------*/
-  /* 6. pft */
+  /* 7. pft */
     {
       "name" : "boreal needleleaved evergreen tree",
       "type" : "tree",
@@ -958,7 +959,7 @@
       "bnf_cost" : BNF_COST
     },
   /*--------------------------------------------------------------------------*/
-  /* 7. pft */
+  /* 8. pft */
     {
       "name" : "boreal broadleaved summergreen tree",
       "type" : "tree",
@@ -1084,7 +1085,7 @@
       "bnf_cost" : BNF_COST
     },
   /*--------------------------------------------------------------------------*/
-  /* 8. pft */
+  /* 9. pft */
     {
       "name" : "boreal needleleaved summergreen tree",
       "type" : "tree",
@@ -1210,7 +1211,7 @@
       "bnf_cost" : BNF_COST
   },
   /*--------------------------------------------------------------------------*/
-  /* 9. pft */
+  /* 10. pft */
     {
       "name" : "Tropical C4 grass",
       "type" : "grass",
@@ -1314,7 +1315,7 @@
       "bnf_cost" : BNF_COST
     },
   /*--------------------------------------------------------------------------*/
-  /* 10. pft */
+  /* 11. pft */
     {
       "name" : "Temperate C3 grass",
       "type" : "grass",
@@ -1418,7 +1419,7 @@
       "bnf_cost" : BNF_COST
     },
   /*--------------------------------------------------------------------------*/
-  /* 11. pft */
+  /* 12. pft */
     {
       "name" : "Polar C3 grass",
       "type" : "grass",
@@ -1522,7 +1523,7 @@
       "bnf_cost" : BNF_COST
     },
   /*--------------------------------------------------------------------------*/
-  /* 12. pft */
+  /* 13. pft */
     {
       "name" : "C3 graminoid flood tolerant",
       "type" : "grass",
@@ -1626,7 +1627,7 @@
       "bnf_cost" : BNF_COST
     },
   /*--------------------------------------------------------------------------*/
-  /* 13. pft */
+  /* 14. pft */
     {
       "name" : "Sphagnum moss",
       "type" : "grass",
