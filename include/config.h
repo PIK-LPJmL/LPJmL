@@ -149,6 +149,8 @@ struct config
   int image_outport;      /**< port number for outgoing data */
 #endif
 #endif
+  char *climate;          /**< climatology used */
+  char *landuse;          /**< landuse dataset used */
   int wait;               /**< time to wait for connection (sec) */
   Bool nopp;              /**< no piping thru preprocessor (TRUE/FALSE) */
   Bool print_noread;      /**< print variable names not read from restart file (TRUE/FALSE) */
@@ -273,7 +275,7 @@ struct config
   int seed_start;      /**< initial seed for random number generator */
   Bool new_seed;
   Coord resolution;    /**< size of grid cell (deg) */
-  Bool ispopulation;
+  int ispopulation;
   Bool river_routing;  /**< river routing enabled */
   Bool with_lakes;     /**< enable lakes (TRUE/FALSE) */
   Bool extflow;        /** external flow enabled */
@@ -370,7 +372,7 @@ extern void initconfig(Config *);
 extern FILE* openconfig(Config *,int *,char***,const char*);
 extern void freeconfig(Config *);
 extern void fprintconfig(FILE *,int,int,const Config *);
-extern Bool filesexist(Config,Bool);
+extern Bool filesexist(Config *,Bool);
 extern long long outputfilesize(const Config *);
 extern Variable *fscanoutputvar(LPJfile *,int,Verbosity);
 extern Bool fscanpftpar(LPJfile *,const Pfttype [],Config *);

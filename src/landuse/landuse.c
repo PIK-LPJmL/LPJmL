@@ -75,7 +75,13 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
                    )               /** \return allocated landuse or NULL */
 {
   Landuse landuse;
+  Limit *basetemp;
+  int *hlimit;
+  int basetemp_size,hlimit_size;
   Map *map=NULL;
+  Attr *attrs=NULL;
+  char *climate;
+  int n_attr;
   landuse=new(struct landuse);
   if(landuse==NULL)
   {
@@ -85,13 +91,15 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
   landuse->landuse.isopen=landuse->fertilizer_nr.isopen=landuse->manure_nr.isopen=landuse->with_tillage.isopen=
   landuse->residue_on_field.isopen=landuse->sdate.isopen=landuse->crop_phu.isopen=landuse->grassland_lsuha.isopen=FALSE;
   /* open landuse input data */
-  if(opendata(&landuse->landuse,&map,&config->landuse_filename,"landuse","1",LPJ_FLOAT,LPJ_SHORT,0.001,2*config->landusemap_size,FALSE,config))
+  if(opendata(&landuse->landuse,&map,&attrs,&n_attr,&config->landuse_filename,"landuse","1",LPJ_FLOAT,LPJ_SHORT,0.001,2*config->landusemap_size,FALSE,config))
   {
     freelanduse(landuse,config);
     return NULL;
   }
+  checktitle(attrs,n_attr,config->landuse_filename.name,&config->landuse,isroot(*config));
+  freeattrs(attrs,n_attr);
   if(getmap(map,config->landuse_filename.name,"landusemap",FALSE,TRUE,
-         &config->landusemap,&config->landusemap_size,npft,ncft,config))
+            &config->landusemap,&config->landusemap_size,npft,ncft,config))
   {
     freelanduse(landuse,config);
     return NULL;
@@ -114,7 +122,7 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
   if(config->sdate_option>=PRESCRIBED_SDATE)
   {
     /* open sdate input data */
-    if(opendata(&landuse->sdate,&map,&config->sdate_filename,"sowing",NULL,LPJ_INT,LPJ_SHORT,1.0,2*config->sdatemap_size,FALSE,config))
+    if(opendata(&landuse->sdate,&map,NULL,NULL,&config->sdate_filename,"sowing",NULL,LPJ_INT,LPJ_SHORT,1.0,2*config->sdatemap_size,FALSE,config))
     {
       freelanduse(landuse,config);
       return NULL;
@@ -143,10 +151,41 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
   if(config->crop_phu_option>=PRESCRIBED_CROP_PHU)
   {
     /* open sdate input data */
-    if(opendata(&landuse->crop_phu,&map,&config->crop_phu_filename,"crop phu",NULL,LPJ_FLOAT,LPJ_SHORT,1.0,2*config->crop_phumap_size,FALSE,config))
+    if(opendata(&landuse->crop_phu,&map,&attrs,&n_attr,&config->crop_phu_filename,"crop phu",NULL,LPJ_FLOAT,LPJ_SHORT,1.0,2*config->crop_phumap_size,FALSE,config))
     {
       freelanduse(landuse,config);
       return NULL;
+    }
+    if(attrs!=NULL)
+    {
+      climate=getattr(attrs,n_attr,"climate");
+      if(climate==NULL)
+      {
+        if(isroot(*config))
+          fprintf(stderr,"WARNING044: No climate source defined in crop PHU file.\n");
+      }
+      else if(config->climate==NULL)
+      {
+        if(isroot(*config))
+          fprintf(stderr,"WARNING044: No climate source defined in climate input.\n");
+      }
+      else if(strcmp(config->climate,climate))
+      {
+        if(isroot(*config))
+          fprintf(stderr,"ERROR269: Climate source %s in crop PHU file differs from %s in climate input.\n",
+                  climate,config->climate);
+        free(climate);
+        freeattrs(attrs,n_attr);
+        freelanduse(landuse,config);
+        return NULL;
+      }
+      free(climate);
+      freeattrs(attrs,n_attr);
+    }
+    else
+    {
+      if(isroot(*config))
+        fprintf(stderr,"WARNING044: No climate source defined in crop PHU file.\n");
     }
     if(getmap(map,config->crop_phu_filename.name,"crop_phumap",TRUE,FALSE,
               &config->crop_phumap,&config->crop_phumap_size,npft,ncft,config))
@@ -165,17 +204,65 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
       freelanduse(landuse,config);
       return NULL;
     }
+    if(config->crop_phu_filename.fmt==META  || config->crop_phu_filename.fmt==CDF)
+    {
+      basetemp=(config->crop_phu_filename.fmt==META) ?
+                 getlimitarrayfromjson(config->crop_phu_filename.name,&basetemp_size,"basetemp",isroot(*config)) :
+                 getlimitarray_netcdf(config->crop_phu_filename.name,&basetemp_size,"basetemp",isroot(*config));
+      if(basetemp==NULL)
+      {
+        if(isroot(*config))
+          fprintf(stderr,"WARNING041: No basetemp array found in crop PHU file '%s'.\n",
+                  config->crop_phu_filename.name);
+      }
+      else
+      {
+        if(checkbasetemp(basetemp,basetemp_size,npft,config))
+        {
+          free(basetemp);
+          freelanduse(landuse,config);
+          return NULL;
+        }
+        free(basetemp);
+      }
+      hlimit=(config->crop_phu_filename.fmt==META) ?
+                 getintarrayfromjson(config->crop_phu_filename.name,&hlimit_size,"hlimit",isroot(*config)) :
+                 getintarray_netcdf(config->crop_phu_filename.name,&hlimit_size,"hlimit",isroot(*config));
+      if(hlimit==NULL)
+      {
+        if(isroot(*config))
+          fprintf(stderr,"WARNING041: No hlimit array found in crop PHU file '%s'.\n",
+                  config->crop_phu_filename.name);
+      }
+      else
+      {
+        if(checkhlimit(hlimit,hlimit_size,npft,config))
+        {
+          free(hlimit);
+          freelanduse(landuse,config);
+          return NULL;
+        }
+        free(hlimit);
+      }
+    }
+    else if(isroot(*config))
+    {
+      fprintf(stderr,"WARNING041: Crop PHU file '%s' is not a JSON or NetCDF file, no basetemp and hlimit array found.\n",
+              config->crop_phu_filename.name);
+    }
     checkyear("crop phu",&landuse->crop_phu,config);
   } /* End crop_phu */
 
   if(config->fertilizer_input==FERTILIZER)
   {
     /* open fertilizer data */
-    if(opendata(&landuse->fertilizer_nr,&map,&config->fertilizer_nr_filename,"fertilizer","g/m2",LPJ_FLOAT,LPJ_SHORT,1.0,2*config->fertilizermap_size,FALSE,config))
+    if(opendata(&landuse->fertilizer_nr,&map,&attrs,&n_attr,&config->fertilizer_nr_filename,"fertilizer","g/m2",LPJ_FLOAT,LPJ_SHORT,1.0,2*config->fertilizermap_size,FALSE,config))
     {
       freelanduse(landuse,config);
       return NULL;
     }
+    checktitle(attrs,n_attr,config->fertilizer_nr_filename.name,&config->landuse,isroot(*config));
+    freeattrs(attrs,n_attr);
     if(getmap(map,config->fertilizer_nr_filename.name,"fertilizermap",FALSE,FALSE,
               &config->fertilizermap,&config->fertilizermap_size,npft,ncft,config))
     {
@@ -200,13 +287,15 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
   if(config->manure_input)
   {
     /* open manure fertilizer data */
-    if(opendata(&landuse->manure_nr,&map,&config->manure_nr_filename,"manure","g/m2",LPJ_FLOAT,LPJ_SHORT,1.0,2*config->manuremap_size,FALSE,config))
+    if(opendata(&landuse->manure_nr,&map,&attrs,&n_attr,&config->manure_nr_filename,"manure","g/m2",LPJ_FLOAT,LPJ_SHORT,1.0,2*config->manuremap_size,FALSE,config))
     {
       freelanduse(landuse,config);
       return NULL;
     }
+    checktitle(attrs,n_attr,config->manure_nr_filename.name,&config->landuse,isroot(*config));
+    freeattrs(attrs,n_attr);
     if(getmap(map,config->manure_nr_filename.name,"manuremap",FALSE,FALSE,
-           &config->manuremap,&config->manuremap_size,npft,ncft,config))
+              &config->manuremap,&config->manuremap_size,npft,ncft,config))
     {
       freelanduse(landuse,config);
       return NULL;
@@ -228,7 +317,7 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
 
   if(config->tillage_type==READ_TILLAGE)
   {
-    if(opendata(&landuse->with_tillage,NULL,&config->with_tillage_filename,"tillage",NULL, LPJ_INT,LPJ_SHORT,1.0,1,TRUE,config))
+    if(opendata(&landuse->with_tillage,NULL,NULL,NULL,&config->with_tillage_filename,"tillage",NULL, LPJ_INT,LPJ_SHORT,1.0,1,TRUE,config))
     {
       freelanduse(landuse,config);
       return NULL;
@@ -240,19 +329,19 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
   if(config->residue_treatment==READ_RESIDUE_DATA)
   {
     /* open residue data */
-    if(opendata(&landuse->residue_on_field,&map,&config->residue_data_filename,"residue extraction","1",LPJ_FLOAT,LPJ_SHORT,1.0,config->residuemap_size,FALSE,config))
+    if(opendata(&landuse->residue_on_field,&map,NULL,NULL,&config->residue_data_filename,"residue extraction","1",LPJ_FLOAT,LPJ_SHORT,1.0,config->residuemap_size,FALSE,config))
     {
       freelanduse(landuse,config);
       return NULL;
     }
-    if(getmap(map,config->residue_data_filename.name,"residuemap",FALSE,FALSE,
-           &config->residuemap,&config->residuemap_size,npft,ncft,config))
+    if(getmap(map,config->residue_data_filename.name,"residuemap",FALSE,TRUE,
+              &config->residuemap,&config->residuemap_size,npft,ncft,config))
     {
       freelanduse(landuse,config);
       return NULL;
     }
     if(config->residuemap==NULL)
-      config->residuemap=defaultcftmap(&config->residuemap_size,"residuemap",FALSE,FALSE,npft,ncft,config);
+      config->residuemap=defaultcftmap(&config->residuemap_size,"residuemap",FALSE,TRUE,npft,ncft,config);
     if(landuse->residue_on_field.var_len!=config->residuemap_size)
     {
       if(isroot(*config))
@@ -268,13 +357,43 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
 
   if(config->prescribe_lsuha)
   {
-    if(opendata(&landuse->grassland_lsuha,NULL,&config->lsuha_filename,"livestock density","LSU/ha",LPJ_FLOAT,LPJ_SHORT,0.001,1,TRUE,config))
+    if(opendata(&landuse->grassland_lsuha,NULL,&attrs,&n_attr,&config->lsuha_filename,"livestock density","LSU/ha",LPJ_FLOAT,LPJ_SHORT,0.001,1,TRUE,config))
     {
       freelanduse(landuse,config);
       return NULL;
     }
+    if(attrs!=NULL)
+    {
+      climate=getattr(attrs,n_attr,"climate");
+      if(climate==NULL)
+      {
+        if(isroot(*config))
+          fprintf(stderr,"WARNING044: No climate source defined in livestock density file.\n");
+      }
+      else if(config->climate==NULL)
+      {
+        if(isroot(*config))
+          fprintf(stderr,"WARNING044: No climate source defined in climate input.\n");
+      }
+      else if(strcmp(config->climate,climate))
+      {
+        fprintf(stderr,"ERROR269: Climate source %s in livestock density file differs from %s in climate input.\n",
+                climate,config->climate);
+        free(climate);
+        freeattrs(attrs,n_attr);
+        freelanduse(landuse,config);
+        return NULL;
+      }
+      free(climate);
+      freeattrs(attrs,n_attr);
+    }
+    else
+    {
+      if(isroot(*config))
+        fprintf(stderr,"WARNING044: No climate source defined in livestock density file.\n");
+    }
     if(config->lsuha_filename.fmt!=SOCK)
-    checkyear("livestock density",&landuse->grassland_lsuha,config);
+      checkyear("livestock density",&landuse->grassland_lsuha,config);
   }
 
   landuse->intercrop=config->intercrop;
@@ -772,8 +891,6 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
     /* set landuse to zero if no valid soil */
     if ((grid[cell].skip || soiltype==ROCK || soiltype==ICE || soiltype < 0) && sum>0)
     {
-      //fprintf(stderr,"WARNING!! setting LU (sum:%g) to zero, because of invalid soil type %d (%g/%g) in cell %d at year %d\n",
-      //        sum,soiltype,grid[cell].coord.lon,grid[cell].coord.lat, cell+config->startgrid,yearl);
       initlandfrac(grid[cell].ml.landfrac,0,ncft,config->nagtree);
     }
     /* recommpute sum after scaling fraction */

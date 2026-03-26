@@ -183,6 +183,8 @@ extern void cmplandusemap(const char *,const int *,int,const char *,const int *,
 extern const char *getcftname(int,int,int,const Config *);
 extern int *getcftmap(const Map *,const char *,Bool,Bool,int,int,const Config *);
 extern Bool getmap(Map *,const char *,const char *,Bool,Bool,int **,int *,int,int,Config *);
+extern Bool checkbasetemp(const Limit [],int,int,const Config *);
+extern Bool checkhlimit(const int [],int,int,const Config *);
 
 /* Declaration of variables */
 

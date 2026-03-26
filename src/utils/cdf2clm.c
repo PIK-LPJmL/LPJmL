@@ -637,7 +637,7 @@ int main(int argc,char **argv)
   climate.oneyear=FALSE;
   for(j=iarg+1;j<argc;j++)
   {
-    if(openclimate_netcdf(&climate,(map==NULL) ? NULL : &map,argv[j],&filename,units,&config))
+    if(openclimate_netcdf(&climate,NULL,NULL,NULL,argv[j],&filename,units,&config))
     {
       fprintf(stderr,"Error opening '%s'.\n",argv[j]);
       return EXIT_FAILURE;
