@@ -29,7 +29,6 @@ of `major.minor.patch` with
 
 - Boolean flag `"merge_others"` added to merge the output of `others_annual` and `others_perennial` into others.
 - Land-use band `"fallow"` added.
-- Maps are read from JSON metafiles and NetCDF input files.
 
 ### Changed
 
@@ -49,8 +48,6 @@ The following land use map allows 2 different type of others in the input file:
                 "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
                 "sugarcane","annual others","perennial others","grassland","biomass grass","biomass tree"],
 ```
-
-- JSON metafile instead of CLM files read for land-use input in order to read CFT maps.
 
 ### Removed
 
