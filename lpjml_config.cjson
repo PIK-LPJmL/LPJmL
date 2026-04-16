@@ -195,21 +195,24 @@
 
   /* the following array describes the order of the bands in the land use file */
   "landusemap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
-                   "temperate roots", "tropical roots", "oil crops sunflower",
-                   "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
-                   "sugarcane","annual others","grassland","biomass grass","biomass tree"],
+                  "temperate roots", "tropical roots", "oil crops sunflower",
+                  "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
+                  "sugarcane","annual others","perennial others","grassland",
+                  "biomass grass","biomass tree","fallow"],
 
   /* the following array describes the order of the bands in the fertilizer file */
   "fertilizermap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
                      "temperate roots", "tropical roots", "oil crops sunflower",
                      "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
-                     "sugarcane","annual others","grassland","biomass grass","biomass tree"],
+                     "sugarcane","annual others","perennial others","grassland",
+                     "biomass grass","biomass tree"],
 
   /* the following array describes the order of the bands in the manure file */
   "manuremap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
                  "temperate roots", "tropical roots", "oil crops sunflower",
                  "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
-                 "sugarcane","annual others","grassland","biomass grass","biomass tree"],
+                 "sugarcane","annual others","perennial others","grassland",
+                 "biomass grass","biomass tree"],
 
   "sdatemap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
                 "temperate roots", "tropical roots", "oil crops sunflower",
@@ -219,7 +222,8 @@
   "residuemap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
                   "temperate roots", "tropical roots", "oil crops sunflower",
                   "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
-                  "sugarcane"],
+                  "sugarcane","annual others","perennial others","grassland",
+                  "biomass grass","biomass tree","fallow"],
 
   "cropphumap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
                   "temperate roots", "tropical roots", "oil crops sunflower",
