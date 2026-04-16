@@ -58,7 +58,7 @@ static void reducelandfrac(Cell *cell,Real cropsum,int ncft)
              cropsum);
 #endif
 
-      cell->ml.landfrac[i].others_annual=cropsum-1;
+      cell->ml.landfrac[i].others_annual-=cropsum-1;
       cropsum=1;
       return;
     }
@@ -81,7 +81,7 @@ static void reducelandfrac(Cell *cell,Real cropsum,int ncft)
              cropsum);
 #endif
 
-      cell->ml.landfrac[i].others_perennial=cropsum-1;
+      cell->ml.landfrac[i].others_perennial-=cropsum-1;
       cropsum=1;
       return;
     }
@@ -106,7 +106,7 @@ static void reducelandfrac(Cell *cell,Real cropsum,int ncft)
              cropsum);
 #endif
 
-      cell->ml.landfrac[i].grassland=cropsum-1;
+      cell->ml.landfrac[i].grassland-=cropsum-1;
       cropsum=1;
       return;
     }
