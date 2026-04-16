@@ -476,11 +476,6 @@ static Real reducelanduse(Cell *cell,Real sum,int ncft,int nagtree)
       cell->ml.landfrac[j].others_perennial-=sum;
       return 0;
     }
-    if(cell->ml.landfrac[j].grassland>sum)
-    {
-      cell->ml.landfrac[j].grassland-=sum;
-      return 0;
-    }
     if(cell->ml.landfrac[j].biomass_tree>sum)
     {
       cell->ml.landfrac[j].biomass_tree-=sum;
