@@ -129,7 +129,7 @@ Real water_stressed(Pft *pft,                  /**< [inout] pointer to PFT varia
   if(*wet>0.99)
     *wet=0.99;
 
-  if(getlandusetype(pft->stand)==AGRICULTURE || (getlandusetype(pft->stand)==OTHERS_ANNUAL))
+  if(getlandusetype(pft->stand)==AGRICULTURE || getlandusetype(pft->stand)==OTHERS_ANNUAL)
   {
     supply=pft->par->emax*wr*(1-exp(-0.04*((Pftcrop *)pft->data)->ind.root.carbon));
     if (pft->phen>0)
