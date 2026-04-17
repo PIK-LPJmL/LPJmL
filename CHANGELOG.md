@@ -24,6 +24,7 @@ of `major.minor.patch` with
 ### Contributors
 
 - author: Werner von Bloh (bloh@pik-potsdam.de), Sebastian Ostberg (ostberg@pik-potsdam.de)
+- code review: Sebastian Ostberg (ostberg@pik-potsdam.de)
 
 ### Added
 
@@ -52,6 +53,10 @@ The following land use map allows 2 different type of others in the input file:
 ### Removed
 
 - CFT and land-use maps removed from `lpjml_config.cjson`. They are now read from the JSON metafiles. If such maps are defined in the lpjml configuration file they replace the definitions in the JSON metafile.
+
+### Fixed
+
+- Arguments to `openinputfile()` in `initproductinit.c` corrected.
 
 
 ## [6.0.6] - 2026-03-25
