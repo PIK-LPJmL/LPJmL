@@ -590,7 +590,7 @@ Bool receive_image_luc(Cell *grid,          /**< LPJ grid */
       /* 11 suger cane rainfed */
       grid[i].ml.landfrac[0].crop[SUGARCANE]= (Real)image_landuse[i].suger_cain_rf + (Real)image_landuse[i].sugercrops_bf * 0.5;
       /* 12 grass(0) = others rainfed  */
-      grid[i].ml.landfrac[0].others_annual= (Real)image_landuse[i].oil_palmfruit_rf + (Real)image_landuse[i].veg_fruits_rf + (Real)image_landuse[i].oth_non_rf + (Real)image_landuse[i].plant_fibres_rf;
+      grid[i].ml.landfrac[0].others_perennial= (Real)image_landuse[i].oil_palmfruit_rf + (Real)image_landuse[i].veg_fruits_rf + (Real)image_landuse[i].oth_non_rf + (Real)image_landuse[i].plant_fibres_rf;
       /* 13 grass(1) = grassland managed rainfed */
       grid[i].ml.landfrac[0].grassland=(Real)image_landuse[i].pasture;
       /* 14 non bioenergy trees rainfed */
