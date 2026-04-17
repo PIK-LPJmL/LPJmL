@@ -436,7 +436,7 @@ void fprintconfig(FILE *file,          /**< File pointer to text output file */
       len+=fprintf(file,", ");
       len=fputstring(file,len,"intercropping",78);
     }
-    snprintf(s,STRING_LEN,"annual others to crop \"%s\" and \"%s\"",
+    snprintf(s,STRING_LEN,"annual others as crop \"%s\" and \"%s\"",
              config->pftpar[config->cft_tropic+npft].name,
              config->pftpar[config->cft_temp+npft].name);
     len=printsim(file,len,&count,s);
@@ -517,7 +517,7 @@ void fprintconfig(FILE *file,          /**< File pointer to text output file */
       len=fputstring(file,len,s,78);
     }
     len=fputstring(file,len,", ",78);
-    snprintf(s,STRING_LEN,"%s others grazing",grazing_type[config->grazing_others]);
+    snprintf(s,STRING_LEN,"%s grazing for perennial others",grazing_type[config->grazing_others]);
     count++;
     len=fputstring(file,len,s,78);
     len=fputstring(file,len,", ",78);
