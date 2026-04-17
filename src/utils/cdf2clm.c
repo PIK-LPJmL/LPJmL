@@ -487,16 +487,6 @@ int main(int argc,char **argv)
         }
         id=argv[++iarg];
       }
-      else if(!strcmp(argv[iarg],"-map"))
-      {
-        if(argc==iarg+1)
-        {
-          fprintf(stderr,"Missing argument after option '-map'.\n"
-                 USAGE,argv[0]);
-          return EXIT_FAILURE;
-        }
-        filename.map=argv[++iarg];
-      }
       else if(!strcmp(argv[iarg],"-float"))
         datatype=LPJ_FLOAT;
       else if(!strcmp(argv[iarg],"-int"))
