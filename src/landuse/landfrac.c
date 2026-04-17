@@ -127,6 +127,7 @@ Bool fwritelandfrac(Bstruct file,               /**< pointer to restart file */
     bstruct_writereal(file,"woodplantation",landfrac[i].woodplantation);
     bstruct_writereal(file,"biomass_grass",landfrac[i].biomass_grass);
     bstruct_writereal(file,"biomass_tree",landfrac[i].biomass_tree);
+    bstruct_writereal(file,"fallow",landfrac[i].fallow);
     bstruct_writeendstruct(file);
   }
   return bstruct_writeendarray(file);
@@ -150,6 +151,7 @@ void fprintlandfrac(FILE *file,               /**< pointer to text file */
   fprintf(file," %g",landfrac->fallow);
   fprintf(file," %g",landfrac->biomass_grass);
   fprintf(file," %g",landfrac->biomass_tree);
+  fprintf(file," %g",landfrac->fallow);
 } /* of 'fprintlandfrac' */
 
 Bool freadlandfrac(Bstruct file,         /**< pointer to restart file */
@@ -187,6 +189,8 @@ Bool freadlandfrac(Bstruct file,         /**< pointer to restart file */
     if(bstruct_readreal(file,"biomass_grass",&landfrac[i].biomass_grass))
       return TRUE;
     if(bstruct_readreal(file,"biomass_tree",&landfrac[i].biomass_tree))
+      return TRUE;
+    if(bstruct_readreal(file,"fallow",&landfrac[i].fallow))
       return TRUE;
     if(bstruct_readendstruct(file,NULL))
       return TRUE;
