@@ -130,10 +130,10 @@ Real nuptake_tree(Pft *pft,             /**< pointer to PFT data */
       switch(pft->stand->type->landusetype)
       {
         case BIOMASS_TREE:
-          getoutputindex(&pft->stand->cell->output,CFT_NFERT,rbtree(ncft,config)+data->irrigation*nirrig,config)+=autofert_n;
+          getoutputindex(&pft->stand->cell->output,CFT_NFERT,rbtree(ncft)+data->irrigation*nirrig,config)+=autofert_n;
           break;
         case WOODPLANTATION:
-          getoutputindex(&pft->stand->cell->output,CFT_NFERT,rwp(ncft,config)+data->irrigation*nirrig,config)+=autofert_n;
+          getoutputindex(&pft->stand->cell->output,CFT_NFERT,rwp(ncft)+data->irrigation*nirrig,config)+=autofert_n;
           break;
         case AGRICULTURE_TREE:
           getoutputindex(&pft->stand->cell->output,CFT_NFERT,data->pft_id-npft+config->nagtree+agtree(ncft,config)+data->irrigation*nirrig,config)+=autofert_n;
@@ -186,11 +186,11 @@ Real nuptake_tree(Pft *pft,             /**< pointer to PFT data */
   case BIOMASS_TREE:
     data=pft->stand->data;
     if(config->pft_output_scaled)
-      getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rbtree(ncft,config)+data->irrigation*nirrig,config)+=n_fixed*pft->stand->frac;
+      getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rbtree(ncft)+data->irrigation*nirrig,config)+=n_fixed*pft->stand->frac;
     else
-      getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rbtree(ncft,config)+data->irrigation*nirrig,config)+=n_fixed; /* stand->cell->ml.landfrac[data->irrigation].biomass_tree; */
-    getoutputindex(&pft->stand->cell->output,PFT_NUPTAKE,nnat+rbtree(ncft,config)+data->irrigation*nirrig,config)+=n_uptake; /* stand->cell->ml.landfrac[data->irrigation].biomass_tree; */
-    getoutputindex(&pft->stand->cell->output,PFT_NDEMAND,nnat+rbtree(ncft,config)+data->irrigation*nirrig,config)+=max(0,ndemand_all-(vegn_sum_tree(pft)+pft->bm_inc.nitrogen-tree->ind.heartwood.nitrogen*pft->nind))/365; /* stand->cell->ml.landfrac[data->irrigation].biomass_tree; */
+      getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rbtree(ncft)+data->irrigation*nirrig,config)+=n_fixed; /* stand->cell->ml.landfrac[data->irrigation].biomass_tree; */
+    getoutputindex(&pft->stand->cell->output,PFT_NUPTAKE,nnat+rbtree(ncft)+data->irrigation*nirrig,config)+=n_uptake; /* stand->cell->ml.landfrac[data->irrigation].biomass_tree; */
+    getoutputindex(&pft->stand->cell->output,PFT_NDEMAND,nnat+rbtree(ncft)+data->irrigation*nirrig,config)+=max(0,ndemand_all-(vegn_sum_tree(pft)+pft->bm_inc.nitrogen-tree->ind.heartwood.nitrogen*pft->nind))/365; /* stand->cell->ml.landfrac[data->irrigation].biomass_tree; */
     break;
   case AGRICULTURE_TREE:
     data=pft->stand->data;
@@ -204,11 +204,11 @@ Real nuptake_tree(Pft *pft,             /**< pointer to PFT data */
   case WOODPLANTATION:
     data=pft->stand->data;
     if(config->pft_output_scaled)
-      getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rwp(ncft,config)+data->irrigation*nirrig,config)+=n_fixed*pft->stand->frac; /* stand->cell->ml.landfrac[data->irrigation].biomass_tree; */
+      getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rwp(ncft)+data->irrigation*nirrig,config)+=n_fixed*pft->stand->frac; /* stand->cell->ml.landfrac[data->irrigation].biomass_tree; */
     else
-      getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rwp(ncft,config)+data->irrigation*nirrig,config)+=n_fixed; /* stand->cell->ml.landfrac[data->irrigation].biomass_tree; */
-    getoutputindex(&pft->stand->cell->output,PFT_NUPTAKE,nnat+rwp(ncft,config)+data->irrigation*nirrig,config)+=n_uptake; /* stand->cell->ml.landfrac[data->irrigation].biomass_tree; */
-    getoutputindex(&pft->stand->cell->output,PFT_NDEMAND,nnat+rwp(ncft,config)+data->irrigation*nirrig,config)+=max(0,ndemand_all-(vegn_sum_tree(pft)+pft->bm_inc.nitrogen-tree->ind.heartwood.nitrogen*pft->nind))/365; /* stand->cell->ml.landfrac[data->irrigation].biomass_tree; */
+      getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rwp(ncft)+data->irrigation*nirrig,config)+=n_fixed; /* stand->cell->ml.landfrac[data->irrigation].biomass_tree; */
+    getoutputindex(&pft->stand->cell->output,PFT_NUPTAKE,nnat+rwp(ncft)+data->irrigation*nirrig,config)+=n_uptake; /* stand->cell->ml.landfrac[data->irrigation].biomass_tree; */
+    getoutputindex(&pft->stand->cell->output,PFT_NDEMAND,nnat+rwp(ncft)+data->irrigation*nirrig,config)+=max(0,ndemand_all-(vegn_sum_tree(pft)+pft->bm_inc.nitrogen-tree->ind.heartwood.nitrogen*pft->nind))/365; /* stand->cell->ml.landfrac[data->irrigation].biomass_tree; */
     break;
   default:
     if(config->pft_output_scaled)

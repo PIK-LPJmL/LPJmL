@@ -103,16 +103,8 @@ char **createpftnames(int index,           /**< output index */
       {
         if(addpfts(pftnames,&incr,TRUE,i,config->pftpar+npft,ncft))
           return NULL;
-        if(config->only_others)
-        {
-          if(addnames(pftnames,&incr,TRUE,i,grassland_names_short,NGRASS-1))
-            return NULL;
-        }
-        else
-        {
-          if(addnames(pftnames,&incr,TRUE,i,grassland_names,NGRASS))
-            return NULL;
-        }
+        if(addnames(pftnames,&incr,TRUE,i,grassland_names,NGRASS))
+          return NULL;
         if(addnames(pftnames,&incr,TRUE,i,biomass_names,NBIOMASSTYPE))
           return NULL;
         if(addnames(pftnames,&incr,TRUE,i,woodplantation_names,config->nwptype))
@@ -132,16 +124,8 @@ char **createpftnames(int index,           /**< output index */
       {
         if(addpfts(pftnames,&incr,TRUE,i,config->pftpar+npft,ncft))
           return NULL;
-        if(config->only_others)
-        {
-          if(addnames(pftnames,&incr,TRUE,i,grassland_names_short,NGRASS-1))
-            return NULL;
-        }
-        else
-        {
-          if(addnames(pftnames,&incr,TRUE,i,grassland_names,NGRASS))
-            return NULL;
-        }
+        if(addnames(pftnames,&incr,TRUE,i,grassland_names,NGRASS))
+          return NULL;
         if(addnames(pftnames,&incr,TRUE,i,biomass_names,NBIOMASSTYPE))
           return NULL;
         if(addnames(pftnames,&incr,TRUE,i,woodplantation_names,config->nwptype))
@@ -158,16 +142,8 @@ char **createpftnames(int index,           /**< output index */
       {
         if(addpfts(pftnames,&incr,TRUE,i,config->pftpar+npft,ncft))
           return NULL;
-        if(config->only_others)
-        {
-          if(addnames(pftnames,&incr,TRUE,i,grassland_names_short,NGRASS-1))
-            return NULL;
-        }
-        else
-        {
-          if(addnames(pftnames,&incr,TRUE,i,grassland_names,NGRASS))
-            return NULL;
-        }
+        if(addnames(pftnames,&incr,TRUE,i,grassland_names,NGRASS))
+          return NULL;
       }
       break;
     case FPC:

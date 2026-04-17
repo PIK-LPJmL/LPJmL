@@ -54,7 +54,7 @@ Bool annual_woodplantation(Stand *stand,         /**< Pointer to stand */
   biomass_tree=stand->data;
 
   isdead=FALSE;
-  index=rwp(ncft,config)+biomass_tree->irrigation.irrigation*getnirrig(ncft,config);
+  index=rwp(ncft)+biomass_tree->irrigation.irrigation*getnirrig(ncft,config);
   n_est=newvec(int,config->ntypes);
   check(n_est);
   fpc_type=newvec(Real,config->ntypes);

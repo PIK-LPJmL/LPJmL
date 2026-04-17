@@ -262,7 +262,6 @@
   ,
 
   /* output data settings */
-  "merge_others" : true,     /* output of others_annual and others_perennial merged to others (true/false) */
   "outpath" : null,           /* Default path to output files or null */
   "output_metafile" : true,   /* json metafile created (true/false) */
   "default_fmt" : "raw",      /* default format for output files: "raw","txt","cdf","clm","sock" */

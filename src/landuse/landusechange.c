@@ -939,7 +939,7 @@ static void grasslandreduction(Cell *cell,            /* cell pointer */
   fluxes_prod.nitrogen=(cell->balance.deforest_emissions.nitrogen+cell->balance.prod_turnover.fast.nitrogen+cell->balance.prod_turnover.slow.nitrogen+cell->balance.trad_biofuel.nitrogen);
 #endif
 
-  index=data->irrigation*getnirrig(ncft,config)+(getlandusetype(grassstand)==GRASSLAND ? rmgrass(ncft,config) : rothers_perennial(ncft,config));
+  index=data->irrigation*getnirrig(ncft,config)+(getlandusetype(grassstand)==GRASSLAND ? rmgrass(ncft) : rothers_perennial(ncft));
 
   if(grassstand->frac<=difffrac+epsilon)
   {
@@ -1124,13 +1124,13 @@ void set_irrigsystem(Stand *stand,          /**< stand pointer */
 
           if(config->pft_output_scaled)
           {
-            getoutputindex(output,CFT_CONV_LOSS_EVAP,rmgrass(ncft,config)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap*stand->frac;
-            getoutputindex(output,CFT_CONV_LOSS_DRAIN,rmgrass(ncft,config)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap)*stand->frac;
+            getoutputindex(output,CFT_CONV_LOSS_EVAP,rmgrass(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap*stand->frac;
+            getoutputindex(output,CFT_CONV_LOSS_DRAIN,rmgrass(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap)*stand->frac;
           }
           else
           {
-            getoutputindex(output,CFT_CONV_LOSS_EVAP,rmgrass(ncft,config)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap;
-            getoutputindex(output,CFT_CONV_LOSS_DRAIN,rmgrass(ncft,config)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap);
+            getoutputindex(output,CFT_CONV_LOSS_EVAP,rmgrass(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap;
+            getoutputindex(output,CFT_CONV_LOSS_DRAIN,rmgrass(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap);
           }
 
           data->irrig_stor=0;
@@ -1165,13 +1165,13 @@ void set_irrigsystem(Stand *stand,          /**< stand pointer */
 
           if(config->pft_output_scaled)
           {
-            getoutputindex(output,CFT_CONV_LOSS_EVAP,rothers_perennial(ncft,config)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap*stand->frac;
-            getoutputindex(output,CFT_CONV_LOSS_DRAIN,rothers_perennial(ncft,config)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap)*stand->frac;
+            getoutputindex(output,CFT_CONV_LOSS_EVAP,rothers_perennial(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap*stand->frac;
+            getoutputindex(output,CFT_CONV_LOSS_DRAIN,rothers_perennial(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap)*stand->frac;
           }
           else
           {
-            getoutputindex(output,CFT_CONV_LOSS_EVAP,rothers_perennial(ncft,config)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap;
-            getoutputindex(output,CFT_CONV_LOSS_DRAIN,rothers_perennial(ncft,config)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap);
+            getoutputindex(output,CFT_CONV_LOSS_EVAP,rothers_perennial(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap;
+            getoutputindex(output,CFT_CONV_LOSS_DRAIN,rothers_perennial(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap);
           }
 
           data->irrig_stor=0;
@@ -1250,13 +1250,13 @@ void set_irrigsystem(Stand *stand,          /**< stand pointer */
 #endif
         if(config->pft_output_scaled)
         {
-          getoutputindex(output,CFT_CONV_LOSS_EVAP,rbtree(ncft,config)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap*stand->frac;
-          getoutputindex(output,CFT_CONV_LOSS_DRAIN,rbtree(ncft,config)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap)*stand->frac;
+          getoutputindex(output,CFT_CONV_LOSS_EVAP,rbtree(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap*stand->frac;
+          getoutputindex(output,CFT_CONV_LOSS_DRAIN,rbtree(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap)*stand->frac;
         }
         else
         {
-          getoutputindex(output,CFT_CONV_LOSS_EVAP,rbtree(ncft,config)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap;
-          getoutputindex(output,CFT_CONV_LOSS_DRAIN,rbtree(ncft,config)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap);
+          getoutputindex(output,CFT_CONV_LOSS_EVAP,rbtree(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap;
+          getoutputindex(output,CFT_CONV_LOSS_DRAIN,rbtree(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap);
         }
 
         data->irrig_stor=0;
@@ -1289,13 +1289,13 @@ void set_irrigsystem(Stand *stand,          /**< stand pointer */
 #endif
         if(config->pft_output_scaled)
         {
-          getoutputindex(output,CFT_CONV_LOSS_EVAP,rbgrass(ncft,config)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap*stand->frac;
-          getoutputindex(output,CFT_CONV_LOSS_DRAIN,rbgrass(ncft,config)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap)*stand->frac;
+          getoutputindex(output,CFT_CONV_LOSS_EVAP,rbgrass(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap*stand->frac;
+          getoutputindex(output,CFT_CONV_LOSS_DRAIN,rbgrass(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap)*stand->frac;
         }
         else
         {
-          getoutputindex(output,CFT_CONV_LOSS_DRAIN,rbgrass(ncft,config)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap;
-          getoutputindex(output,CFT_CONV_LOSS_DRAIN,rbgrass(ncft,config)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap);
+          getoutputindex(output,CFT_CONV_LOSS_DRAIN,rbgrass(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap;
+          getoutputindex(output,CFT_CONV_LOSS_DRAIN,rbgrass(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap);
         }
 
         data->irrig_stor=0;
@@ -1328,13 +1328,13 @@ void set_irrigsystem(Stand *stand,          /**< stand pointer */
 #endif
         if (config->pft_output_scaled)
         {
-          getoutputindex(output,CFT_CONV_LOSS_EVAP,rwp(ncft,config)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap*stand->frac;
-          getoutputindex(output,CFT_CONV_LOSS_DRAIN,rwp(ncft,config)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap)*stand->frac;
+          getoutputindex(output,CFT_CONV_LOSS_EVAP,rwp(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap*stand->frac;
+          getoutputindex(output,CFT_CONV_LOSS_DRAIN,rwp(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap)*stand->frac;
         }
         else
         {
-          getoutputindex(output,CFT_CONV_LOSS_EVAP,rwp(ncft,config)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap;
-          getoutputindex(output,CFT_CONV_LOSS_DRAIN,rwp(ncft,config)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap);
+          getoutputindex(output,CFT_CONV_LOSS_EVAP,rwp(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap;
+          getoutputindex(output,CFT_CONV_LOSS_DRAIN,rwp(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap);
         }
 
         data->irrig_stor = 0;
@@ -1648,14 +1648,13 @@ void landusechange(Cell *cell,          /**< pointer to cell */
       difffrac= -grassfrac;
       landexpansion(cell,difffrac,npft,NULL,irrigation,cultivation_type,0,ncft,year,config);
     }
-    /* Biomass tree plantations */
 #ifdef DEBUG4
     foreachstand(stand,s,cell->standlist)
       if(year>1989)
         fprintf(stdout,"stand': %s frac: %g\n",stand->type->name, stand->frac);
 #endif
     check_stand_fracs(cell,cell->lakefrac+cell->ml.reservoirfrac);
-   /* Biomass plantations */
+    /* Biomass tree plantations */
     cultivation_type=BIOMASS_TREE_PLANTATION;
     irrigation=i;
     s=findstand(cell->standlist,BIOMASS_TREE,irrigation);

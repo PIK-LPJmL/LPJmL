@@ -38,7 +38,7 @@ int *getcftmap(const Map *map,    /**< pointer to string array  */
     printallocerr("cftmap");
     return NULL;
   }
-  undef=newvec(Bool,cftonly ? ncft : getnirrig(ncft,config)+config->only_others);
+  undef=newvec(Bool,cftonly ? ncft : getnirrig(ncft,config));
   if(undef==NULL)
   {
     printallocerr("undef");
@@ -48,7 +48,7 @@ int *getcftmap(const Map *map,    /**< pointer to string array  */
     for(cft=0;cft<ncft;cft++)
       undef[cft]=TRUE;
   else
-    for(cft=0;cft<getnirrig(ncft,config)+config->only_others;cft++)
+    for(cft=0;cft<getnirrig(ncft,config);cft++)
       undef[cft]=TRUE;
   for(cft=0;cft<getmapsize(map);cft++)
   {

@@ -132,13 +132,13 @@ Real nuptake_grass(Pft *pft,             /**< pointer to PFT data */
       switch(pft->stand->type->landusetype)
       {
         case GRASSLAND:
-          getoutputindex(&pft->stand->cell->output,CFT_NFERT,rmgrass(ncft,config)+data->irrigation*nirrig,config)+=autofert_n;
+          getoutputindex(&pft->stand->cell->output,CFT_NFERT,rmgrass(ncft)+data->irrigation*nirrig,config)+=autofert_n;
           break;
         case OTHERS_PERENNIAL:
-          getoutputindex(&pft->stand->cell->output,CFT_NFERT,rothers_perennial(ncft,config)+data->irrigation*nirrig,config)+=autofert_n;
+          getoutputindex(&pft->stand->cell->output,CFT_NFERT,rothers_perennial(ncft)+data->irrigation*nirrig,config)+=autofert_n;
           break;
         case BIOMASS_GRASS:
-          getoutputindex(&pft->stand->cell->output,CFT_NFERT,rbgrass(ncft,config)+data->irrigation*nirrig,config)+=autofert_n;
+          getoutputindex(&pft->stand->cell->output,CFT_NFERT,rbgrass(ncft)+data->irrigation*nirrig,config)+=autofert_n;
           break;
         case AGRICULTURE_GRASS:
           getoutputindex(&pft->stand->cell->output,CFT_NFERT,data->pft_id-npft+config->nagtree+agtree(ncft,config)+data->irrigation*nirrig,config)+=autofert_n;
@@ -196,11 +196,11 @@ Real nuptake_grass(Pft *pft,             /**< pointer to PFT data */
       break;
     case BIOMASS_GRASS:
       if(config->pft_output_scaled)
-        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rbgrass(ncft,config)+data->irrigation*nirrig,config)+=n_fixed*pft->stand->frac;
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rbgrass(ncft)+data->irrigation*nirrig,config)+=n_fixed*pft->stand->frac;
       else
-        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rbgrass(ncft,config)+data->irrigation*nirrig,config)+=n_fixed; /* *stand->cell->ml.landfrac[data->irrigation].biomass_grass; */
-      getoutputindex(&pft->stand->cell->output,PFT_NUPTAKE,nnat+rbgrass(ncft,config)+data->irrigation*nirrig,config)+=n_uptake; /* *stand->cell->ml.landfrac[data->irrigation].biomass_grass; */
-      getoutputindex(&pft->stand->cell->output,PFT_NDEMAND,nnat+rbgrass(ncft,config)+data->irrigation*nirrig,config)+=max(0,ndemand_all-(vegn_sum_grass(pft)+pft->bm_inc.nitrogen))/365; /* *stand->cell->ml.landfrac[data->irrigation].biomass_grass; */
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rbgrass(ncft)+data->irrigation*nirrig,config)+=n_fixed; /* *stand->cell->ml.landfrac[data->irrigation].biomass_grass; */
+      getoutputindex(&pft->stand->cell->output,PFT_NUPTAKE,nnat+rbgrass(ncft)+data->irrigation*nirrig,config)+=n_uptake; /* *stand->cell->ml.landfrac[data->irrigation].biomass_grass; */
+      getoutputindex(&pft->stand->cell->output,PFT_NDEMAND,nnat+rbgrass(ncft)+data->irrigation*nirrig,config)+=max(0,ndemand_all-(vegn_sum_grass(pft)+pft->bm_inc.nitrogen))/365; /* *stand->cell->ml.landfrac[data->irrigation].biomass_grass; */
       break;
     case AGRICULTURE_GRASS:
       if(config->pft_output_scaled)
@@ -212,19 +212,19 @@ Real nuptake_grass(Pft *pft,             /**< pointer to PFT data */
       break;
     case GRASSLAND:
       if(config->pft_output_scaled)
-        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rmgrass(ncft,config)+data->irrigation*nirrig,config)+=n_fixed*pft->stand->frac;
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rmgrass(ncft)+data->irrigation*nirrig,config)+=n_fixed*pft->stand->frac;
       else
-        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rmgrass(ncft,config)+data->irrigation*nirrig,config)+=n_fixed;/*pft->stand->cell->ml.landfrac[data->irrigation].grass[1];*/
-      getoutputindex(&pft->stand->cell->output,PFT_NUPTAKE,nnat+rmgrass(ncft,config)+data->irrigation*nirrig,config)+=n_uptake;/*pft->stand->cell->ml.landfrac[data->irrigation].grass[1];*/
-      getoutputindex(&pft->stand->cell->output,PFT_NDEMAND,nnat+rmgrass(ncft,config)+data->irrigation*nirrig,config)+=max(0,ndemand_all-(vegn_sum_grass(pft)+pft->bm_inc.nitrogen))/365;/*pft->stand->cell->ml.landfrac[data->irrigation].grass[1];*/
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rmgrass(ncft)+data->irrigation*nirrig,config)+=n_fixed;/*pft->stand->cell->ml.landfrac[data->irrigation].grass[1];*/
+      getoutputindex(&pft->stand->cell->output,PFT_NUPTAKE,nnat+rmgrass(ncft)+data->irrigation*nirrig,config)+=n_uptake;/*pft->stand->cell->ml.landfrac[data->irrigation].grass[1];*/
+      getoutputindex(&pft->stand->cell->output,PFT_NDEMAND,nnat+rmgrass(ncft)+data->irrigation*nirrig,config)+=max(0,ndemand_all-(vegn_sum_grass(pft)+pft->bm_inc.nitrogen))/365;/*pft->stand->cell->ml.landfrac[data->irrigation].grass[1];*/
       break;
     case OTHERS_PERENNIAL:
       if(config->pft_output_scaled)
-        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rothers_perennial(ncft,config)+data->irrigation*nirrig,config)+=n_fixed*pft->stand->frac;
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rothers_perennial(ncft)+data->irrigation*nirrig,config)+=n_fixed*pft->stand->frac;
       else
-        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rothers_perennial(ncft,config)+data->irrigation*nirrig,config)+=n_fixed;/*pft->stand->cell->ml.landfrac[data->irrigation].grass[0];*/
-      getoutputindex(&pft->stand->cell->output,PFT_NUPTAKE,nnat+rothers_perennial(ncft,config)+data->irrigation*nirrig,config)+=n_uptake;/*pft->stand->cell->ml.landfrac[data->irrigation].grass[0];*/
-      getoutputindex(&pft->stand->cell->output,PFT_NDEMAND,nnat+rothers_perennial(ncft,config)+data->irrigation*nirrig,config)+=max(0,ndemand_all-(vegn_sum_grass(pft)+pft->bm_inc.nitrogen))/365;/*pft->stand->cell->ml.landfrac[data->irrigation].grass[0];*/
+        getoutputindex(&pft->stand->cell->output,PFT_BNF,nnat+rothers_perennial(ncft)+data->irrigation*nirrig,config)+=n_fixed;/*pft->stand->cell->ml.landfrac[data->irrigation].grass[0];*/
+      getoutputindex(&pft->stand->cell->output,PFT_NUPTAKE,nnat+rothers_perennial(ncft)+data->irrigation*nirrig,config)+=n_uptake;/*pft->stand->cell->ml.landfrac[data->irrigation].grass[0];*/
+      getoutputindex(&pft->stand->cell->output,PFT_NDEMAND,nnat+rothers_perennial(ncft)+data->irrigation*nirrig,config)+=max(0,ndemand_all-(vegn_sum_grass(pft)+pft->bm_inc.nitrogen))/365;/*pft->stand->cell->ml.landfrac[data->irrigation].grass[0];*/
       break;
     default:
       /* do nothing */

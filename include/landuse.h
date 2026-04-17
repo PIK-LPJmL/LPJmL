@@ -105,15 +105,15 @@ typedef struct
 
 #define mixpool(pool1,pool2,frac1,frac2) pool1=(pool1*frac1+pool2*frac2)/(frac1+frac2)
 #define rothers_annual(ncft) ncft
-#define rothers_perennial(ncft,config) (ncft+1-config->only_others)
-#define rmgrass(ncft,config) (ncft+2-config->only_others)
-#define rbgrass(ncft,config) (ncft+NGRASS-config->only_others)
-#define rbtree(ncft,config) (ncft+NGRASS+1-config->only_others)
-#define rwp(ncft,config) (ncft+NGRASS+NBIOMASSTYPE-config->only_others)
-#define agtree(ncft,config) (ncft+NGRASS+NBIOMASSTYPE+config->nwptype-config->only_others)
+#define rothers_perennial(ncft) (ncft+1)
+#define rmgrass(ncft) (ncft+2)
+#define rbgrass(ncft) (ncft+NGRASS)
+#define rbtree(ncft) (ncft+NGRASS+1)
+#define rwp(ncft) (ncft+NGRASS+NBIOMASSTYPE)
+#define agtree(ncft,config) (ncft+NGRASS+NBIOMASSTYPE+config->nwptype)
 #define getnnat(npft,config) (npft-config->nbiomass-config->nagtree-config->nwft)
-#define getncrop(ncft,config) (ncft+NGRASS-config->only_others)
-#define getnirrig(ncft,config) (ncft+NGRASS+NBIOMASSTYPE+config->nagtree+config->nwptype-config->only_others)
+#define getncrop(ncft) (ncft+NGRASS)
+#define getnirrig(ncft,config) (ncft+NGRASS+NBIOMASSTYPE+config->nagtree+config->nwptype)
 #define getlandusetype(stand) (stand)->type->landusetype
 #define isagriculture(stand) (getlandusetype(stand)==AGRICULTURE || getlandusetype(stand)==OTHERS_ANNUAL || getlandusetype(stand)==OTHERS_PERENNIAL || getlandusetype(stand)==SETASIDE_RF || getlandusetype(stand)==SETASIDE_IR || getlandusetype(stand)==AGRICULTURE_TREE || getlandusetype(stand)==AGRICULTURE_GRASS ||getlandusetype(stand) ==SETASIDE_WETLAND)
 #define FALLOW -2

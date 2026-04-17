@@ -66,7 +66,7 @@ Real daily_woodplantation(Stand *stand,       /**< stand pointer */
   soil = &stand->soil;
   data=stand->data;
   nnat=getnnat(npft,config);
-  index=rwp(ncft,config)+data->irrigation.irrigation*getnirrig(ncft,config);
+  index=rwp(ncft)+data->irrigation.irrigation*getnirrig(ncft,config);
   output=&stand->cell->output;
   stand->growing_days++;
   evap=evap_blue=cover_stand=intercep_stand=intercep_stand_blue=runoff=return_flow_b=wet_all=intercept=sprink_interc=rainmelt=irrig_apply=0.0;

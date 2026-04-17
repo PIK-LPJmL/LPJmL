@@ -126,7 +126,7 @@ Real daily_biomass_grass(Stand *stand,                /**< stand pointer */
   if(rainmelt<0)
     rainmelt=0.0;
   nnat=getnnat(npft,config);
-  index=rbgrass(ncft,config)+data->irrigation*getnirrig(ncft,config);
+  index=rbgrass(ncft)+data->irrigation*getnirrig(ncft,config);
 
   if(data->irrigation && data->irrig_amount>epsilon)
   {

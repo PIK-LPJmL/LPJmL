@@ -208,7 +208,6 @@
 
   /* output data settings */
   "outpath" : null,           /* Default path to output files or null */
-  "merge_others" : false,     /* output of others_annual and others_perennial merged to others (true/false) */
   "output_metafile" : true,   /* json metafile created (true/false) */
   "default_fmt" : "raw",      /* default format for output files: "raw","txt","cdf","clm","sock" */
   "default_suffix" : ".bin",  /* default file suffix for output files */

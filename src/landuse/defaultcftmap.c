@@ -28,7 +28,7 @@ int *defaultcftmap(int *size,           /**< size of CFT map array */
 {
   int *cftmap;
   int cft;
-  *size=(cftonly) ? ncft : getnirrig(ncft,config)+config->only_others;
+  *size=(cftonly) ? ncft : getnirrig(ncft,config);
   if(isfallow)
     (*size)++;
   cftmap=newvec(int,*size);

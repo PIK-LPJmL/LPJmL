@@ -220,7 +220,7 @@ Real daily_grassland(Stand *stand,                /**< stand pointer */
   if(rainmelt<0)
     rainmelt=0.0;
 
-  index=data->irrigation.irrigation*getnirrig(ncft,config)+(stand->type->landusetype==GRASSLAND ? rmgrass(ncft,config) : rothers_perennial(ncft,config));
+  index=data->irrigation.irrigation*getnirrig(ncft,config)+(stand->type->landusetype==GRASSLAND ? rmgrass(ncft) : rothers_perennial(ncft));
 
   if(data->irrigation.irrigation && data->irrigation.irrig_amount>epsilon && (stand->type->landusetype==GRASSLAND || stand->type->landusetype==OTHERS_PERENNIAL))
   {
@@ -596,10 +596,10 @@ Real daily_grassland(Stand *stand,                /**< stand pointer */
 
   getoutput(output,RETURN_FLOW_B,config)+=return_flow_b*stand->frac; /* now only changed in waterbalance_new.c*/
 
-  getoutputindex(output,CFT_PET,(stand->type->landusetype==GRASSLAND ? rmgrass(ncft,config) : rothers_perennial(ncft,config))+data->irrigation.irrigation*getncrop(ncft,config),config)+=eeq*PRIESTLEY_TAYLOR;
-  getoutputindex(output,CFT_TEMP,(stand->type->landusetype==GRASSLAND ? rmgrass(ncft,config) : rothers_perennial(ncft,config))+data->irrigation.irrigation*getncrop(ncft,config),config)+= climate->temp >= 5 ? climate->temp : 0;
-  getoutputindex(output,CFT_PREC,(stand->type->landusetype==GRASSLAND ? rmgrass(ncft,config) : rothers_perennial(ncft,config))+data->irrigation.irrigation*getncrop(ncft,config),config)+=climate->prec;
-  getoutputindex(output,CFT_SRAD,(stand->type->landusetype==GRASSLAND ? rmgrass(ncft,config) : rothers_perennial(ncft,config))+data->irrigation.irrigation*getncrop(ncft,config),config)+=climate->swdown;
+  getoutputindex(output,CFT_PET,(stand->type->landusetype==GRASSLAND ? rmgrass(ncft) : rothers_perennial(ncft))+data->irrigation.irrigation*getncrop(ncft),config)+=eeq*PRIESTLEY_TAYLOR;
+  getoutputindex(output,CFT_TEMP,(stand->type->landusetype==GRASSLAND ? rmgrass(ncft) : rothers_perennial(ncft))+data->irrigation.irrigation*getncrop(ncft),config)+= climate->temp >= 5 ? climate->temp : 0;
+  getoutputindex(output,CFT_PREC,(stand->type->landusetype==GRASSLAND ? rmgrass(ncft) : rothers_perennial(ncft))+data->irrigation.irrigation*getncrop(ncft),config)+=climate->prec;
+  getoutputindex(output,CFT_SRAD,(stand->type->landusetype==GRASSLAND ? rmgrass(ncft) : rothers_perennial(ncft))+data->irrigation.irrigation*getncrop(ncft),config)+=climate->swdown;
   foreachpft(pft, p, &stand->pftlist)
   {
     grass=pft->data;
