@@ -642,8 +642,8 @@ Bool receive_image_luc(Cell *grid,          /**< LPJ grid */
       grid[i].ml.landfrac[1].crop[SUGARCANE]= (Real)image_landuse[i].suger_cain_ir;
       grid[i].ml.irrig_system->crop[SUGARCANE] = grid[i].ml.manage.par->default_irrig_system;
       /* 29 grass(0) = ir others irrigated  */
-      grid[i].ml.landfrac[1].others_annual= (Real)image_landuse[i].oil_palmfruit_ir + (Real)image_landuse[i].veg_fruits_ir + (Real)image_landuse[i].oth_non_ir + (Real)image_landuse[i].plant_fibres_ir;
-      grid[i].ml.irrig_system->others_annual = grid[i].ml.manage.par->default_irrig_system;
+      grid[i].ml.landfrac[1].others_perennial= (Real)image_landuse[i].oil_palmfruit_ir + (Real)image_landuse[i].veg_fruits_ir + (Real)image_landuse[i].oth_non_ir + (Real)image_landuse[i].plant_fibres_ir;
+      grid[i].ml.irrig_system->others_perennial = grid[i].ml.manage.par->default_irrig_system;
       /* 30 NO irrigated pasture in IMAGE, so intialize to zero */
       grid[i].ml.landfrac[1].grassland=0;
       /* 31 NO irrigated non bioenergy trees, so intialize to zero  */

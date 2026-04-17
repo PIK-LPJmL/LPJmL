@@ -25,12 +25,12 @@ void setoutput_image(Cell *cell,int ncft,const Config *config)
     getoutputindex(&cell->output,LUC_IMAGE,cft,config)=cell->ml.landfrac[0].crop[cft];
     getoutputindex(&cell->output,LUC_IMAGE,cft+getnirrig(ncft,config),config)=cell->ml.landfrac[1].crop[cft];
   }
-  getoutputindex(&cell->output,LUC_IMAGE,rothers_annual(ncft),config)=cell->ml.landfrac[0].others_annual;
+  getoutputindex(&cell->output,LUC_IMAGE,rothers_perennial(ncft),config)=cell->ml.landfrac[0].others_perennial;
   getoutputindex(&cell->output,LUC_IMAGE,rmgrass(ncft),config)=cell->ml.landfrac[0].grassland;
   getoutputindex(&cell->output,LUC_IMAGE,rbgrass(ncft),config)=cell->ml.landfrac[0].biomass_grass;
   getoutputindex(&cell->output,LUC_IMAGE,rbtree(ncft),config)=cell->ml.landfrac[0].biomass_tree;
   getoutputindex(&cell->output,LUC_IMAGE,rwp(ncft),config)=cell->ml.landfrac[0].woodplantation;
-  getoutputindex(&cell->output,LUC_IMAGE,rothers_annual(ncft)+getnirrig(ncft,config),config)=cell->ml.landfrac[1].others_annual;
+  getoutputindex(&cell->output,LUC_IMAGE,rothers_perennial(ncft)+getnirrig(ncft,config),config)=cell->ml.landfrac[1].others_perennial;
   getoutputindex(&cell->output,LUC_IMAGE,rmgrass(ncft)+getnirrig(ncft,config),config)=cell->ml.landfrac[1].grassland;
   getoutputindex(&cell->output,LUC_IMAGE,rbgrass(ncft)+getnirrig(ncft,config),config)=cell->ml.landfrac[1].biomass_grass;
   getoutputindex(&cell->output,LUC_IMAGE,rbtree(ncft)+getnirrig(ncft,config),config)=cell->ml.landfrac[1].biomass_tree;
