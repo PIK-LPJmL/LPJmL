@@ -57,6 +57,7 @@ The following land use map allows 2 different type of others in the input file:
 ### Fixed
 
 - Arguments to `openinputfile()` in `initproductinit.c` corrected.
+- Missing help text for `-map` option added in `cdf2clm.c`.
 
 
 ## [6.0.6] - 2026-03-25
