@@ -186,7 +186,7 @@ Real nuptake_grass(Pft *pft,             /**< pointer to PFT data */
     pft->vscal+=min(1,*ndemand_leaf/(ndemand_leaf_opt/(1+pft->par->knstore)));
   switch(pft->stand->type->landusetype)
   {
-    case NATURAL: case SETASIDE_RF: case SETASIDE_IR: case SETASIDE_WETLAND: 
+    case NATURAL: case SETASIDE_RF: case SETASIDE_IR: case SETASIDE_WETLAND:
       if(config->pft_output_scaled)
         getoutputindex(&pft->stand->cell->output,PFT_BNF,pft->par->id,config)+=n_fixed*pft->stand->frac;
       else
