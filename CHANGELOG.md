@@ -28,8 +28,8 @@ of `major.minor.patch` with
 
 ### Added
 
-- Boolean flag `"merge_others"` added to merge the output of `others_annual` and `others_perennial` into others.
 - Land-use band `"fallow"` added.
+- Warning added if no title can be found in the global attributes of input files.
 
 ### Changed
 
@@ -49,10 +49,6 @@ The following land use map allows 2 different type of others in the input file:
                 "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
                 "sugarcane","annual others","perennial others","grassland","biomass grass","biomass tree"],
 ```
-
-### Removed
-
-- CFT and land-use maps removed from `lpjml_config.cjson`. They are now read from the JSON metafiles. If such maps are defined in the lpjml configuration file they replace the definitions in the JSON metafile.
 
 ### Fixed
 
