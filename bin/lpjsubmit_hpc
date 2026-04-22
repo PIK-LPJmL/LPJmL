@@ -20,7 +20,7 @@
 ##                                                                             ##
 #################################################################################
 
-USAGE="Usage: lpjsubmit [-h] [-class c] [-group g] [-partition p] [-wtime time] [-blocking n] [-o output] [-e error]\n[-q] [-nocheck] [-norun] [-dependency id] [-couple program] [-constraint c] [[-option a=b] ...] [-cmd prg] ntasks args ..."
+USAGE="Usage: lpjsubmit [-h] [-class c] [-group g] [-partition p] [-wtime time] [-blocking n] [-o output] [-e error]\n[-q] [-nocheck] [-norun] [-dependency id] [-couple program] [-constraint c] [[-option a=b] ...] [-cmd prg] [-modules mods] [-container c.sif] ntasks args ..."
 ERR_USAGE="\nTry \"lpjsubmit --help\" for more information."
 
 class=short
@@ -29,11 +29,19 @@ wtime=""
 depend=""
 partition=""
 cmd=""
+modules=""
+# If run from a container, use the environment variable as a default
+container=$APPTAINER_CONTAINER
 constraint=""
 blocking="unlimited"
 output="lpjml.%j.out"
 error="lpjml.%j.err"
-norun=0
+if [ "$APPTAINER_CONTAINER" != "" ]
+then
+  norun=1
+else
+  norun=0
+fi
 couple=""
 options=""
 
@@ -43,27 +51,30 @@ while(( "$#" )); do
       echo -e "lpjsubmit - Submit parallel SLURM job for LPJmL simulations\n"
       echo -e $USAGE
       echo -e "\nArguments:"
-      echo "-h,--help      print this help text"
-      echo "-class c       set SLURM QOS, default is 'short'"
-      echo "-group g       set SLURM group account"
-      echo "-partition p   set SLURM partition"
-      echo "-wtime time    set wall clock limit of job. Time must be in the format hh:mm:ss"
-      echo "-blocking n    set blocking (number of tasks per node), default is unlimited"
-      echo "-o output      set filename of output file"
-      echo "-e error       set filename of error file"
-      echo "-q,--quiet     only error messages are displayed, other output is suppressed"
+      echo "-h,--help         print this help text"
+      echo "-class c          set SLURM QOS, default is 'short'"
+      echo "-group g          set SLURM group account"
+      echo "-partition p      set SLURM partition"
+      echo "-wtime time       set wall clock limit of job. Time must be in the format hh:mm:ss"
+      echo "-blocking n       set blocking (number of tasks per node), default is unlimited"
+      echo "-o output         set filename of output file"
+      echo "-e error          set filename of error file"
+      echo "-q,--quiet        only error messages are displayed, other output is suppressed"
 
-      echo "-nocheck       do not check input files and output directories"
+      echo "-nocheck          do not check input files and output directories"
 
-      echo "-norun         do not submit job to batch queue, creates slurm.jcf file only"
-      echo "-dependency id job will be scheduled after job with job id id finished successfully"
+      echo "-norun            do not submit job to batch queue, creates slurm.jcf file only"
+      echo "-dependency id    job will be scheduled after job with job id id finished successfully"
 
-      echo "-constraint c  define constraint c for SLURM job"
-      echo "-option op=txt set option op to txt for SLURM job. This option can be repeated multiple times"
-      echo "-cmd prg       execute program prg before lpjml is started"
-      echo "-couple prg    start couple prg in the background before starting LPJmL"
-      echo "ntasks         number of MPI tasks"
-      echo "args           arguments and options of lpjml"
+      echo "-constraint c     define constraint c for SLURM job"
+      echo "-option op=txt    set option op to txt for SLURM job. This option can be repeated multiple times"
+      echo "-cmd prg          execute program prg before lpjml is started"
+      echo "-modules mods     environment modules to load at script start via 'module load'"
+      echo "-container c.sif  run LPJmL from an apptainer-based container in the image file c.sif."
+      echo "                  If run in a container, defaults to the containers path. Implies the norun flag."
+      echo "-couple prg       start couple prg in the background before starting LPJmL"
+      echo "ntasks            number of MPI tasks"
+      echo "args              arguments and options of lpjml"
       echo -e "\n(C) Potsdam Institute for Climate Impact Research (PIK), see COPYRIGHT file"
       exit 0
       ;;
@@ -187,6 +198,30 @@ while(( "$#" )); do
      fi
      shift 1
      cmd=$1
+     shift 1
+     ;;
+    -modules)
+     if [ $# -lt 2 ]
+     then
+       echo >&2 Error: modules to load missing
+       echo -e >&2 $USAGE
+       exit 1
+     fi
+     shift 1
+     modules=$1
+     shift 1
+     ;;
+   -container)
+     if [ $# -lt 2 ]
+     then
+       echo >&2 Error: container image file or sandbox path is missing
+       echo -e >&2 $USAGE
+       exit 1
+     fi
+     shift 1
+     container=$1
+     # We can not submit from the container, so this must default to norun
+     norun=1
      shift 1
      ;;
    -constraint)
@@ -326,6 +361,10 @@ then
   echo $cmd >>slurm.jcf
   echo >>slurm.jcf
 fi
+if [ "$modules" != "" ]
+then
+echo "module load $modules" >>slurm.jcf
+fi
 echo "module list 2>&1 # show all loaded modules" >>slurm.jcf
 echo >>slurm.jcf
 if [ "$couple" != "" ]
@@ -334,6 +373,22 @@ then
   echo "couple_pid=\$! # store PID" >>slurm.jcf
   echo >>slurm.jcf
 fi
+if [ "$container" != "" ]
+then
+cat <<EOF >>slurm.jcf
+export LPJINPATH="$LPJINPATH"
+export LPJOUTPATH="$LPJOUTPATH"
+export LPJRESTARTPATH="$LPJRESTARTPATH"
+export APPTAINER_BINDPATH="$LPJINPATH:$LPJINPATH:ro,$LPJOUTPATH,$LPJRESTARTPATH"
+
+mpirun $container --version
+
+mpirun $container $args
+
+rc=\$?  # save return code of mpirun
+
+EOF
+else
 cat <<EOF >>slurm.jcf
 mpirun \$LPJROOT/bin/lpjml --version
 
@@ -342,6 +397,7 @@ mpirun \$LPJROOT/bin/lpjml $args
 rc=\$?  # save return code of mpirun
 
 EOF
+fi
 if [ "$couple" != "" ]
 then
   echo "wait \$couple_pid # wait for $couple to finish" >>slurm.jcf
