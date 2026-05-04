@@ -29,7 +29,7 @@ of `major.minor.patch` with
 ### Added
 
 - Land-use band `"fallow"` added.
-- Warning added if no title can be found in the global attributes of input files.
+- Warning added if title cannot be found in the global attributes of input files.
 
 ### Changed
 
@@ -49,6 +49,7 @@ The following land use map allows 2 different type of others in the input file:
                 "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
                 "sugarcane","annual others","perennial others","grassland","biomass grass","biomass tree"],
 ```
+- Landuse related input files updated for 2 cell test case.
 
 ### Fixed
 
