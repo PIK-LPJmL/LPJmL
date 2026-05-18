@@ -18,8 +18,16 @@ From: debian:13
 
 %post
     apt-get update
-    apt-get install -y gcc-14 make git
-    apt-get install -y libnetcdf-dev=1:4.9.3-1 libudunits2-dev=2.2.28-7 libjson-c-dev=0.18+ds-1
+    apt-get install -y gcc-14 make cmake git
+    apt-get install -y libnetcdf-dev=1:4.9.3-1 libudunits2-dev=2.2.28-7
+
+    # Build json-c because the version available at debian repositories can not process UTF-8 properly
+    # See https://github.com/json-c/json-c/issues/875
+    git clone --depth 1 --branch json-c-0.17-20230812 https://github.com/json-c/json-c.git /opt/json-c
+    mkdir /opt/json-c/build && cd /opt/json-c/build
+    cmake ..
+    make
+    make install
 
     # Enable infiband support https://wiki.debian.org/RDMA
     apt-get install -y rdma-core libucx0 libucx-dev ucx-utils
@@ -43,7 +51,7 @@ From: debian:13
     # Cleanup
     # Git is only needed for metadata extraction
     rm -rf /opt/lpjml/.git
-    apt remove -y git gcc make
+    apt remove -y git gcc make cmake
     apt autoremove -y
     apt clean -y
 
