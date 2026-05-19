@@ -43,6 +43,10 @@ From: debian:13
 
     # Remove untracked and ignored files which might have been copied
     git clean -fdx
+    rm -rf benchmark
+    rm -rf testcase_2cell
+    # Remove PIK specific paths from the config
+    sed -i 's/"inpath" : "\/p\/projects\/lpjml\/inputs\/public_standard"/"inpath" : null/g' lpjml_config.cjson
 
     # Build LPJmL
     ./configure.sh
