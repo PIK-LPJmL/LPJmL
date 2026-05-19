@@ -375,11 +375,11 @@ then
 fi
 if [ "$container" != "" ]
 then
-cat <<EOF >>slurm.jcf
+  cat <<EOF >>slurm.jcf
 export LPJINPATH="$LPJINPATH"
 export LPJOUTPATH="$LPJOUTPATH"
 export LPJRESTARTPATH="$LPJRESTARTPATH"
-export APPTAINER_BINDPATH="$LPJINPATH:$LPJINPATH:ro,$LPJOUTPATH,$LPJRESTARTPATH"
+export APPTAINER_BINDPATH="$APPTAINER_BIND"
 
 mpirun $container --version
 
@@ -389,7 +389,7 @@ rc=\$?  # save return code of mpirun
 
 EOF
 else
-cat <<EOF >>slurm.jcf
+  cat <<EOF >>slurm.jcf
 mpirun \$LPJROOT/bin/lpjml --version
 
 mpirun \$LPJROOT/bin/lpjml $args
