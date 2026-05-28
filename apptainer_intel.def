@@ -1,0 +1,177 @@
+Bootstrap: docker
+From: intel/oneapi-hpckit:2025.3.0-0-devel-rockylinux9
+Stage: build
+
+%files
+    ./* /opt/lpjml/
+    ./.git /opt/lpjml/
+   
+%post
+    # netcdf is only available in the EPEL
+    dnf install -y epel-release
+    crb enable
+
+    # Install build dependencies and pin their versions
+    dnf install -y \
+        netcdf-devel-4.8.1 \
+        expat-devel-2.5.0 \
+        gcc
+
+    # Build UDUNITS, because the UDUNITS-1 header files are not provided in the rpm package
+    # See https://gitlab.pik-potsdam.de/lpjml/LPJmL_internal/-/work_items/415
+    cd /usr/
+    curl -O https://downloads.unidata.ucar.edu/udunits/2.2.28/udunits-2.2.28.tar.gz
+    tar -xf udunits-2.2.28.tar.gz
+    cd udunits-2.2.28
+    ./configure
+    make all install
+
+    # Build json-c because the version available at debian repositories can not process UTF-8 properly
+    # See https://github.com/json-c/json-c/issues/875
+    git clone --depth 1 --branch json-c-0.17-20230812 https://github.com/json-c/json-c.git /opt/json-c
+    mkdir /opt/json-c/build && cd /opt/json-c/build
+    cmake ..
+    make
+    make install
+
+    # Install infiband libraries
+    dnf install -y \
+        rdma-core-devel-57.0 \
+        ucx-devel-1.18.1 \
+        ucx-ib-1.18.1
+    
+    cd /opt/lpjml/
+
+    # Remove untracked and ignored files which might have been copied
+    git clean -fdx
+    git rev-parse HEAD > CURRENT_GIT_REV
+    
+    # Remove PIK specific paths in the example input file
+    sed -i 's/"inpath" : "\/p\/projects\/lpjml\/inputs\/public_standard"/"inpath" : null/g' lpjml_config.cjson
+
+    # Build LPJmL
+    ./configure.sh
+    make all
+
+    # Symlinks need to be absolute to allow copying to the next stage
+    # See https://github.com/sylabs/singularity/pull/162
+    find /opt/intel/oneapi/compiler -type l -exec sh -c 'ln -fs $(readlink --canonicalize "{}") "{}"' \;
+    find /opt/intel/oneapi/mpi -type l -exec sh -c 'ln -fs $(readlink --canonicalize "{}") "{}"' \;
+    find /opt/intel/oneapi/tcm -type l -exec sh -c 'ln -fs $(readlink --canonicalize "{}") "{}"' \;
+    find /opt/intel/oneapi/umf -type l -exec sh -c 'ln -fs $(readlink --canonicalize "{}") "{}"' \;
+    find /opt/intel/oneapi/common -type l -exec sh -c 'ln -fs $(readlink --canonicalize "{}") "{}"' \;
+
+Bootstrap: docker
+From: rockylinux:9
+Stage: final
+
+%labels
+    org.label-schema.description Container to run the LPJmL dynamic vegetation model with Intel OneAPI.
+    org.label-schema.name LPJmL-apptainer-intel
+    org.label-schema.vcs-url https://github.com/PIK-LPJmL/lpjml
+    org.label-schema.vendor Potsdam Institute for Climate Impact Research (PIK)
+
+%files from build
+    /opt/lpjml/bin /opt/lpjml/
+    /opt/lpjml/man /opt/lpjml/
+    /opt/lpjml/lib /opt/lpjml/
+    /opt/lpjml/include /opt/lpjml/
+    /opt/lpjml/VERSION /opt/lpjml/
+    /opt/lpjml/REFERENCES /opt/lpjml/
+    /opt/lpjml/COPYRIGHT /opt/lpjml/
+    /opt/lpjml/LICENSE /opt/lpjml/
+    /opt/lpjml/CURRENT_GIT_REV /opt/lpjml/
+    /opt/lpjml/*.cjson /opt/lpjml/
+    /opt/lpjml/par /opt/lpjml/
+
+    # Runtime dependencies
+    /usr/lib/libudunits2* /usr/lib/
+    /opt/json-c/build/libjson-c* /usr/lib64/
+
+    # Intel OneAPI
+    /opt/intel/oneapi/umf /opt/intel/oneapi/
+    /opt/intel/oneapi/tcm /opt/intel/oneapi/
+    /opt/intel/oneapi/compiler/latest/lib /opt/intel/oneapi/compiler/latest/lib
+    /opt/intel/oneapi/compiler/latest/opt/compiler/lib /opt/intel/oneapi/compiler/latest/opt/compiler/lib
+    /opt/intel/oneapi/mpi /opt/intel/oneapi/
+
+%post
+    # reconvert to relative links to avoid ldconfig warnings
+    find /opt/intel -type l -exec sh -c 'ln -fsr $(readlink --canonicalize "{}") "{}"' \;
+
+    dnf install -y epel-release
+    crb enable
+    dnf install -y \
+        expat-2.5.0 \
+        netcdf-4.8.1 \
+        rdma-core-57.0 \
+        ucx-1.18.1 \
+        ucx-ib-1.18.1 \
+        gcc # We need the gcc compiler here, because LPJmL depends on its preprocessor to parse .cjson files
+    
+    # Write build-time metadata
+    echo "org.label-schema.version $(cat /opt/lpjml/VERSION)" >> "$APPTAINER_LABELS"
+    echo "org.label-schema.version.intel_mpi $(basename $(readlink -f /opt/intel/oneapi/mpi/latest/))" >> "$APPTAINER_LABELS"
+    echo "org.label-schema.vcs-ref $(cat /opt/lpjml/CURRENT_GIT_REV)" >> "$APPTAINER_LABELS"
+
+%environment
+    # LPJmL
+    export LPJROOT=/opt/lpjml
+    export PATH=$LPJROOT/bin:$PATH
+    export MANPATH=$LPJROOT/man:$MANPATH
+
+    # Intel OneAPI
+    export ONEAPI_ROOT=/opt/intel/oneapi
+    export PATH=$ONEAPI_ROOT/mpi/latest/bin:$PATH
+
+    export LD_LIBRARY_PATH=$ONEAPI_ROOT/compiler/latest/lib:$LD_LIBRARY_PATH
+    export LD_LIBRARY_PATH=$ONEAPI_ROOT/compiler/latest/opt/compiler/lib:$LD_LIBRARY_PATH
+    export LD_LIBRARY_PATH=$ONEAPI_ROOT/mpi/latest/lib:$LD_LIBRARY_PATH
+    export LD_LIBRARY_PATH=$ONEAPI_ROOT/mpi/latest/opt/mpi/libfabric/lib:$LD_LIBRARY_PATH
+    export LD_LIBRARY_PATH=$ONEAPI_ROOT/umf/latest/lib:$LD_LIBRARY_PATH
+
+    export LIBRARY_PATH=$ONEAPI_ROOT/tcm/latest/lib:$LIBRARY_PATH
+    export LIBRARY_PATH=$ONEAPI_ROOT/umf/latest/lib:$LIBRARY_PATH
+    export LIBRARY_PATH=$ONEAPI_ROOT/mpi/latest/lib:$LIBRARY_PATH
+    export LIBRARY_PATH=$ONEAPI_ROOT/compiler/latest/lib:$LIBRARY_PATH
+
+    export CMPLR_ROOT=$ONEAPI_ROOT/compiler/latest
+    export DIAGUTIL_PATH=$ONEAPI_ROOT/compiler/latest/etc/compiler/sys_check/sys_check.sh:DIAGUTIL_PATH
+    export FI_PROVIDER_PATH=$ONEAPI_ROOT/mpi/latest/opt/mpi/libfabric/lib/prov:/usr/lib64/libfabric
+    export I_MPI_ROOT=$ONEAPI_ROOT/mpi/latest
+    export NLSPATH=$ONEAPI_ROOT/compiler/2025.0/lib/compiler/locale/%l_%t/%N
+    export OCL_ICD_FILENAMES=$ONEAPI_ROOT/compiler/2025.0/lib/libintelocl.so
+    export TCM_ROOT=$ONEAPI_ROOT/tcm/latest/
+    export UMF_ROOT=$ONEAPI_ROOT/umf/latest/
+
+%runscript
+    lpjml $*
+
+%test
+    lpjml --version | grep $(cat /opt/lpjml/VERSION)
+
+%help
+= LPJmL Apptainer help
+
+== Binding input and output directories
+
+The container defines no runscript, because it should be run using `mpirun`.
+To give the container access to the input and output directories, you need to
+set the LPJINPATH, LPJOUTPATH and LPJRESTARTPATH and bind them to the container,
+respectively. You can set the APPTAINER_BIND environment variable for that:
+`export APPTAINER_BIND="$LPJINPATH:$LPJINPATH:ro,$LPJOUTPATH,$LPJRESTARTPATH"`.
+To generate a script you can submit with SLURM, bind the input and output directories
+and run `apptainer exec <container path> lpjsubmit <number of tasks> <args to lpjml>`
+or something similar. Be aware, that absolute paths in the config file need to be accessible
+from within the container. It is advised to use relative paths only and bind the neccessary
+directories ot /mnt/input etc.
+
+== Run with MPI:
+
+Please check, that the version of Intel MPI in the container is compaible with the version
+of MPI on you cluster (you can check the label intel_mpi.version).
+For Intel MPI to function properly, `--sharens` should be enabled
+(see https://apptainer.org/docs/user/main/mpi.html#using-sharens-mode).
+
+To run, call `mpirun -n <number of processes> apptainer exec --sharens <container path> lpjml <args to lpjml>`
+or submit the script generated by lpjsubmit.

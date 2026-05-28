@@ -439,3 +439,26 @@ Makefile.inc has to be modified.
 create lpjml executable:
 
 nmake
+
+Building the apptainer container
+--------------------------------
+
+LPJmL is also distributed as an apptainer (https://apptainer.org/) container. 
+These container can be run on HPC infrastructure without install additional dependencies
+and are therefore recommend to run LPJmL on different infrastructure.
+
+The containers can be build for two different environments: For a fully performance-optimized
+run, you can use the Intel OneAPI-based container defined in apptainer_intel.def. It is compiled
+with the Intel compiler against the optimzed Intel libraries and needs to be run in an Intel MPI
+environment.
+
+For better portability, an OpenMPI version of the container is also provided in apptainer_openmpi.def. It is compiled with
+gcc against OpenMPI and can run in an OpenMPI environment (provided the versions in the container
+and on the host are compatible).
+
+To build a container, run
+
+apptainer build lpjml_container.sif apptainer_openmpi.def
+
+For information on running the container, you can run:
+apptainer help lpjml_container.sif
