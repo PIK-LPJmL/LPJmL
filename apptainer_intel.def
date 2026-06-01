@@ -1,5 +1,5 @@
 Bootstrap: docker
-From: intel/oneapi-hpckit:2025.3.0-0-devel-rockylinux9
+From: rockylinux/rockylinux:10
 Stage: build
 
 %files
@@ -11,11 +11,33 @@ Stage: build
     dnf install -y epel-release
     crb enable
 
-    # Install build dependencies and pin their versions
+    # Install Intel OneAPI
+    cat <<EOF > /etc/yum.repos.d/oneAPI.repo
+[oneAPI]
+name=Intel(R) oneAPI repository
+baseurl=https://yum.repos.intel.com/oneapi
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://yum.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB
+EOF
+
     dnf install -y \
-        netcdf-devel-4.8.1 \
-        expat-devel-2.5.0 \
-        gcc
+        intel-oneapi-mpi-devel-2021.18 \
+        intel-oneapi-compiler-dpcpp-cpp-2025.3.0 \
+        intel-oneapi-tcm-1.4 \
+        intel-oneapi-umf-1.0 \
+        procps pkgconfig which # Required by the setvars script
+
+    source /opt/intel/oneapi/setvars.sh
+
+    # Install build dependencies and pin their versions
+        dnf install -y \
+        netcdf-devel-4.9.2 \
+        expat-devel-2.7.1 \
+        git \
+        make \
+        cmake 
 
     # Build UDUNITS, because the UDUNITS-1 header files are not provided in the rpm package
     # See https://gitlab.pik-potsdam.de/lpjml/LPJmL_internal/-/work_items/415
@@ -62,7 +84,7 @@ Stage: build
     find /opt/intel/oneapi/common -type l -exec sh -c 'ln -fs $(readlink --canonicalize "{}") "{}"' \;
 
 Bootstrap: docker
-From: rockylinux:9
+From: rockylinux/rockylinux:10
 Stage: final
 
 %labels
@@ -101,9 +123,10 @@ Stage: final
 
     dnf install -y epel-release
     crb enable
+
     dnf install -y \
-        expat-2.5.0 \
-        netcdf-4.8.1 \
+        netcdf-4.9.2 \
+        expat-2.7.1 \
         rdma-core-57.0 \
         ucx-1.18.1 \
         ucx-ib-1.18.1 \
