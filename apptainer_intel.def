@@ -1,5 +1,5 @@
 Bootstrap: docker
-From: rockylinux/rockylinux:10
+From: rockylinux/rockylinux:10.1
 Stage: build
 
 %files
@@ -32,7 +32,7 @@ EOF
     source /opt/intel/oneapi/setvars.sh
 
     # Install build dependencies and pin their versions
-        dnf install -y \
+        dnf install -y --releasever=10.1 \
         netcdf-devel-4.9.2 \
         expat-devel-2.7.1 \
         git \
@@ -57,7 +57,7 @@ EOF
     make install
 
     # Install infiband libraries
-    dnf install -y \
+    dnf install -y --releasever=10.1 \
         rdma-core-devel-57.0 \
         ucx-devel-1.18.1 \
         ucx-ib-1.18.1
@@ -84,7 +84,7 @@ EOF
     find /opt/intel/oneapi/common -type l -exec sh -c 'ln -fs $(readlink --canonicalize "{}") "{}"' \;
 
 Bootstrap: docker
-From: rockylinux/rockylinux:10
+From: rockylinux/rockylinux:10.1
 Stage: final
 
 %labels
@@ -124,7 +124,7 @@ Stage: final
     dnf install -y epel-release
     crb enable
 
-    dnf install -y \
+    dnf install -y --releasever=10.1 \
         netcdf-4.9.2 \
         expat-2.7.1 \
         rdma-core-57.0 \
