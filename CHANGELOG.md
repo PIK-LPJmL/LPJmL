@@ -20,6 +20,7 @@ of `major.minor.patch` with
 
 ## [Unreleased]
 
+- LPJmL is now also released as an apptainer container, which can be run as is without additional compilation. There are two containers build with either the Intel oneAPI or the gcc + OpenMPI build stacks.
 
 ## [6.0.7] - 2026-04-17
 
