@@ -232,7 +232,6 @@ Compilation of LPJmL can be customized using the following flags in the `LPJFLAG
 |`IMAGE`              |include coupler to IMAGE model                               |
 |`LINEAR_DECAY`       |use linearized functions for litter decay                    |
 |`MICRO_HEATING`      |enable microbial heating                                     |
-|`NRECOVERY_COST`     |costs for N recovery enabled                                 |
 |`PERMUTE`            |random permutation of PFT list                               |
 |`SAFE`               |code is compiled with additional checks                      |
 |`STRICT_JSON`        |strict JSON checking                                         |
