@@ -21,6 +21,7 @@ Bool getmap(Map *map,            /**< string array */
             const char *name,
             Bool cftonly,
             Bool isfallow,        /**< include fallow */
+            Bool urban,           /**< include urban area */
             int **cftmap,
             int *cftmapsize,
             int npft,      /**< number of natural PFTs */
@@ -36,9 +37,10 @@ Bool getmap(Map *map,            /**< string array */
       if(isroot(*config))
         fprintf(stderr,"ERROR255: '%s' array in '%s' must be of type string, not float.\n",
                 name,filename);
+      freemap(map);
       return TRUE;
     }
-    landusemap=getcftmap(map,filename,cftonly,isfallow,npft,ncft,config);
+    landusemap=getcftmap(map,filename,cftonly,isfallow,urban,npft,ncft,config);
     if(landusemap!=NULL)
     {
       if(*cftmap==NULL)

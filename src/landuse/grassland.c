@@ -21,12 +21,12 @@
 char *grassland_names[NGRASS]={"annual others","perennial others","grassland"};
 char *grassland_names_short[NGRASS-1]={"others","grassland"};
 
-Standtype grassland_stand={GRASSLAND,"grassland",new_grassland,
+Standtype grassland_stand={GRASSLAND,"grassland",{0.0,0.0},0,new_grassland,
                            free_agriculture,fwrite_grassland,
                            fread_grassland,fprint_grassland,
-                           daily_grassland,annual_grassland,dailyfire};
+                           daily_grassland,annual_grassland,NULL};
 
-Standtype others_perennial_stand={OTHERS_PERENNIAL,"others perennial",new_grassland,
-                                 free_agriculture,fwrite_grassland,
-                                 fread_grassland,fprint_grassland,
-                                 daily_grassland,annual_grassland,dailyfire};
+Standtype others_perennial_stand={OTHERS_PERENNIAL,"others perennial",{0.0,0.0},0,new_grassland,
+                        free_agriculture,fwrite_grassland,
+                        fread_grassland,fprint_grassland,
+                        daily_grassland,annual_grassland,NULL};

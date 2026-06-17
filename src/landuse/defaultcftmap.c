@@ -16,11 +16,13 @@
 
 #include "lpj.h"
 #include "grassland.h"
+#include "urban.h"
 
 int *defaultcftmap(int *size,           /**< size of CFT map array */
                    const char *name,    /**< name of map */
                    Bool cftonly,        /**< set only crop PFTs */
                    Bool isfallow,       /**< include fallow */
+                   Bool urban,          /**< include urban area */
                    int npft,            /**< number of natural PFTs */
                    int ncft,            /**< number of crop PFTs */
                    const Config *config /**< LPJ configuration */
@@ -30,6 +32,8 @@ int *defaultcftmap(int *size,           /**< size of CFT map array */
   int cft;
   *size=(cftonly) ? ncft : getnirrig(ncft,config);
   if(isfallow)
+    (*size)++;
+  if(urban)
     (*size)++;
   cftmap=newvec(int,*size);
   if(cftmap==NULL)
@@ -58,6 +62,8 @@ int *defaultcftmap(int *size,           /**< size of CFT map array */
         fprintf(stderr,",\"%s\"",biomass_names[cft]);
       for(cft=0;cft<config->nwft;cft++)
         fprintf(stderr,",\"%s\"",woodplantation_names[cft]);
+      if(urban)
+        fprintf(stderr,",\"%s\"",urban_name);
       for(cft=0;cft<config->nagtree;cft++)
         fprintf(stderr,",\"%s\"",config->pftpar[npft-config->nagtree+cft].name);
       if(isfallow)
