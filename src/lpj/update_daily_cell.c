@@ -552,7 +552,7 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
       forrootsoillayer(l)
       {
         getoutputindex(&cell->output,SWC_VOL,l,config)+=(stand->soil.w[l]*stand->soil.whcs[l]+stand->soil.w_fw[l]+stand->soil.wpwps[l]+
-                       stand->soil.ice_depth[l]+stand->soil.ice_fw[l])*stand->frac*cell->coord.area;
+                       stand->soil.ice_depth[l]+stand->soil.ice_fw[l])*stand->frac;
       }
       if(stand->soil.iswetland)
       {
