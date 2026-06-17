@@ -68,7 +68,7 @@ Stocks daily_littersom(Stand *stand,                      /**< [inout] pointer t
   soil=&stand->soil;
   Soil savesoil;
   Data data;
-  int timesteps=6;
+  int timesteps=7;
   int faststep=6;
   int i,l,dt,p;
   Stocks hetres;

@@ -40,7 +40,7 @@
 #else
 #define FN_TURNOVER_BMGR 0.69    /* 0.68 for green harvest + specific harvest dates */
 #endif
-#define ALPHAA 0.7
+#define ALPHAA 0.72
 #define RATIO_SAPW 13.5 /* relative C:N ratio of sapwood */
 #define CN_BL_EG_MX 41.6
 #define CN_BL_EG_MN 14.8
@@ -100,7 +100,7 @@
       "rainyseason" : true,       /* aphen set to zero on rainyseason from climbuf */
       "nfixing" : true,           /* N fixing in Ma et al., 2022 appraoch */
       "cn" : [30.0, 55.0, 70.0, 77.0], /* curve number */
-      "beta_root" : 0.942,    /* beta_root original 0.962*/
+      "beta_root" : 0.962,    /* beta_root original 0.962*/
       "minwscal" : 0.0,       /* minwscal 3*/
       "gmin"  : 1.6,          /* gmin 4*/
       "respcoeff" : 0.2,      /* respcoeff 5*/
@@ -226,7 +226,7 @@
       "cultivation_type" : "none", /* cultivation_type */
       "nfixing" : true,           /* N fixing in Ma et al., 2022 appraoch */
       "cn" : [30.0, 55.0, 70.0, 77.0], /* curve number */
-      "beta_root" : 0.942,    /* beta_root original 0.962*/
+      "beta_root" : 0.952,    /* beta_root original 0.962*/
       "minwscal" : 0.0,       /* minwscal 3*/
       "gmin"  : 1.6,          /* gmin 4*/
       "respcoeff" : 0.2,      /* respcoeff 5*/
@@ -351,7 +351,7 @@
       "cultivation_type" : "none", /* cultivation_type */
       "nfixing" : true,           /* N fixing in Ma et al., 2022 appraoch */
       "cn" : [30.0, 55.0, 70.0, 77.0], /* curve number */
-      "beta_root" : 0.981,    /* beta_root  original 0.962*/
+      "beta_root" : 0.971,    /* beta_root  original 0.962*/
       "minwscal" : 0.35,      /* minwscal 3*/
       "gmin"  : 1.8,          /* gmin 4*/
       "respcoeff" : 0.2,      /* respcoeff 5*/
@@ -729,7 +729,7 @@
       "cultivation_type" : "none", /* cultivation_type */
       "nfixing" : true,           /* N fixing in Ma et al., 2022 appraoch */
       "cn" : [30.0, 55.0, 70.0, 77.0], /* curve number */
-      "beta_root" : 0.966,    /* beta_root */
+      "beta_root" : 0.976,    /* beta_root */
       "minwscal" : 0.00,      /* minwscal 3*/
       "gmin"  : 1.0,          /* gmin 4*/
       "respcoeff" : 0.6,      /* respcoeff 5*/
@@ -1342,7 +1342,7 @@
       "cultivation_type" : "none", /* cultivation_type */
       "nfixing" : true,           /* N fixing in Ma et al., 2022 appraoch */
       "cn" : [39.0, 61.0, 74.0, 80.0], /* curve number */
-      "beta_root" : 0.93,    /* beta_root */
+      "beta_root" : 0.94,    /* beta_root */
       "minwscal" : 0.20,      /* minwscal 3*/
       "gmin"  : 0.8,          /* gmin 4*/
       "respcoeff" : 1.0,      /* respcoeff 5*/
@@ -1669,7 +1669,7 @@
       "cultivation_type" : "none", /* cultivation_type */
       "nfixing" : false,           /* no N fixing */
       "cn" : [39.0, 61.0, 74.0, 80.0], /* curve number */
-      "beta_root" : 0.90,     /* beta_root */
+      "beta_root" : 0.92,     /* beta_root */
       "minwscal" : 0.0,       /* minwscal 3*/
       "gmin"  : 0.2,          /* gmin 4*/
       "respcoeff" : 1.0,      /* respcoeff 5*/
@@ -3034,7 +3034,7 @@
       "cultivation_type" : "annual crop", /* cultivation_type */
       "nfixing" : false,           /* No N fixing in Ma et al., 2022 appraoch */
       "cn" : [60.0, 72.0, 80.0, 84.0], /* curve number */
-      "beta_root" : 0.91,    /* beta_root */
+      "beta_root" : 0.94,    /* beta_root */
       "minwscal" : 0.30,      /* minwscal 3*/
       "gmin"  :1.0,          /* gmin 4*/
       "respcoeff" : 0.8,      /* respcoeff 5*/
