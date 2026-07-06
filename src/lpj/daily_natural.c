@@ -164,8 +164,13 @@ Real daily_natural(Stand *stand,                /**< [inout] stand pointer */
       fprintf(stderr,"WARNING044: Negative water input to infiltration on day %d of year %d in cell (%s): rain=%g, melt=%g\n",
               day,year,sprintcoord(line,&stand->cell->coord),climate->prec, melt);
 #endif
-
-    runoff+=infil_perc(stand,climate->prec+melt-intercep_stand,vol_water_enth,climate->prec,&return_flow_b,npft,ncft,config);
+    if(stand->type->landusetype==URBAN)
+    {
+      runoff+=climate->prec+melt-intercep_stand;
+      runoff+=infil_perc(stand,0,0,0,&return_flow_b,npft,ncft,config);
+    }
+    else
+      runoff+=infil_perc(stand,climate->prec+melt-intercep_stand,vol_water_enth,climate->prec,&return_flow_b,npft,ncft,config);
     if (stand->type->landusetype==WETLAND)     //if stand frac is very small
     {
       runoff+= stand->cell->lateral_water/stand->frac;

@@ -427,7 +427,7 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
       }
       else if(!config->no_ndeposition)
       {
-        if(stand->soil.par->type==ROCK)
+        if(stand->soil.par->type==ROCK || getlandusetype(stand)==URBAN)
         {
           getoutput(&cell->output,LEACHING,config)+=(climate->nh4deposition+climate->no3deposition)*stand->frac;
           cell->balance.n_outflux+=(climate->nh4deposition+climate->no3deposition)*stand->frac;
