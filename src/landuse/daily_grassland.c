@@ -705,7 +705,7 @@ Real daily_grassland(Stand *stand,                /**< stand pointer */
             fluxes_in.nitrogen,fluxes_out.nitrogen, stand->cell->balance.neg_fluxes.nitrogen,stand->cell->NO3_lateral,
             crop_sum_frac(checkstand->cell->ml.landfrac,12,config->nagtree,stand->cell->ml.reservoirfrac+stand->cell->lakefrac,FALSE),
             crop_sum_frac(stand->cell->ml.landfrac,ncft,config->nagtree,stand->cell->ml.reservoirfrac+stand->cell->lakefrac,TRUE),
-            stand->cell->ml.landfrac[0].grass[0]+stand->cell->ml.landfrac[0].grass[1],stand->cell->ml.landfrac[1].grass[0]+stand->cell->ml.landfrac[1].grass[1]);
+            stand->cell->ml.landfrac[0].grassland+stand->cell->ml.landfrac[0].others_perennial,stand->cell->ml.landfrac[1].grassland+stand->cell->ml.landfrac[1].others_perennial);
     foreachstand(checkstand,s,stand->cell->standlist)
       fprintf(stderr,"=====%03d: stand %c%d: standfrac: %g standtype: %s nitrogen: %g iswetland: %d\n",
               s+4,(stand==checkstand) ? '*' : ' ',s,checkstand->frac, checkstand->type->name,standstocks(checkstand).nitrogen,checkstand->soil.iswetland);
