@@ -50,11 +50,13 @@ The following land use map allows 2 different type of others in the input file:
                 "sugarcane","annual others","perennial others","grassland","biomass grass","biomass tree"],
 ```
 - Landuse related input files updated for 2 cell test case.
+- Preciptitation on urban area is going directly to runoff, N deposition is leached.
 
 ### Fixed
 
 - Arguments to `openinputfile()` in `initproductinit.c` corrected.
 - Missing help text for `-map` option added in `cdf2clm.c`.
+- Urban land-use change handling corrected in `landusechange.c`.
 
 
 ## [6.1.4] - 2026-07-03
