@@ -1811,12 +1811,12 @@ void landusechange(Cell *cell,          /**< pointer to cell */
         deforest(cell,difffrac,intercrop,npft,FALSE,i,FALSE,ncft,year,minnatfrac_luc,config);  /*deforestation*/
       else if(difffrac<-epsilon)
         regrowth(cell,difffrac,npft,i,FALSE,ncft,year,config);        /*regrowth*/
+
     }
     else if (cell->ml.landfrac[i].urban>epsilon)
     {
-      difffrac= -cell->ml.landfrac[i].urban;
-      landexpansion(cell,difffrac,npft,NULL,
-                    irrigation,cultivation_type,0,ncft,year,config);
+      difffrac= cell->ml.landfrac[i].urban;
+      deforest(cell,difffrac,intercrop,npft,FALSE,i,FALSE,ncft,year,minnatfrac_luc,config);  /*deforestation*/
     }
   }
   check_stand_fracs(cell,cell->lakefrac+cell->ml.reservoirfrac,TRUE);
