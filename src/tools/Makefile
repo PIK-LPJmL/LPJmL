@@ -34,14 +34,15 @@ OBJS    = swap.$O freadheader.$O coord.$O openinputfile.$O\
           fscaninteof.$O fputprintable.$O fscanrealarray.$O fscanstruct.$O\
           fscanarray.$O fscanarrayindex.$O fscanbool.$O iskeydefined.$O\
           isboolean.$O fscanreal01.$O fscankeywords.$O isstring.$O\
-          sprinttimestep.$O fscantimestep.$O isnull.$O\
+          sprinttimestep.$O fscantimestep.$O isnull.$O readshortvec.$O\
           getfilefrommeta.$O isint.$O parse_json.$O closeconfig.$O isdir.$O\
           fscanmap.$O fprintjson.$O mrun.$O fscanintarray.$O cmpmap.$O\
           hasanysuffix.$O fprintattrs.$O fscanattrs.$O mergeattrs.$O\
           freadheaderid.$O fscanconfig_netcdf.$O fscandouble.$O newarray.$O\
           getversion.$O getsprintf.$O freadtopheader.$O hash.$O sendhash.$O\
-          fwritetopheader.$O getlimitarrayfromjson.$O fscanvarintarray.$O\
-          getintarrayfromjson.$O timing.$O fprinttiming.$O readshortvec.$O
+          fwritetopheader.$O fscanvarintarray.$O timing.$O fprinttiming.$O\
+          fprintmetadata.$O mpi_bcastmetadata.$O fscanmetadata.$O\
+          fscancountrymap.$O initmetadata.$O freemetadata.$O freecountrymap.$O
 
 INC     = ../../include
 LIBDIR  = ../../lib
