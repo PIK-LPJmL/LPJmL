@@ -31,6 +31,18 @@ of `major.minor.patch` with
 - Udunits calls changed to version 2 API, old version is no longer supported (issue #415).
 
 
+## [6.1.5] - 2026-07-17
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Jens Heinke (heinke@pik-potsda.de), Sibyll Schaphoff (sibylls@pik-potsdam.de)
+
+### Fixed
+
+- Reading of grid files in formats other than `"meta"` corrected (issue #427).
+
+
 ## [6.1.4] - 2026-07-03
 
 ### Contributors
