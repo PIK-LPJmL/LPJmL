@@ -21,6 +21,16 @@ of `major.minor.patch` with
 ## [Unreleased]
 
 
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de)
+- code review:
+
+### Changed
+
+- Udunits calls changed to version 2 API, old version is no longer supported (issue #415).
+
+
 ## [6.1.4] - 2026-07-03
 
 ### Contributors
