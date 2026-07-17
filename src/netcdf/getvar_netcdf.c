@@ -23,6 +23,8 @@
 #endif
 #endif
 
+#define DEBUG
+
 Bool getvar_netcdf(Climatefile *file,    /**< climate data file */
                    const char *filename, /**< filename */
                    const char *var,      /**< variable name or NULL */
@@ -82,12 +84,9 @@ Bool getvar_netcdf(Climatefile *file,    /**< climate data file */
   }
   else
   {
-    ut_error_message_handler old_handler;
-    /* supress warning message from udunits */
-    old_handler = ut_set_error_message_handler(ut_ignore);
+    /* suppress warning message from udunits */
+    ut_set_error_message_handler(ut_ignore);
     system=ut_read_xml(NULL);
-    /* Restore previous handler */
-    ut_set_error_message_handler(old_handler);
     if(system==NULL)
     {
       file->slope=1;

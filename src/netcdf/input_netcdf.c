@@ -258,12 +258,9 @@ static Bool setvarinput_netcdf(Input_netcdf input,const Filename *filename,
   }
   else
   {
-    ut_error_message_handler old_handler;
     /* suppress warning messages from udunits */
-    old_handler = ut_set_error_message_handler(ut_ignore);
+    ut_set_error_message_handler(ut_ignore);
     system=ut_read_xml(NULL);
-    /* Restore previous handler */
-    ut_set_error_message_handler(old_handler);
     if(system==NULL)
     {
       input->slope=1;
