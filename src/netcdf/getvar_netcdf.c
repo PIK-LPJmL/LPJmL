@@ -19,7 +19,7 @@
 #ifdef USE_NETCDF
 #include <netcdf.h>
 #ifdef USE_UDUNITS
-#include <udunits.h>
+#include <udunits2.h>
 #endif
 #endif
 
@@ -38,7 +38,9 @@ Bool getvar_netcdf(Climatefile *file,    /**< climate data file */
 #ifdef USE_UDUNITS
   char *fromstr,*newstr;
   size_t len;
-  utUnit from,to;
+  ut_system* system;
+  ut_unit *from,*to;
+  cv_converter *conv;
   Bool isprec;
 #endif
   float f;
@@ -80,7 +82,13 @@ Bool getvar_netcdf(Climatefile *file,    /**< climate data file */
   }
   else
   {
-    if(utInit(""))
+    ut_error_message_handler old_handler;
+    /* supress warning message from udunits */
+    old_handler = ut_set_error_message_handler(ut_ignore);
+    system=ut_read_xml(NULL);
+    /* Restore previous handler */
+    ut_set_error_message_handler(old_handler);
+    if(system==NULL)
     {
       file->slope=1;
       file->intercept=0;
@@ -94,7 +102,7 @@ Bool getvar_netcdf(Climatefile *file,    /**< climate data file */
         fromstr=strdup(var_units);
         if(fromstr==NULL)
         {
-          utTerm();
+          ut_free_system(system);
           printallocerr("fromstr");
           return TRUE;
         }
@@ -104,7 +112,7 @@ Bool getvar_netcdf(Climatefile *file,    /**< climate data file */
           if(newstr==NULL)
           {
             free(fromstr);
-            utTerm();
+            ut_free_system(system);
             printallocerr("fromstr");
             return TRUE;
           }
@@ -120,7 +128,7 @@ Bool getvar_netcdf(Climatefile *file,    /**< climate data file */
         fromstr=malloc(len+1);
         if(fromstr==NULL)
         {
-          utTerm();
+          ut_free_system(system);
           printallocerr("fromstr");
           return TRUE;
         }
@@ -143,6 +151,7 @@ Bool getvar_netcdf(Climatefile *file,    /**< climate data file */
          if(fromstr==NULL)
          {
            printallocerr("fromstr");
+           ut_free_system(system);
            return TRUE;
          }
       }
@@ -153,8 +162,8 @@ Bool getvar_netcdf(Climatefile *file,    /**< climate data file */
       }
       else
       {
-        utIni(&from);
-        if(utScan(fromstr,&from))
+        from = ut_parse(system, fromstr, UT_ASCII);
+        if(from==NULL)
         {
           if(isroot(*config))
             fprintf(stderr,"WARNING404: Invalid unit %s for variable %s in '%s', assume none.\n",fromstr,(var==NULL) ? name : var,filename);
@@ -168,23 +177,20 @@ Bool getvar_netcdf(Climatefile *file,    /**< climate data file */
             newstr=malloc(strlen(units)+3);
             if(newstr==NULL)
             {
-              utTerm();
+              ut_free_system(system);
               printallocerr("newstr");
               return TRUE;
             }
             strncpy(newstr,units,strlen(units)-3);
             newstr[strlen(units)-3]='\0';
             strcat(newstr,"month");
-            utIni(&to);
-            utScan(newstr,&to);
+            to = ut_parse(system, newstr, UT_ASCII);
             free(newstr);
           }
           else
-          {
-            utIni(&to);
-            utScan(units,&to);
-          }
-          if(utConvert(&from,&to,&file->slope,&file->intercept))
+            to = ut_parse(system, units, UT_ASCII);
+          conv = ut_get_converter(from, to);
+          if(conv==NULL)
           {
             if(isroot(*config))
               fprintf(stderr,"WARNING401: Invalid conversion for %s from %s to %s in '%s', assume none.\n",
@@ -192,13 +198,21 @@ Bool getvar_netcdf(Climatefile *file,    /**< climate data file */
             file->slope=1;
             file->intercept=0;
           }
+          else
+          {
+            file->intercept = cv_convert_double(conv, 0.0);
+            file->slope = cv_convert_double(conv, 1.0) - file->intercept;
+          }
+          cv_free(conv);
+          ut_free(from);
+          ut_free(to);
         }
 #ifdef DEBUG
         printf("%s -> %s= %g %g\n",fromstr,units,file->slope,file->intercept);
 #endif
       }
       free(fromstr);
-      utTerm();
+      ut_free_system(system);
     }
   }
 #else

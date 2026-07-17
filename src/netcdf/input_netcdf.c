@@ -19,7 +19,7 @@
 #ifdef USE_NETCDF
 #include <netcdf.h>
 #ifdef USE_UDUNITS
-#include <udunits.h>
+#include <udunits2.h>
 #endif
 
 #endif
@@ -113,7 +113,9 @@ static Bool setvarinput_netcdf(Input_netcdf input,const Filename *filename,
   char *newstr;
   size_t len;
   char *fromstr;
-  utUnit from,to;
+  ut_system* system;
+  ut_unit *from,*to;
+  cv_converter *conv;
 #endif
   if(input==NULL)
   {
@@ -256,7 +258,13 @@ static Bool setvarinput_netcdf(Input_netcdf input,const Filename *filename,
   }
   else
   {
-    if(utInit(""))
+    ut_error_message_handler old_handler;
+    /* suppress warning messages from udunits */
+    old_handler = ut_set_error_message_handler(ut_ignore);
+    system=ut_read_xml(NULL);
+    /* Restore previous handler */
+    ut_set_error_message_handler(old_handler);
+    if(system==NULL)
     {
       input->slope=1;
       input->intercept=0;
@@ -270,7 +278,7 @@ static Bool setvarinput_netcdf(Input_netcdf input,const Filename *filename,
         fromstr=strdup(filename->unit);
         if(fromstr==NULL)
         {
-          utTerm();
+          ut_free_system(system);
           printallocerr("fromstr");
           return TRUE;
         }
@@ -280,7 +288,7 @@ static Bool setvarinput_netcdf(Input_netcdf input,const Filename *filename,
           if(newstr==NULL)
           {
             free(fromstr);
-            utTerm();
+            ut_free_system(system);
             printallocerr("newstr");
             return TRUE;
           }
@@ -297,7 +305,7 @@ static Bool setvarinput_netcdf(Input_netcdf input,const Filename *filename,
         if(fromstr==NULL)
         {
           printallocerr("fromstr");
-          utTerm();
+          ut_free_system(system);
           return TRUE;
         }
         nc_get_att_text(input->ncid,input->varid,"units",fromstr);
@@ -310,22 +318,42 @@ static Bool setvarinput_netcdf(Input_netcdf input,const Filename *filename,
       }
       else
       {
-        utIni(&to);
-        utScan(units,&to);
-        utIni(&from);
-        utScan(fromstr,&from);
-        if(utConvert(&from,&to,&input->slope,&input->intercept))
+        to = ut_parse(system, units, UT_ASCII);
+        from = ut_parse(system, fromstr, UT_ASCII);
+        if(from==NULL)
         {
           if(isroot(*config))
-            fprintf(stderr,"ERROR414: Invalid conversion of %s from %s to %s in '%s'.\n",
-                    (filename->var==NULL) ? name : filename->var,fromstr,units,filename->name);
-          free(fromstr);
-          utTerm();
-          return TRUE;
+            fprintf(stderr,"WARNING404: Invalid unit %s for variable %s in '%s', assume none.\n",
+                    fromstr,(filename->var==NULL) ? name : filename->var,filename->name);
+          input->slope=1;
+          input->intercept=0;
         }
+        else
+        {
+          conv = ut_get_converter(from, to);
+          if(conv==NULL)
+          {
+            if(isroot(*config))
+              fprintf(stderr,"ERROR414: Invalid conversion of %s from %s to %s in '%s'.\n",
+                      (filename->var==NULL) ? name : filename->var,fromstr,units,filename->name);
+            free(fromstr);
+            ut_free(from);
+            ut_free(to);
+            ut_free_system(system);
+            return TRUE;
+          }
+          else
+          {
+            input->intercept = cv_convert_double(conv, 0.0);
+            input->slope = cv_convert_double(conv, 1.0) - input->intercept;
+          }
+          cv_free(conv);
+        }
+        ut_free(from);
+        ut_free(to);
       }
       free(fromstr);
-      utTerm();
+      ut_free_system(system);
     }
   }
 #else
