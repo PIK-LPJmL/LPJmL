@@ -23,8 +23,6 @@
 #endif
 #endif
 
-#define DEBUG
-
 Bool getvar_netcdf(Climatefile *file,    /**< climate data file */
                    const char *filename, /**< filename */
                    const char *var,      /**< variable name or NULL */
