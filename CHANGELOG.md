@@ -26,9 +26,11 @@ of `major.minor.patch` with
 - author: Werner von Bloh (bloh@pik-potsdam.de)
 - code review:
 
+
 ### Changed
 
 - Udunits calls changed to version 2 API, old version is no longer supported (issue #415).
+- Calls to udunits functions in `getvar_netcdf.c` and `input_netcdf.c` replace by call to new function `convertunits`.
 
 
 ## [6.1.6] - 2026-07-27

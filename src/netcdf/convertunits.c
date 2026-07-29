@@ -1,0 +1,96 @@
+/**************************************************************************************/
+/**                                                                                \n**/
+/**              c  o  n  v  e  r  u  n  i  t  s  .  c                             \n**/
+/**                                                                                \n**/
+/**     C implementation of LPJmL                                                  \n**/
+/**                                                                                \n**/
+/**     Function converts units using udunits2                                     \n**/
+/**                                                                                \n**/
+/** (C) Potsdam Institute for Climate Impact Research (PIK), see COPYRIGHT file    \n**/
+/** authors, and contributors see AUTHORS file                                     \n**/
+/** This file is part of LPJmL and licensed under GNU AGPL Version 3               \n**/
+/** or later. See LICENSE file or go to http://www.gnu.org/licenses/               \n**/
+/** Contact: https://github.com/PIK-LPJmL/LPJmL                                    \n**/
+/**                                                                                \n**/
+/**************************************************************************************/
+
+#include "lpj.h"
+
+#ifdef USE_UDUNITS
+#include <udunits2.h>
+#endif
+
+Bool convertunits(double *slope,        /**< slope */
+                  double *intercept,    /**< intercept */
+                  const char *fromstr,  /**< unit to convert fron */
+                  const char *tostr,    /**< unit to convert to */
+                  const char *var,      /**< variable nane */
+                  const char *filename, /**< filename */
+                  Bool isout            /**< error output enabled (TRUE/FALSE) */
+                 )                      /** \return TRUE on error */
+{
+#ifdef USE_UDUNITS
+  ut_system* system;
+  ut_unit *from,*to;
+  cv_converter *conv;
+#endif
+  if(!strcmp(fromstr,"-") || !strcmp(fromstr,tostr))
+  {
+    *slope=1;
+    *intercept=0;
+    return FALSE;
+  }
+#ifdef USE_UDUNITS
+  /* suppress warning message from udunits */
+  ut_set_error_message_handler(ut_ignore);
+  system=ut_read_xml(NULL);
+  if(system==NULL)
+  {
+    *slope=1;
+    *intercept=0;
+    if(isout)
+      fprintf(stderr,"ERROR430: Cannot initialize udunits2, no conversion from %s to %s for variable %s in '%s' possible.\n",
+              fromstr,tostr,var,filename);
+    return TRUE;
+  }
+  from=ut_parse(system, fromstr, UT_ASCII);
+  if(from==NULL)
+  {
+    if(isout)
+      fprintf(stderr,"WARNING404: Invalid unit %s for variable %s in '%s', assume none.\n",fromstr,var,filename);
+    *slope=1;
+    *intercept=0;
+    ut_free_system(system);
+    return TRUE;
+  }
+  to = ut_parse(system, tostr, UT_ASCII);
+  conv = ut_get_converter(from, to);
+  if(conv==NULL)
+  {
+    if(isout)
+      fprintf(stderr,"WARNING401: Invalid conversion for %s from %s to %s in '%s', assume none.\n",
+              var,fromstr,tostr,filename);
+    *slope=1;
+    *intercept=0;
+  }
+  else
+  {
+    *intercept = cv_convert_double(conv, 0.0);
+    *slope = cv_convert_double(conv, 1.0) - *intercept;
+  }
+  cv_free(conv);
+  ut_free(from);
+  ut_free(to);
+#ifdef DEBUG
+  printf("%s -> %s= %g %g\n",fromstr,units,*slope,*intercept);
+#endif
+  ut_free_system(system);
+  return FALSE;
+#else
+  fprintf(stderr,"ERROR430: lpjml compiled without udunits2, no conversion from %s to %s for variable %s in '%s' possible.\n",
+          fromstr,tostr,var,filename);
+  *slope=1;
+  *intercept=0;
+  return TRUE;
+#endif
+} /* of 'convertunits' */
