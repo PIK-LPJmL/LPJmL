@@ -22,7 +22,7 @@
 
 Bool convertunits(double *slope,        /**< slope */
                   double *intercept,    /**< intercept */
-                  const char *fromstr,  /**< unit to convert fron */
+                  const char *fromstr,  /**< unit to convert from */
                   const char *tostr,    /**< unit to convert to */
                   const char *var,      /**< variable nane */
                   const char *filename, /**< filename */
