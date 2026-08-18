@@ -24,7 +24,7 @@ Bool convertunits(double *slope,        /**< slope */
                   double *intercept,    /**< intercept */
                   const char *fromstr,  /**< unit to convert from */
                   const char *tostr,    /**< unit to convert to */
-                  const char *var,      /**< variable nane */
+                  const char *var,      /**< variable name */
                   const char *filename, /**< filename */
                   Bool isout            /**< error output enabled (TRUE/FALSE) */
                  )                      /** \return TRUE on error */
