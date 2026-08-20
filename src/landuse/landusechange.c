@@ -1808,21 +1808,23 @@ void landusechange(Cell *cell,          /**< pointer to cell */
       difffrac=stand->frac-cell->ml.landfrac[i].urban;
       stand->frac_change = -difffrac;
       if(difffrac>epsilon)
-        deforest(cell,difffrac,intercrop,npft,FALSE,i,FALSE,ncft,year,minnatfrac_luc,config);  /*deforestation*/
+        grasslandreduction(cell,difffrac,intercrop,npft,s,stand,ncft,year,config);
       else if(difffrac<-epsilon)
-        regrowth(cell,difffrac,npft,i,FALSE,ncft,year,config);        /*regrowth*/
+        landexpansion(cell,difffrac,npft,stand,irrigation,
+                      cultivation_type,0,ncft,year,config);
 
     }
     else if (cell->ml.landfrac[i].urban>epsilon)
     {
-      difffrac= cell->ml.landfrac[i].urban;
-      deforest(cell,difffrac,intercrop,npft,FALSE,i,FALSE,ncft,year,minnatfrac_luc,config);  /*deforestation*/
+      difffrac= -cell->ml.landfrac[i].urban;
+      landexpansion(cell,difffrac,npft,NULL,
+                    irrigation,cultivation_type,0,ncft,year,config);
     }
   }
   check_stand_fracs(cell,cell->lakefrac+cell->ml.reservoirfrac,TRUE);
 
   foreachstand(stand,s,cell->standlist)
-    if(getlandusetype(stand)==GRASSLAND || 
+    if(getlandusetype(stand)==GRASSLAND ||
        getlandusetype(stand)==BIOMASS_GRASS ||
        getlandusetype(stand)==BIOMASS_TREE ||
        getlandusetype(stand)==AGRICULTURE_TREE ||

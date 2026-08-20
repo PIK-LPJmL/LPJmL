@@ -206,7 +206,7 @@
                   "temperate roots", "tropical roots", "oil crops sunflower",
                   "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
                   "sugarcane","annual others","perennial others","grassland",
-                  "biomass grass","biomass tree","fallow"],
+                  "biomass grass","biomass tree","fallow","urban"],
 
   /* the following array describes the order of the bands in the fertilizer file */
   "fertilizermap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
