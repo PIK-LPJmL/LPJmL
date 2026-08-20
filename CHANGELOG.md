@@ -59,6 +59,61 @@ The following land use map allows 2 different type of others in the input file:
 - Urban land-use change handling corrected in `landusechange.c`.
 
 
+## [6.1.7] - 2026-08-13
+
+### Contributors
+
+- author: Sebastian Ostberg (ostberg@pik-potsdam.de), Stephen Wirth (wirth@pik-potsdam.de)
+- code review: Sibyll Schaphoff (sibylls@pik-potsdam.de), Stephen Wirth (wirth@pik-potsdam.de)
+
+### Added
+
+- Check and warning message for left-over `kill_stand` added at end of `landusechange()`
+
+### Changed
+
+### Removed
+
+- Redundant call of `killstand()` in `update_daily_cell()` removed
+
+### Fixed
+
+- Removed unintended conversion of stands with 0 PFTs to `kill_stand` in `check_lu()`, which suppressed sowing of more than one crop on the same day
+- Fixed handling of `mixstand2` in `landexpansion()`, which could lead to left-over `kill_stand` in some edge cases.
+- Fixed duplicate naming of `under_test` simulations from the same version in `benchmkark_default.R`
+
+
+## [6.1.6] - 2026-07-27
+
+### Contributors
+
+- author: Stephen Wirth (wirth@pik-potsdam.de)
+- code review: Christoph Müller (cmueller@pik-potsdam.de), Werner von Bloh (bloh@pik-potsdam.de)
+
+### Added
+
+- burntarea output added to default benchmark.
+
+### Fixed
+
+- `oneAPI` version corrected in `run_benchmark_default.sh`
+- `json-c` version corrected in `run_simulate_default.sh`
+- corrected bracket in `default.md` template for merge requests
+- correct indentation in `benchmark_default.R`
+
+
+## [6.1.5] - 2026-07-17
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Jens Heinke (heinke@pik-potsda.de), Sibyll Schaphoff (sibylls@pik-potsdam.de)
+
+### Fixed
+
+- Reading of grid files in formats other than `"meta"` corrected (issue #427).
+
+
 ## [6.1.4] - 2026-07-03
 
 ### Contributors

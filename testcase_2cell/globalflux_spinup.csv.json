@@ -1,11 +1,11 @@
 {
   "sim_name" : "LPJmL Run",
-  "source" : "LPJmL C Version 6.1.4",
-  "history" : "Fri Jul  3 15:14:26 2026: bin/lpjml -DTESTCASE_2CELL lpjml_config.cjson",
+  "source" : "LPJmL C Version 6.1.7",
+  "history" : "Thu Aug 13 15:21:00 2026: bin/lpjml -DTESTCASE_2CELL lpjml_config.cjson",
   "global_attrs" :
   {
     "GIT_repo" : "git@gitlab.pik-potsdam.de:lpjml/LPJmL_internal.git",
-    "GIT_hash" : "bf3d7336d1561ca8b9f3ca323c0f06ffb236302d",
+    "GIT_hash" : "628ea1e3a6d7f9e36d12970b326f017ae9367fb0",
     "institution" : "Potsdam Institute for Climate Impact Research",
     "contact" : "",
     "comment" : ""
