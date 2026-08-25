@@ -41,12 +41,222 @@ code review: Werner von Bloh (bloh@pik-potsdam.de), Stephen Wirth (wirth@pik-pot
 - modified `Makefile` for improved parallel compilation of `all` target
 
 
+## [6.1.7] - 2026-08-13
+
+### Contributors
+
+- author: Sebastian Ostberg (ostberg@pik-potsdam.de), Stephen Wirth (wirth@pik-potsdam.de)
+- code review: Sibyll Schaphoff (sibylls@pik-potsdam.de), Stephen Wirth (wirth@pik-potsdam.de)
+
+### Added
+
+- Check and warning message for left-over `kill_stand` added at end of `landusechange()`
+
+### Changed
+
+### Removed
+
+- Redundant call of `killstand()` in `update_daily_cell()` removed
+
+### Fixed
+
+- Removed unintended conversion of stands with 0 PFTs to `kill_stand` in `check_lu()`, which suppressed sowing of more than one crop on the same day
+- Fixed handling of `mixstand2` in `landexpansion()`, which could lead to left-over `kill_stand` in some edge cases.
+- Fixed duplicate naming of `under_test` simulations from the same version in `benchmkark_default.R`
+
+
+## [6.1.6] - 2026-07-27
+
+### Contributors
+
+- author: Stephen Wirth (wirth@pik-potsdam.de)
+- code review: Christoph Müller (cmueller@pik-potsdam.de), Werner von Bloh (bloh@pik-potsdam.de)
+
+### Added
+
+- burntarea output added to default benchmark.
+
+### Fixed
+
+- `oneAPI` version corrected in `run_benchmark_default.sh`
+- `json-c` version corrected in `run_simulate_default.sh`
+- corrected bracket in `default.md` template for merge requests
+- correct indentation in `benchmark_default.R`
+
+
+## [6.1.5] - 2026-07-17
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Jens Heinke (heinke@pik-potsda.de), Sibyll Schaphoff (sibylls@pik-potsdam.de)
+
+### Fixed
+
+- Reading of grid files in formats other than `"meta"` corrected (issue #427).
+
+
+## [6.1.4] - 2026-07-03
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Fabian Stenzel (stenzel@pik-potsdam.de), David Hötten (davidho@pik-potsdam.de)
+
+### Added
+
+- Utility `cmprestart` added to compare two restart files and check for identity.
+- Function `bstruct_skiparray()` and corresponding test `test_skiparray.c` added in `bstruct` library to skip arrary elements.
+- Function `bstruct_gettype()` added to `bstruct` library to get datatype of object in restart file.
+- Function `bstrucht_printnamestack()` added for more comprehensive error messages.
+- Comparison of restart files with `cmprestart` added to merge request template.
+
+### Changed
+
+- Index array object is always skipped in `bstruct_findobject.c`, test `test_indexarray.c` updated to test for reading array without seeking to an index array.
+- Check for seeking to position within file added to `bstruct_findobject.c`, `bstruct_open.c`, `bstruct_wopen.c` and `bstruct_seekindexarray.c`.
+- Constant `MAXLEVEL` renamed to `BSTRUCT_MAXLEVEL`.
+- Macros `getname()` and `isinvalidtoken()` renamed to `bstruct_getname()` and `bstruct_isinvalidtoken()`.
+- String comparison in `bstruct_fprintdata` replaced by call to `isnan()` and `isinf()`.
+- New token `bstruct_dzero` defined for restart files to distinguish between float and double zeros, version of bstruct files changed to 2.
+
+
+## [6.1.3] - 2026-07-03
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de), Stephen Wirth(wirth@pik-potsdam.de)
+- code review: Sebastian Ostberg (ostberg@pik-potsdam.de), Jannes Breier (breier@pik-potsdam.de)
+
+### Added
+
+- Option `-metafile` and `-json` added to `cutclm` and `catclm`.
+- Option `-double` added to `cdf2soil.c` to write grid file with double datatype.
+
+### Changed
+
+- New datatype `Metadata` defined in `types.h` combining maps, attributes, basetemp and hlimit arrays used by `opendata()`.
+- basetemp, countrymap and hlimit arrays are copied from JSON metafiles to newly created metafiles in `regridclm`, `cutlcm`, `catclm`, and `mathclm`.
+- Scaling to sum of stand fractions removed for output `"vegc_avg"`.
+- Utility `getcountry` reads now JSON metafile for country codes including the alpha-3 country codes and global grid instead of CLM file.
+- If `-pedantic` option is set, non-matching titles in input files stops `lpjml` with an error.
+- Datatype of `lon`, `lat`, and `area` elements of `Coord` changed from `Real` to `double`.
+- Missing path to grid file added in `openmetafile.c`.
+
+### Fixed
+
+- Warning for float coordinates corrected in `cdf2coord.c`, `cdf2grid.c` and `cdf2soil.c`.
+- Variables initialized to zero in `reservoir2cdf.c` and `restart2yaml.c` to avoid warnings by `gcc`.
+- Carbon balance fixed in `reclaim_land.c`.
+- Check for NULL pointer added in `getuser.c` to avoid SEGV if user name cannot be resolved.
+- Verbose output corrected for input without time axis in `cdf2clm.c`.
+- Output is rescaled by the actual sum of stand fractions in `update_daily_cell.c` and `fwriteoutput.c` to avoid division by zero (issue #411).
+- Default timestep set to 1 in `regridclm.c`.
+- Variable `depth` initialized to zero before layer loop in `fwriteoutput.c` to correct `soilc_1m` output.
+- Length of buffer for hostname corrected in `gethost.c`.
+- Output of unprintable characters corrected in `fputprintable.c`.
+- Memory leak fixed in `openmetafile.c` in case of error.
+
+
+## [6.1.2] - 2026-06-16
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Sibyll Schaphoff (sibylls@pik-potsdam.de), Sebastian Ostberg (ostberg@pik-potsdam.de)
+
+### Fixed
+
+- Check for last year for lightning and human ignition disabled in `filesexist.c`, `lpjcheck` does not return an error for standard input.
+
+
+## [6.1.1] - 2026-06-12
+
+### Contributors
+
+author: Jannes Breier (breier@pik-potsdam.de),  Werner von Bloh (bloh@pik-potsdam.de)
+code review: Christoph Müller (cmueller@pik-potsdam.de), Stephen Wirth (wirth@pik-potsdam.de)
+
+### Added
+
+- `logo.png` added to `man` directory
+- `LICENSES` folder
+- `LICENSES/CC0-1.0.md` added for artwork license
+
+### Changed
+
+- `AUTHORS` renamed to `AUTHORS.md` and restructured for active and previous authors
+- `INSTALL` renamed to `INSTALL.md` and adjusted
+- `LICENSE` renamed to `LICENSES/AGPL-3.0.md` and moved to `LICENSES` folder
+- `README` renamed to `README.md` and expanded
+- `configure.sh`, `src/lpj/copyright.c` and `src/lpj/printlicense.c` adjusted to reflect renaming of files
+- Updated module version for `oneAPI` in `run_simulate_default.sh`
+
+
+## [6.1.0] - 2026-06-12
+
+### Contributors
+
+- author: Luke Oberhagemann (lukeober@pik-potsdam.de), Markus Drüke (Markus.Drueke@dwd.de), Maik Billing (billing@pik-potsdam.de), Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Stephen Wirth (wirth@pik-potsdam.de), Christoph Müller (cmueller@pik-potsdam.de)
+
+### Added
+
+- Option `-inpath` added to `configure.sh` to set path for input files.
+- Function `fprintclimbuf()` added in `climbuf.c` to print variables and is called in `fprintcell.c`.
+- Function `fprintbuffer()` added in `buffer.c` to print variables and is called in `fprintclimbuf.c`.
+- Lakes setting stored in restart file and setting compared to actual setting in `openrestart.c`.
+- Utility `lpjcat` checks for identical lakes setting in restart files to concatenate.
+- Urban stand added and is handled always as bare soil without any vegetation growth, this is an untested feature at global-scale simulations.
+- Boolean `"relative_humidity"` added to lpjml configuration to use relative instead of absolute humidity for input.
+- Fire related outputs and settings added:
+```java
+  "gsilivefuel" : true, /* livefuel calculated from growing season index (true/false) */
+  "human_ign_prob" : false,   /* read human ignition probability from file */
+  "max_firesize" : false,     /* read maximum fire size from file */
+  "fireduration" : [{"stand" : "grassland", "duration" : [1,120] ,"ndayfire" : 1},
+                    {"stand" : "natural", "duration" : [120,480], "ndayfire" : 3}], /* fire duration intervals and maximum days of fire for each stand */
+
+  "prescribe_ignition" : false, /* read ignitions from file */
+```
+- Outputs `"pft_height"`, `"pft_agttop_litterc"`, `"littermoist"`, `"pft_phen"`, `"fireduration"`, `"firedurationdays"`, `"livegrass"`, `"dlm_livegrass"`, `"gsi_cum"`,
+  `"gsi_diff"`, `"ndayfire"`, `"fuel"`, `"max_firesize"`, `"stand_fireduration"`, `"stand_burntarea"`, `"stand_fdi"`, `"stand_surface_fi`", `"fwi"`,
+  `"human_ignition"`, `"lightning"`, `"surface_fi"`, `"ros"`, `"firesize"`, `"firedays"` added.
+- Spitfire related article added to `REFERENCES`.
+
+### Changed
+
+- SPITFIRE fire model updated, multi-day fire implemented ([Oberhagemann et al. 2025](https://doi.org/10.5194/gmd-18-2021-2025)).
+- The default fire model in `lpjml_config.cjson` is now set to `"spitfire"`.
+- Keyword `"fire"` renamed to `"globfirm"`, `"no_fire"` to `"no"`, `"spitfire"` to `"spitfire_tamp"` and `"spitfire_tmax"` to `"spitfire"`.
+- Simulation can be run without river routing from restart file with river routing. In this case a warning is printed.
+
+
+## [6.0.7] - 2026-04-17
+
+### Contributors
+
+- author: Christoph Müller (cmueller@pik-potsdam.de)
+- code review: Werner von Bloh (bloh@pik-potsdam.de), Stephen Wirth (wirth@pik-potsdam.de)
+
+### Added
+
+- `testcase_2cell` folder with standard inputs for a 2-cell riverbasin that can be used for testing the model and the `globalflux.csv` and `globalflux_spinup.csv` outputs for comparison
+- `make test` option that automatically runs the 2-cell testcase
+- maintaining the `globalflux.csv` and `globalflux_spinup.csv` files as author task for merge requests
+
+### Changed
+
+- modified `.gitignore` to allow for `*.clm` and `*.dat` input files in the `testcase_2cell` folder
+- modified `Makefile` for improved parallel compilation of `all` target
+
+
 ## [6.0.6] - 2026-03-25
 
 ### Contributors
 
-author: Stephen Wirth (wirth@pik-potsdam.de), Werner von Bloh (bloh@pik-potsdam.de)
-code review: Sibyll Schaphoff (sibylls@pik-potsdam.de), Christoph Müller (cmueller@pik-potsdam.de)
+- author: Stephen Wirth (wirth@pik-potsdam.de), Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Sibyll Schaphoff (sibylls@pik-potsdam.de), Christoph Müller (cmueller@pik-potsdam.de)
 
 ### Added
 

@@ -61,14 +61,15 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
   Real bnf;
   Real nh3;
   int l,i;
-  Livefuel livefuel={0,0,0,0,0};
   Real prec_save;
-  Real agrfrac;
+  Real agrfrac,fracsum;
+  Real gsi;
   Real litsum_old_nv[2]={0,0},litsum_new_nv[2]={0,0};
   Real litsum_old_agr[2]={0,0},litsum_new_agr[2]={0,0};
   Real rice_em=0;
   runoff=snowrunoff=melt_all=0;
   Real popdensity=0;
+  Real human_ign_prob=0;
   Irrigation *data;
   Real eet_lake=0;
   Real rice_emiss=0;
@@ -134,6 +135,9 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
 
     if(config->ispopulation)
       popdensity=getpopdens(input->popdens,cell_id);
+    if(config->ishuman_ign_prob)
+      human_ign_prob=gethuman_ign_prob(input->human_ign_prob,cell_id);
+
     cell->output.dcflux=0;
     initoutputdata(&cell->output,DAILY,year,config);
     /* get daily values for temperature, precipitation, short and long wave radiation */
@@ -170,13 +174,18 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
     if(config->withlanduse) /* landuse enabled? */
       flux_estab=sowing(cell,climate->prec,day,year,npft,ncft,config);
     cell->discharge.drunoff=0.0;
-    killstand(cell,npft,ncft,cell->ml.with_tillage,intercrop,year,config);
-    if(config->fire==SPITFIRE || config->fire==SPITFIRE_TMAX)
+    if(isspitfire(config))
+    {
       update_nesterov(cell,climate);
+      if(config->fdi==WVPD_INDEX)
+        cell->fwi=getfwi(&cell->fwi_data,&cell->coord,climate,month,config->relative_humidity);
+    }
 
     agrfrac=0;
     cell->balance.ricefrac=0;
-
+    fracsum=0;
+    foreachstand(stand,s,cell->standlist)
+      fracsum+=stand->frac;
     foreachstand(stand,s,cell->standlist)
     {
       if(isagriculture(stand))
@@ -190,12 +199,23 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
       }
       beta=albedo_stand(stand);
       petpar(&daylength,&par,&eeq,cell->coord.lat,day,climate->temp,climate->lwnet,climate->swdown,config->radiation_lwdown,beta);
+      if(config->isgsi_livefuel)
+      {
+        if(s==0)
+        {
+          cell->gsi_cum=growing_season_index(cell->gsi_cum,&gsi,climate,config->relative_humidity,daylength);
+          getoutput(&cell->output,GSI_CUM,config)+=cell->gsi_cum;
+        }
+        if(stand->type->landusetype==NATURAL)
+          foreachpft(pft, p, &stand->pftlist)
+              getoutputindex(&cell->output,GSI_DIFF,pft->par->id,config)+=(cell->gsi_cum-pft->phen)*(cell->gsi_cum-pft->phen);
+      }
       getoutput(&cell->output,PET,config)+=eeq*PRIESTLEY_TAYLOR*stand->frac;
       cell->output.mpet+=eeq*PRIESTLEY_TAYLOR*stand->frac;
       getoutput(&cell->output,ALBEDO,config) += beta * stand->frac;
 
-      if((config->fire==SPITFIRE || config->fire==SPITFIRE_TMAX) && cell->afire_frac<1)
-        dailyfire_stand(stand,&livefuel,popdensity,avgprec,climate,config);
+      if(isspitfire(config) && stand->afire_frac<1)
+        dailyfire_stand(stand,popdensity,human_ign_prob,avgprec,input,cell_id,month,climate,config);
       snowrunoff=snow(&stand->soil,&climate->prec,&melt,
                       climate->temp,&evap)*stand->frac;
       cell->discharge.drunoff+=snowrunoff;
@@ -221,14 +241,15 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
         stand->soil.amean_temp[l]=(1-1./365)*stand->soil.amean_temp[l]+1./365*stand->soil.temp[l];
       }
       stand->soil.amean_temp[SNOWLAYER]=(1-1./365)*stand->soil.amean_temp[SNOWLAYER]+1./365*stand->soil.temp[SNOWLAYER];
-      getoutput(&cell->output,SOILTEMP1,config)+=stand->soil.temp[0]*stand->frac*(1.0/(1-cell->lakefrac-cell->ml.reservoirfrac));
-      getoutput(&cell->output,SOILTEMP2,config)+=stand->soil.temp[1]*stand->frac*(1.0/(1-cell->lakefrac-cell->ml.reservoirfrac));
-      getoutput(&cell->output,SOILTEMP3,config)+=stand->soil.temp[2]*stand->frac*(1.0/(1-cell->lakefrac-cell->ml.reservoirfrac));
-      getoutput(&cell->output,SOILTEMP4,config)+=stand->soil.temp[3]*stand->frac*(1.0/(1-cell->lakefrac-cell->ml.reservoirfrac));
-      getoutput(&cell->output,SOILTEMP5,config)+=stand->soil.temp[4]*stand->frac*(1.0/(1-cell->lakefrac-cell->ml.reservoirfrac));
-      getoutput(&cell->output,SOILTEMP6,config)+=stand->soil.temp[5]*stand->frac*(1.0/(1-cell->lakefrac-cell->ml.reservoirfrac));
+      getoutput(&cell->output,SOILTEMP1,config)+=stand->soil.temp[0]*stand->frac/fracsum;
+      getoutput(&cell->output,SOILTEMP2,config)+=stand->soil.temp[1]*stand->frac/fracsum;
+      getoutput(&cell->output,SOILTEMP3,config)+=stand->soil.temp[2]*stand->frac/fracsum;
+      getoutput(&cell->output,SOILTEMP4,config)+=stand->soil.temp[3]*stand->frac/fracsum;
+      getoutput(&cell->output,SOILTEMP5,config)+=stand->soil.temp[4]*stand->frac/fracsum;
+      getoutput(&cell->output,SOILTEMP6,config)+=stand->soil.temp[5]*stand->frac/fracsum;
+      getoutput(&cell->output,LITTERMOIST,config)+=stand->soil.litter.agtop_moist*stand->frac/fracsum;
       foreachsoillayer(l)
-        getoutputindex(&cell->output,SOILTEMP,l,config)+=stand->soil.temp[l]*stand->frac*(1.0/(1-cell->lakefrac-cell->ml.reservoirfrac));
+        getoutputindex(&cell->output,SOILTEMP,l,config)+=stand->soil.temp[l]*stand->frac/fracsum;
       getoutput(&cell->output,TWS,config)+=stand->soil.litter.agtop_moist*stand->frac;
       isrice=ispftinstand(&stand->pftlist,config->rice_pft);
       if(config->with_methane)
@@ -266,6 +287,9 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
       if(config->soilpar_option==NO_FIXED_SOILPAR || (config->soilpar_option==FIXED_SOILPAR && year<config->soilpar_fixyear))
         pedotransfer(stand,NULL,NULL,stand->frac,config->fail_on_balance);
       updatelitterproperties(stand,stand->frac);
+      stand->soil.litter.avg_fbd[0]*=(1-param.bioturbate);
+      stand->soil.litter.avg_fbd[NFUELCLASS]*=(1-param.bioturbate);
+
       if(isnatural(stand))
         for(l=0;l<stand->soil.litter.n;l++)
         {
@@ -371,7 +395,7 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
       } /* if woodplantation */
 #endif
 
-      getoutput(&cell->output,LITTERTEMP,config)+=stand->soil.litter.agtop_temp*stand->frac*(1.0/(1-cell->lakefrac-cell->ml.reservoirfrac));
+      getoutput(&cell->output,LITTERTEMP,config)+=stand->soil.litter.agtop_temp*stand->frac/fracsum;
       getoutput(&cell->output,SWE,config)+=stand->soil.snowpack*stand->frac;
       getoutput(&cell->output,TWS,config)+=stand->soil.snowpack*stand->frac;
       getoutput(&cell->output,SNOWRUNOFF,config)+=snowrunoff;
@@ -471,30 +495,30 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
       cell->discharge.drunoff+=runoff*stand->frac;
       climate->prec=prec_save;
       foreachpft(pft, p, &stand->pftlist)
-        getoutput(&cell->output,VEGC_AVG,config)+=vegc_sum(pft)*stand->frac*(1.0/(1-cell->lakefrac-cell->ml.reservoirfrac));
+        getoutput(&cell->output,VEGC_AVG,config)+=vegc_sum(pft)*stand->frac;
       getoutput(&cell->output,SWC1,config)+=(stand->soil.w[0]*stand->soil.whcs[0]+stand->soil.w_fw[0]+stand->soil.wpwps[0]+
-                stand->soil.ice_depth[0]+stand->soil.ice_fw[0])/stand->soil.wsats[0]*stand->frac*(1.0/(1-cell->lakefrac-cell->ml.reservoirfrac));
+                stand->soil.ice_depth[0]+stand->soil.ice_fw[0])/stand->soil.wsats[0]*stand->frac/fracsum;
       getoutput(&cell->output,SWC2,config)+=(stand->soil.w[1]*stand->soil.whcs[1]+stand->soil.w_fw[1]+stand->soil.wpwps[1]+
-                stand->soil.ice_depth[1]+stand->soil.ice_fw[1])/stand->soil.wsats[1]*stand->frac*(1.0/(1-cell->lakefrac-cell->ml.reservoirfrac));
+                stand->soil.ice_depth[1]+stand->soil.ice_fw[1])/stand->soil.wsats[1]*stand->frac/fracsum;
       getoutput(&cell->output,SWC3,config)+=(stand->soil.w[2]*stand->soil.whcs[2]+stand->soil.w_fw[2]+stand->soil.wpwps[2]+
-                stand->soil.ice_depth[2]+stand->soil.ice_fw[2])/stand->soil.wsats[2]*stand->frac*(1.0/(1-cell->lakefrac-cell->ml.reservoirfrac));
+                stand->soil.ice_depth[2]+stand->soil.ice_fw[2])/stand->soil.wsats[2]*stand->frac;
       getoutput(&cell->output,SWC4,config)+=(stand->soil.w[3]*stand->soil.whcs[3]+stand->soil.w_fw[3]+stand->soil.wpwps[3]+
-                stand->soil.ice_depth[3]+stand->soil.ice_fw[3])/stand->soil.wsats[3]*stand->frac*(1.0/(1-cell->lakefrac-cell->ml.reservoirfrac));
+                stand->soil.ice_depth[3]+stand->soil.ice_fw[3])/stand->soil.wsats[3]*stand->frac/fracsum;
       getoutput(&cell->output,SWC5,config)+=(stand->soil.w[4]*stand->soil.whcs[4]+stand->soil.w_fw[4]+stand->soil.wpwps[4]+
-                stand->soil.ice_depth[4]+stand->soil.ice_fw[4])/stand->soil.wsats[4]*stand->frac*(1.0/(1-cell->lakefrac-cell->ml.reservoirfrac));
+                stand->soil.ice_depth[4]+stand->soil.ice_fw[4])/stand->soil.wsats[4]*stand->frac/fracsum;
       foreachsoillayer(l)
       {
         getoutputindex(&cell->output,SWC,l,config)+=(stand->soil.w[l]*stand->soil.whcs[l]+stand->soil.w_fw[l]+stand->soil.wpwps[l]+
-                       stand->soil.ice_depth[l]+stand->soil.ice_fw[l])/stand->soil.wsats[l]*stand->frac*(1.0/(1-cell->lakefrac-cell->ml.reservoirfrac));
+                       stand->soil.ice_depth[l]+stand->soil.ice_fw[l])/stand->soil.wsats[l]*stand->frac/fracsum;
         getoutput(&cell->output,TWS,config)+=(stand->soil.w[l]*stand->soil.whcs[l]+stand->soil.w_fw[l]+stand->soil.wpwps[l]+
                        stand->soil.ice_depth[l]+stand->soil.ice_fw[l])*stand->frac;
       }
       forrootmoist(l)
-        getoutput(&cell->output,ROOTMOIST,config)+=stand->soil.w[l]*stand->soil.whcs[l]*stand->frac*(1.0/(1-cell->lakefrac-cell->ml.reservoirfrac)); /* absolute soil water content between wilting point and field capacity (mm) */
+        getoutput(&cell->output,ROOTMOIST,config)+=stand->soil.w[l]*stand->soil.whcs[l]*stand->frac/fracsum; /* absolute soil water content between wilting point and field capacity (mm) */
       forrootsoillayer(l)
       {
-        getoutput(&cell->output,MEANSOILO2,config) += stand->soil.O2[l] / soildepth[l] * 1000 / LASTLAYER*stand->frac/(1-cell->lakefrac-cell->ml.reservoirfrac);
-        getoutput(&cell->output,MEANSOILCH4,config) += stand->soil.CH4[l] / soildepth[l] * 1000 / LASTLAYER*stand->frac/(1-cell->lakefrac-cell->ml.reservoirfrac);
+        getoutput(&cell->output,MEANSOILO2,config) += stand->soil.O2[l] / soildepth[l] * 1000 / LASTLAYER*stand->frac/fracsum;
+        getoutput(&cell->output,MEANSOILCH4,config) += stand->soil.CH4[l] / soildepth[l] * 1000 / LASTLAYER*stand->frac/fracsum;
 #ifdef DEBUG
         V = getV(&stand->soil,l);  /*soil air content (m3 air/m3 soil)*/
         soilmoist = getsoilmoist(&stand->soil,l);
@@ -642,7 +666,7 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
     soilpar_output(cell,agrfrac,config);
     killstand(cell,npft, ncft,cell->ml.with_tillage,intercrop,year,config);
 #ifdef SAFE
-    check_stand_fracs(cell,cell->lakefrac+cell->ml.reservoirfrac);
+    check_stand_fracs(cell,cell->lakefrac+cell->ml.reservoirfrac,TRUE);
 #endif
     /* Establishment fluxes are area weighted in subroutines */
     getoutput(&cell->output,FLUX_ESTABC,config)+=flux_estab.carbon;

@@ -1,10 +1,10 @@
 /**************************************************************************************/
 /**                                                                                \n**/
-/**               g e t i n t a r r a y f r o m j s o n . c                        \n**/
+/**            i  n  i  t  m  a  x  _  f  i  r  e  s  i  z  e  .  c                \n**/
 /**                                                                                \n**/
-/**     C implementation of LPJmL                                                  \n**/
+/**     C implementation of LPJ                                                    \n**/
 /**                                                                                \n**/
-/**     Function reads int array from JSON file                                    \n**/
+/**     Function reads maximum firesize from file                                  \n**/
 /**                                                                                \n**/
 /** (C) Potsdam Institute for Climate Impact Research (PIK), see COPYRIGHT file    \n**/
 /** authors, and contributors see AUTHORS file                                     \n**/
@@ -16,26 +16,22 @@
 
 #include "lpj.h"
 
-int *getintarrayfromjson(const char *filename, /**< name of JSON file */
-                         int *size,            /**< size of int array */
-                         const char *key,      /**< name of int array in JSON file */
-                         Verbosity verb        /**< verbosity level (NO_ERR,ERR,VERB) */
-                        )                      /** int array read or NULL on error */
+Bool initmax_firesize(Cell grid[],         /* LPJ grid */
+                      const Config *config /* LPJ configuration */
+                     )                     /* returns TRUE on error */
 {
-  FILE *file;
-  int *array;
-  LPJfile *lpjfile;
-  if((file=fopen(filename,"r"))==NULL)
+  int cell;
+  Infile input;
+  if(openinputdata(&input,&config->max_firesize_filename,"maximum firesize","hectare",LPJ_SHORT,0.001,0,config))
+    return TRUE;
+  for(cell=0;cell<config->ngridcell;cell++)
   {
-    if(verb)
-      printfopenerr(filename);
-    return NULL;
+    if(readinputdata(&input,&grid[cell].max_firesize,&grid[cell].coord,cell+config->startgrid,&config->max_firesize_filename))
+    {
+      closeinput(&input);
+      return TRUE;
+    }
   }
-  lpjfile=parse_json(file,verb);
-  fclose(file);
-  if(lpjfile==NULL)
-    return NULL;
-  array=fscanvarintarray(lpjfile,size,key,verb);
-  closeconfig(lpjfile);
-  return array;
-} /* of 'getintarrayfromjson' */
+  closeinput(&input);
+  return FALSE;
+} /* of 'initmax_firesize' */
