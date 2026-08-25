@@ -3,7 +3,7 @@
 lpjsubmit \- Submit parallel SLURM job for LPJmL simulations
 .SH SYNOPSIS
 .B lpjsubmit
-[\-h] [\-class c] [\-group g] [\-partition p] [\-wtime time] [\-blocking n] [\-o output] [\-e error] [\-q] [\-nocheck] [\-norun] [\-dependency id] [-couple program] [-constraint c][[-option op=text] ...]  [-cmd prg] ntasks args ...
+[\-h] [\-class c] [\-group g] [\-partition p] [\-wtime time] [\-blocking n] [\-o output] [\-e error] [\-q] [\-nocheck] [\-norun] [\-dependency id] [-couple program] [-constraint c][[-option op=text] ...]  [-cmd prg] [-modules mods] [-container c.sif] ntasks args ...
 .SH DESCRIPTION
 Script creates SLURM job control file \fIslurm.jcf\fP and submits the job to the SLURM queue via
 .B
@@ -67,6 +67,12 @@ Execute program prg before lpjml is called.
 .TP
 \-couple program
 Start couple program in the background before starting LPJmL.
+.TP
+\-modules mods 
+Environment modules to load at script start via module load.
+.TP
+\-container c.sif
+Run LPJmL from an apptainer-based container in the image file c.sif. If run in a container, defaults to the containers path. Implies the norun flag.
 .TP
 ntasks
 Set the number of parallel MPI tasks.
