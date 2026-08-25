@@ -1,16 +1,31 @@
 Bootstrap: docker
-From: rockylinux/rockylinux:10.1
+From: rockylinux/rockylinux:{{ rocky_version }}
 Stage: build
 
 %files
     ./* /opt/lpjml/
     ./.git /opt/lpjml/
+
+
+%arguments
+    # Mirror from which to download rockylinux packages.
+    # Needs to be the URL up to the contentdir.
+    # The default is the official vault mirror, which is reliable, but slow.
+    # Alternatives:
+    # - https://mirror.netzwerge.de/rocky-vault
+    rocky_mirror="http://dl.rockylinux.org/vault/rocky"
+    # Keeping this constant is necessary for pinning the package versions
+    rocky_version=10.1
    
 %post
-    # netcdf is only available in the EPEL
-    dnf install -y epel-release
-    crb enable
-
+    # Unfortunately, rocky does only keep the latest version in their official repository
+    # This is for security reasons, since patches are not backported (https://forums.rockylinux.org/t/manually-downgrade-a-package/12291)
+    # But we don't care, because we want reliability.
+    export ROCKY_MIRROR={{ rocky_mirror }}
+    sed -e 's|^mirrorlist=https://mirrors\.rockylinux\.org/|#mirrorlist=https://mirrors\.rockylinux\.org/|' \
+        -e "s|#baseurl=http://dl.rockylinux.org/\$contentdir|baseurl=$ROCKY_MIRROR|" \
+        -i /etc/yum.repos.d/rocky*
+    
     # Install Intel OneAPI
     cat <<EOF > /etc/yum.repos.d/oneAPI.repo
 [oneAPI]
@@ -22,7 +37,7 @@ repo_gpgcheck=1
 gpgkey=https://yum.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB
 EOF
 
-    dnf install -y \
+    dnf install -y --releasever={{ rocky_version }} \
         intel-oneapi-mpi-devel-2021.18 \
         intel-oneapi-compiler-dpcpp-cpp-2025.3.0 \
         intel-oneapi-tcm-1.4 \
@@ -31,8 +46,12 @@ EOF
 
     source /opt/intel/oneapi/setvars.sh
 
+     # netcdf is only available in the EPEL
+    dnf install -y epel-release --releasever={{ rocky_version }}
+    crb enable
+
     # Install build dependencies and pin their versions
-        dnf install -y --releasever=10.1 \
+    dnf install -y --releasever={{ rocky_version }} \
         netcdf-devel-4.9.2 \
         expat-devel-2.7.1 \
         git \
@@ -57,7 +76,7 @@ EOF
     make install
 
     # Install infiband libraries
-    dnf install -y --releasever=10.1 \
+    dnf install -y --releasever={{ rocky_version }} \
         rdma-core-devel-57.0 \
         ucx-devel-1.18.1 \
         ucx-ib-1.18.1
@@ -84,8 +103,13 @@ EOF
     find /opt/intel/oneapi/common -type l -exec sh -c 'ln -fs $(readlink --canonicalize "{}") "{}"' \;
 
 Bootstrap: docker
-From: rockylinux/rockylinux:10.1
+From: rockylinux/rockylinux:{{ rocky_version }}
 Stage: final
+
+%arguments
+    # See previous stage
+    rocky_mirror="http://dl.rockylinux.org/vault/rocky"
+    rocky_version=10.1
 
 %labels
     org.label-schema.description Container to run the LPJmL dynamic vegetation model with Intel OneAPI.
@@ -124,10 +148,18 @@ Stage: final
     # reconvert to relative links to avoid ldconfig warnings
     find /opt/intel -type l -exec sh -c 'ln -fsr $(readlink --canonicalize "{}") "{}"' \;
 
-    dnf install -y epel-release
+    # Unfortunately, rocky does only keep the latest version in their official repository
+    # This is for security reasons, since patches are not backported (https://forums.rockylinux.org/t/manually-downgrade-a-package/12291)
+    # But we don't care, because we want reliability.
+    export ROCKY_MIRROR={{ rocky_mirror }}
+    sed -e 's|^mirrorlist=https://mirrors\.rockylinux\.org/|#mirrorlist=https://mirrors\.rockylinux\.org/|' \
+        -e "s|#baseurl=http://dl.rockylinux.org/\$contentdir|baseurl=$ROCKY_MIRROR|" \
+        -i /etc/yum.repos.d/rocky*
+
+     dnf install -y --releasever={{ rocky_version }} epel-release 
     crb enable
 
-    dnf install -y --releasever=10.1 \
+    dnf install -y --releasever={{ rocky_version }} \
         netcdf-4.9.2 \
         expat-2.7.1 \
         rdma-core-57.0 \

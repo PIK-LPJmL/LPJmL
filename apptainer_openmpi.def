@@ -1,18 +1,37 @@
 Bootstrap: docker
-From: rockylinux/rockylinux:10.1
+From: rockylinux/rockylinux:{{ rocky_version }}
 Stage: build
 
 %files
     ./* /opt/lpjml/
     ./.git /opt/lpjml/
 
+%arguments
+    # Mirror from which to download rockylinux packages.
+    # Needs to be the URL up to the contentdir.
+    # The default is the official vault mirror, which is reliable, but slow.
+    # Alternatives:
+    # - https://mirror.netzwerge.de/rocky-vault
+    rocky_mirror="http://dl.rockylinux.org/vault/rocky"
+    # Keeping this constant is necessary for pinning the package versions
+    rocky_version=10.1
+
 %post
+    export ROCKY_MIRROR={{ rocky_mirror }}
+
+    # Unfortunately, rocky does only keep the latest version in their official repository
+    # This is for security reasons, since patches are not backported (https://forums.rockylinux.org/t/manually-downgrade-a-package/12291)
+    # But we don't care, because we want reliability.
+    sed -e 's|^mirrorlist=https://mirrors\.rockylinux\.org/|#mirrorlist=https://mirrors\.rockylinux\.org/|' \
+        -e "s|#baseurl=http://dl.rockylinux.org/\$contentdir|baseurl=$ROCKY_MIRROR|" \
+        -i /etc/yum.repos.d/rocky*
+
     # netcdf is only available in the EPEL
-    dnf install -y epel-release
+    dnf install -y epel-release --releasever={{ rocky_version }}
     crb enable
 
     # Install build dependencies and pin their versions
-    dnf install -y --releasever=10.1 \
+    dnf install -y --releasever={{ rocky_version }} \
         netcdf-devel-4.9.2 \
         expat-devel-2.7.1 \
         gcc \
@@ -24,7 +43,7 @@ Stage: build
         openmpi-devel-5.0.2
 
     export PATH=/usr/lib64/openmpi/bin:$PATH
-
+ 
     # Build UDUNITS, because the UDUNITS-1 header files are not provided in the rpm package
     # See https://gitlab.pik-potsdam.de/lpjml/LPJmL_internal/-/work_items/415
     cd /usr/
@@ -43,7 +62,7 @@ Stage: build
     make install
 
     # Install infiband libraries
-    dnf install -y --releasever=10.1 \
+    dnf install -y --releasever={{ rocky_version }} \
         rdma-core-devel-57.0 \
         ucx-devel-1.18.1 \
         ucx-ib-1.18.1
@@ -59,8 +78,13 @@ Stage: build
     make all
 
 Bootstrap: docker
-From: rockylinux/rockylinux:10.1
+From: rockylinux/rockylinux:{{ rocky_version }}
 Stage: final
+
+%arguments
+    # See previous stage
+    rocky_mirror="http://dl.rockylinux.org/vault/rocky"
+    rocky_version=10.1
 
 %labels
     org.label-schema.description Container to run the LPJmL dynamic vegetation model with OpenMPI.
@@ -93,17 +117,22 @@ Stage: final
     export MANPATH=$LPJROOT/man:$MANPATH
 
 %post
+    export ROCKY_MIRROR={{ rocky_mirror }}
+    sed -e 's|^mirrorlist=https://mirrors\.rockylinux\.org/|#mirrorlist=https://mirrors\.rockylinux\.org/|' \
+        -e "s|#baseurl=http://dl.rockylinux.org/\$contentdir|baseurl=$ROCKY_MIRROR|" \
+        -i /etc/yum.repos.d/rocky*
+    
     # netcdf is only available in the EPEL
-    dnf install -y epel-release
+    dnf install -y --releasever={{ rocky_version }} epel-release
     crb enable
-    dnf install -y --releasever=10.1 \
+    dnf install -y --releasever={{ rocky_version }} \
         netcdf-4.9.2 \
         expat-2.7.1 \
         openmpi-5.0.2 \
         rdma-core-57.0 \
         ucx-1.18.1 \
         ucx-ib-1.18.1 \
-        gcc # We need the gcc compiler here, because LPJmL depends on its preprocessor to parse .cjson files
+        gcc # We need the gcc compiler here, because LPJmL depends on its preprocessor to parse .cjson files  
 
     export PATH=/usr/lib64/openmpi/bin:$PATH
 
