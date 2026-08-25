@@ -132,6 +132,7 @@
   "fertilizer_input" : "yes",           /* fertilizer input setting, options: "no" (crops only depend on N in soils and from deposition), "yes", "auto" (applies exact N demand required by managed vegetation directly to plants - removes any N stress) */
   "manure_input" : true,                /* enable manure input */
   "fix_fertilization" : false,          /* fertilizer and manure input setting, options: "false" (prescribed time/cell/cft specific input), "true" (global constant rates from lpjmlparam.cjson) */
+  "others_alias" : "annual others",     /* alias for deprecated "others" land-use type */
   "cft_temp" : "temperate cereals",     /* cft name (see pft.cjson) used in annual others in temperate regions (abs(lat)>30 deg) */
   "cft_tropic" : "maize",               /* cft name (see pft.cjson) used in annual others in tropical regions (abs(lat)<30 deg) */
   "grazing_others" : "default",         /* default grazing type for perennial others, options : "default", "mowing", "ext", "int", "livestock", "none" */

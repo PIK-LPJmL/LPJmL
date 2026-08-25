@@ -67,8 +67,27 @@ int *getcftmap(const Map *map,    /**< pointer to string array  */
     }
     if(!cftonly)
     {
-      cftmap[cft]=findstr(getmapitem(map,cft),grassland_names,NGRASS);
-      if(cftmap[cft]!=NOT_FOUND)
+      cftmap[cft]=findstr(getmapitem(map,cft),grassland_names,NGRASS+1);
+      if(cftmap[cft]==NGRASS)
+      {
+        if(config->others_alias==NULL)
+        {
+          if(isroot(*config))
+            fprintf(stderr,"WARNING010: No alias defined for \"%s\" land-use type.\n",grassland_names[NGRASS]);
+          cftmap[cft]=NOT_FOUND;
+        }
+        cftmap[cft]=findstr(config->others_alias,grassland_names,NGRASS);
+        if(cftmap[cft]!=NOT_FOUND)
+        {
+          fprintf(stderr,
+                  "WARNING011: Deprecated land-use type \"%s\" in map '%s', mapped to \"%s\".\n",
+                  grassland_names[NGRASS],name,config->others_alias);
+          cftmap[cft]+=ncft;
+          undef[cftmap[cft]]=FALSE;
+          continue;
+        }
+      } 
+      else if(cftmap[cft]!=NOT_FOUND)
       {
         cftmap[cft]+=ncft;
         undef[cftmap[cft]]=FALSE;

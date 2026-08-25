@@ -232,6 +232,7 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
   config->socket=NULL;
   config->climate=NULL;
   config->landuse=NULL;
+  config->others_alias=NULL;
   if (verbose>=VERB) puts("// I. type section");
   config->coupled_model=NULL;
   config->fail_on_balance=TRUE;
@@ -816,6 +817,18 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
 
   if(config->withlanduse!=NO_LANDUSE)
   {
+    if(iskeydefined(file,"others_alias"))
+    {
+      name=fscanstring(file,NULL,"others_alias",verbose);
+      if(name==NULL)
+        return TRUE;
+      config->others_alias=strdup(name);
+      if(config->others_alias==NULL)
+      {
+        printallocerr("others_alias");
+        return TRUE;
+      }
+    }
     config->landusemap=scancftmap(file,&config->landusemap_size,"landusemap",FALSE,TRUE,TRUE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
     if(config->landusemap_size==-1)
       return TRUE;

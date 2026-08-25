@@ -30,6 +30,7 @@ of `major.minor.patch` with
 
 - Land-use band `"fallow"` added.
 - Warning added if title cannot be found in the global attributes of input files.
+- String `"others_alias"` added in `lpjml_config.cjson` to define alias for deprecated `"others"` land-use type.
 
 ### Changed
 
@@ -51,6 +52,7 @@ The following land use map allows 2 different type of others in the input file:
 ```
 - Landuse related input files updated for 2 cell test case.
 - Preciptitation on urban area is going directly to runoff, N deposition is leached.
+- New landuse dataset includig urban, fallow, annual others and perennial others areas used.
 
 ### Fixed
 

@@ -252,6 +252,7 @@ struct config
   MPI_Comm comm; /**< MPI communicator */
   int offset;
 #endif
+  char *others_alias;     /**< alias for deprecated "others" land-use type */
   char *write_restart_filename; /**< filename of restart file */
   char *checkpoint_restart_filename; /**< filename of checkpoint restart file */
   Bool ischeckpoint;      /**< run from checkpoint file ? (TRUE/FALSE) */
