@@ -380,7 +380,7 @@ static Cell *newgrid2(Config *config,          /* Pointer to LPJ configuration *
       }
       else
       {
-        setseed(grid[i].seed,config->seed_start+(i+config->startgrid)*36363);
+        setseed(grid[i].seed,config->seed_start+((unsigned int)i+config->startgrid)*36363);
         grid[i].skip=FALSE;
         grid[i].standlist=newlist(0);
         checkptr(grid[i].standlist);

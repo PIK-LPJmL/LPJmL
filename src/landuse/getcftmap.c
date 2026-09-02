@@ -20,11 +20,11 @@
 
 char *fallow_names[1]={"fallow"};
 
-int *getcftmap(const Map *map,    /**< pointer to string array  */
+int *getcftmap(const Map *map,      /**< pointer to string array  */
                const char *name,    /**< name or filename for map */
                Bool cftonly,        /**< scan only crop PFTs */
                Bool isfallow,       /**< include fallow */
-               Bool urban,
+               Bool urban,          /**< include urban stand */
                int npft,            /**< number of natural PFTs */
                int ncft,            /**< number of crop PFTs */
                const Config *config /**< LPJ configuration */
@@ -90,7 +90,7 @@ int *getcftmap(const Map *map,    /**< pointer to string array  */
             continue;
           }
         }
-      } 
+      }
       else if(cftmap[cft]!=NOT_FOUND)
       {
         cftmap[cft]+=ncft;
