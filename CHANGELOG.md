@@ -32,6 +32,10 @@ of `major.minor.patch` with
 - Udunits calls changed to version 2 API, old version is no longer supported (issue #415).
 - Calls to udunits functions in `getvar_netcdf.c` and `input_netcdf.c` replaced by call to new function `convertunits`.
 
+### Fixed
+
+- Typecast to unsigend int added to call of `setseed()` in `newgrid.c` to avoid signed int overflow.
+
 
 ## [6.1.9] - 2026-09-01
 

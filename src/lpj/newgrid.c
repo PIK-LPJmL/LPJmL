@@ -457,7 +457,7 @@ static Cell *newgrid2(Config *config,          /* Pointer to LPJ configuration *
         return NULL;
       }
       if(!config->ischeckpoint && config->new_seed)
-        setseed(grid[i].seed,config->seed_start+(i+config->startgrid)*36363);
+        setseed(grid[i].seed,config->seed_start+((unsigned int)i+config->startgrid)*36363);
       if(!grid[i].skip)
       {
         if(check_stand_fracs(grid+i,grid[i].lakefrac+grid[i].ml.reservoirfrac,FALSE))
