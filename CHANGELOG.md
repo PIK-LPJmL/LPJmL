@@ -37,7 +37,7 @@ of `major.minor.patch` with
 ### Removed
 
 - Untested compilation flag `-DNRECOVERY_COST` and corresponding code removed.
-- Parameter `""fnpp_nrecovery"` removed from `pft.cjson`.
+- Parameter `"fnpp_nrecovery"` removed from `pft.cjson`.
 - Unused file `readco2.c` removed.
 
 
