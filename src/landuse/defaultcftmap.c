@@ -60,7 +60,7 @@ int *defaultcftmap(int *size,           /**< size of CFT map array */
         fprintf(stderr,",\"%s\"",grassland_names[cft]);
       for(cft=0;cft<NBIOMASSTYPE;cft++)
         fprintf(stderr,",\"%s\"",biomass_names[cft]);
-      for(cft=0;cft<config->nwft;cft++)
+      for(cft=0;cft<config->nwptype;cft++)
         fprintf(stderr,",\"%s\"",woodplantation_names[cft]);
       if(urban)
         fprintf(stderr,",\"%s\"",urban_name);
