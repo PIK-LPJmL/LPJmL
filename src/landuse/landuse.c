@@ -748,7 +748,7 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
               else
               {
                 grid[cell].ml.landfrac[i].ag_tree[config->landusemap[j]-ncft-NGRASS-NBIOMASSTYPE-config->nwptype]+=data[count++];
-                grid[cell].ml.irrig_system[i].ag_tree[config->landusemap[j]-ncft-NGRASS-NBIOMASSTYPE-config->nwptype]=p;
+                grid[cell].ml.irrig_system->ag_tree[config->landusemap[j]-ncft-NGRASS-NBIOMASSTYPE-config->nwptype]=p;
               }
             }
             else
