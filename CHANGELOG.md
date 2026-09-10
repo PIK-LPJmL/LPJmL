@@ -21,10 +21,12 @@ of `major.minor.patch` with
 ## [Unreleased]
 
 
+## [6.1.10] - 2026-09-10
+
 ### Contributors
 
 - author: Werner von Bloh (bloh@pik-potsdam.de)
-- code review: Maik Billing (billing@pik-potsdam.de)
+- code review: Maik Billing (billing@pik-potsdam.de), Sibyll Schaphoff (sibylls@pik-potsdam.de)
 
 ### Added
 
