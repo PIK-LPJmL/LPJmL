@@ -137,8 +137,8 @@ extern void closeclimatefile(Climatefile *,Bool);
 extern Bool readclimate(Climatefile *,Real *,Real,Real,const Cell *,int,int,
                         const Config *);
 extern Bool checkvalidclimate(Climate *,Cell *,Config *);
-extern void radiation(Real *, Real *,Real *,Real,int,Dailyclimate *,Real,const Config *);
-extern Bool readtracegas(Tracedata *,const Filename *,Config *);
+extern Bool readtracegas(Tracedata *,const Filename *,Bool,int,Config *);
+extern void radiation(Real *, Real *,Real *,Real,int,Dailyclimate *,Real,int);
 extern void interpolate_climate(Climate *, int, Real);
 extern void addanomaly_climate(Climate *, int);
 extern Real *readdata(Climatefile *,Real *data,const Cell *,const char *,int,const Config *);

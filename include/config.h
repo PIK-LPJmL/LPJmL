@@ -229,6 +229,8 @@ struct config
   int fix_landuse_year;         /**< year at which land use is fixed */
   Bool fix_co2;                 /**< fix CO2 after specified year */
   int fix_co2_year;             /**< year at which CO2 is fixed */
+  Bool fix_ch4;                 /**< fix CH4 after specified year */
+  int fix_ch4_year;             /**< year at which CH4 is fixed */
   Bool iscotton;                /**< cotton present in PFT parameter file */
   Bool landfrac_from_file;      /**< land fraction read from file (TRUE/FALSE) */
   Bool residues_fire;           /**< use parameters for agricultural fires */

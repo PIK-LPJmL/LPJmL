@@ -48,6 +48,7 @@ int iterate(Outputfile *output, /**< Output file data */
 {
   Real co2, ch4, pch4;
   int year,startyear,firstspinupyear,spinup_year,climate_year,year_co2,index,data_index,rnd_year,depos_year;
+  int year_ch4;
 #ifdef USE_TIMING
   double t;
 #endif
@@ -122,7 +123,11 @@ int iterate(Outputfile *output, /**< Output file data */
       year_co2+=config->time_shift; //CLIMBER's year zero= year 2000
     if(config->with_methane && config->with_dynamic_ch4==PRESCRIBED_CH4)
     {
-      if(getch4(input.climate,&ch4,year_co2,config)) /* get atmospheric CH4 concentration */
+      if(config->fix_ch4 && year>config->fix_ch4_year)
+        year_ch4=config->fix_ch4_year;
+      else
+        year_ch4=year;
+      if(getch4(input.climate,&ch4,year_ch4,config)) /* get atmospheric CH4 concentration */
       {
         if(isroot(*config))
           fprintf(stderr,"ERROR015: Invalid year %d in getch4().\n",year);

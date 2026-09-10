@@ -178,6 +178,7 @@ extern void fprinttime(FILE *,int);
 extern Bool readrealvec(FILE *,Real *,Real,Real,size_t,Bool,Type);
 extern Bool readfloatvec(FILE *,float *,float,size_t,Bool,Type);
 extern Bool readintvec(FILE *,int *,size_t,Bool,Type);
+extern Bool readshortvec(FILE *,short *,size_t,Bool,Type);
 extern Bool readuintvec(FILE *,unsigned int *,size_t,Bool,Type);
 extern Bool readfilename(LPJfile *,Filename *,const char *,const char *,Bool,Bool,Bool,Verbosity);
 extern void freefilename(Filename *);
