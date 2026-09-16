@@ -24,8 +24,8 @@ int main(int argc,char **argv)
   Header header;
   Metadata metadata;;
   Bool swap,istail,ismeta=FALSE,isjson=FALSE;
-  int version,year,index,idata,i,format;
-  long long size,ldata,filesize;
+  int version,year,index,idata,format;
+  long long size,ldata,filesize,i;
   short sdata;
   Byte bdata;
   String id;
