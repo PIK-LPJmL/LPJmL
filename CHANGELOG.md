@@ -21,6 +21,16 @@ of `major.minor.patch` with
 ## [Unreleased]
 
 
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de), Stephen Wirth(wirth@pik-potsdam.de)
+- code review:
+
+### Fixed
+
+- if first year in the climate data set is less than first simulation year in the lpjml configuration  the stored climate was not correctly deallocated and pointer to climate data not reset correctly. This has been fixed now.
+
+
 ## [6.1.10] - 2026-09-10
 
 ### Contributors
