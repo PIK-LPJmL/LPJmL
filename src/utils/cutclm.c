@@ -167,7 +167,7 @@ int main(int argc,char **argv)
     header.nyear=year-header.firstyear+1;
   else
   {
-    if(fseek(file,size*(year-header.firstyear)*header.nbands*header.nstep*header.ncell,SEEK_CUR))
+    if(fseek(file,size*(year-header.firstyear)*(long long)header.nbands*header.nstep*header.ncell,SEEK_CUR))
     {
       fprintf(stderr,"Error seeking in '%s' to year %d.\n",argv[index+1],year);
       fclose(file);
@@ -184,7 +184,7 @@ int main(int argc,char **argv)
   switch(size)
   {
     case 1:
-      for(i=0;i<header.nyear*header.nbands*header.nstep*header.ncell;i++)
+      for(i=0;i<(long long)header.nyear*header.nbands*header.nstep*header.ncell;i++)
       {
         if(fread(&bdata,1,1,file)!=1)
         {
@@ -199,7 +199,7 @@ int main(int argc,char **argv)
       }
       break;
     case 2:
-      for(i=0;i<header.nyear*header.nbands*header.nstep*header.ncell;i++)
+      for(i=0;i<(long long)header.nyear*header.nbands*header.nstep*header.ncell;i++)
       {
         if(freadshort(&sdata,1,swap,file)!=1)
         {
@@ -214,7 +214,7 @@ int main(int argc,char **argv)
       }
       break;
     case 4:
-      for(i=0;i<header.nyear*header.nbands*header.nstep*header.ncell;i++)
+      for(i=0;i<(long long)header.nyear*header.nbands*header.nstep*header.ncell;i++)
       {
         if(freadint(&idata,1,swap,file)!=1)
         {
@@ -229,7 +229,7 @@ int main(int argc,char **argv)
       }
       break;
     case 8:
-      for(i=0;i<header.nyear*header.nbands*header.nstep*header.ncell;i++)
+      for(i=0;i<(long long)header.nyear*header.nbands*header.nstep*header.ncell;i++)
       {
         if(freadlong(&ldata,1,swap,file)!=1)
         {
