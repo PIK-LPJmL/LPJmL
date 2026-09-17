@@ -216,7 +216,6 @@ make install
 ---
 
 ## Building the apptainer container
---------------------------------
 
 LPJmL is also distributed as an [apptainer container](https://apptainer.org/). 
 These container can be run on HPC infrastructure without installing additional dependencies
@@ -246,13 +245,13 @@ apptainer build --build-arg rocky_mirror=http://dl.rockylinux.org/vault/rocky lp
 If you run LPJmL from within the container, make sure all paths LPJmL requires are writable from within the container and, if necessary, bind mount them. You can check if this is the case using `lpjcheck`:
 
 ```
-apptainer run lpjml_container.sif lpjcheck lpjml_config.cjson
+apptainer exec lpjml_container.sif lpjcheck lpjml_config.cjson
 ```
 
-For more information on running the container, you can also run:
+For more information on how to start a parallel run with the container, you can also run:
 
 ```
-apptainer help lpjml_container.sif
+apptainer run-help lpjml_container.sif
 ```
 
 ---
