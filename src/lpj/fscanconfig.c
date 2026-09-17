@@ -1052,6 +1052,13 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
   }
   if (config->with_methane && config->with_dynamic_ch4==PRESCRIBED_CH4)
   {
+    config->fix_ch4=FALSE;
+    if(fscanbool(file,&config->fix_ch4,"fix_ch4",!config->pedantic,verbose))
+      return TRUE;
+    if(config->fix_ch4)
+    {
+      fscanint2(file,&config->fix_ch4_year,"fix_ch4_year");
+    }
     if (readclimatefilename(input, &config->ch4_filename, "ch4",def,TRUE,TRUE,TRUE,config))
     {
       if (verbose)

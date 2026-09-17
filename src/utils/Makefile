@@ -117,61 +117,61 @@ $(OBJS): $(HDRS)
 	$(CC) $(CFLAGS) -I$(INC) -c $*.c
 
 country2cdf.$O: country2cdf.c
-	$(CC) $(CFLAGS) -I$(INC) $(NETCDF_INC) -c country2cdf.c
+	$(CC) $(CFLAGS) -I$(INC) -c country2cdf.c
 
 $(BIN)/country2cdf$E: country2cdf.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/country2cdf$E country2cdf.$O $(LPJLIBS) $(LIBS)
 
 cdf2bin.$O: cdf2bin.c
-	$(CC) $(CFLAGS) -I$(INC) $(NETCDF_INC) -c cdf2bin.c
+	$(CC) $(CFLAGS) -I$(INC) -c cdf2bin.c
 
 $(BIN)/cdf2bin$E: cdf2bin.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/cdf2bin$E cdf2bin.$O $(LPJLIBS) $(LIBS)
 
 reservoir2cdf.$O: reservoir2cdf.c
-	$(CC) $(CFLAGS) -I$(INC) $(NETCDF_INC) -c reservoir2cdf.c
+	$(CC) $(CFLAGS) -I$(INC) -c reservoir2cdf.c
 
 $(BIN)/reservoir2cdf$E: reservoir2cdf.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/reservoir2cdf$E reservoir2cdf.$O $(LPJLIBS) $(LIBS)
 
 bin2cdf.$O: bin2cdf.c
-	$(CC) $(CFLAGS) -I$(INC) $(NETCDF_INC) -c bin2cdf.c
+	$(CC) $(CFLAGS) -I$(INC) -c bin2cdf.c
 
 $(BIN)/bin2cdf$E: bin2cdf.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/bin2cdf$E bin2cdf.$O $(LPJLIBS) $(LIBS)
 
 drainage2cdf.$O: drainage2cdf.c
-	$(CC) $(CFLAGS) -I$(INC) $(NETCDF_INC) -c drainage2cdf.c
+	$(CC) $(CFLAGS) -I$(INC) -c drainage2cdf.c
 
 $(BIN)/drainage2cdf$E: drainage2cdf.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/drainage2cdf$E drainage2cdf.$O $(LPJLIBS) $(LIBS)
 
 cdf2clm.$O: cdf2clm.c
-	$(CC) $(CFLAGS) -I$(INC) $(NETCDF_INC) -c cdf2clm.c
+	$(CC) $(CFLAGS) -I$(INC) -c cdf2clm.c
 
 $(BIN)/cdf2clm$E: cdf2clm.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/cdf2clm$E cdf2clm.$O $(LPJLIBS) $(LIBS)
 
 clm2cdf.$O: clm2cdf.c
-	$(CC) $(CFLAGS) -I$(INC) $(NETCDF_INC) -c clm2cdf.c
+	$(CC) $(CFLAGS) -I$(INC) -c clm2cdf.c
 
 $(BIN)/clm2cdf$E: clm2cdf.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/clm2cdf$E clm2cdf.$O $(LPJLIBS) $(LIBS)
 
 cdf2soil.$O: cdf2soil.c
-	$(CC) $(CFLAGS) -I$(INC) $(NETCDF_INC) -c cdf2soil.c
+	$(CC) $(CFLAGS) -I$(INC) -c cdf2soil.c
 
 $(BIN)/cdf2soil$E: cdf2soil.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/cdf2soil$E cdf2soil.$O $(LPJLIBS) $(LIBS)
 
 cdf2grid.$O: cdf2grid.c
-	$(CC) $(CFLAGS) -I$(INC) $(NETCDF_INC) -c cdf2grid.c
+	$(CC) $(CFLAGS) -I$(INC) -c cdf2grid.c
 
 $(BIN)/cdf2grid$E: cdf2grid.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/cdf2grid$E cdf2grid.$O $(LPJLIBS) $(LIBS)
 
 cdf2coord.$O: cdf2coord.c
-	$(CC) $(CFLAGS) -I$(INC) $(NETCDF_INC) -c cdf2coord.c
+	$(CC) $(CFLAGS) -I$(INC) -c cdf2coord.c
 
 $(BIN)/cdf2coord$E: cdf2coord.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/cdf2coord$E cdf2coord.$O $(LPJLIBS) $(LIBS)

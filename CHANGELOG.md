@@ -37,6 +37,26 @@ of `major.minor.patch` with
 - Typecast to unsigend int added to call of `setseed()` in `newgrid.c` to avoid signed int overflow.
 
 
+## [6.1.10] - 2026-09-10
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Maik Billing (billing@pik-potsdam.de), Sibyll Schaphoff (sibylls@pik-potsdam.de)
+
+### Added
+
+- Flag `"fix_ch4"` and `"fix_ch4_year"` added to specify whether atmospheric CH4 should be fixed for a specified year.
+- Operator `short` added to utility `mathclm` to convert data to short.
+- Option `-map` added to utility `mathclm` to set name of map read from metafile.
+
+### Removed
+
+- Untested compilation flag `-DNRECOVERY_COST` and corresponding code removed.
+- Parameter `"fnpp_nrecovery"` removed from `pft.cjson`.
+- Unused file `readco2.c` removed.
+
+
 ## [6.1.9] - 2026-09-01
 
 ### Contributors
