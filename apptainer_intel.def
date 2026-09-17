@@ -87,8 +87,9 @@ EOF
     git clean -fdx
     git rev-parse HEAD > CURRENT_GIT_REV
     
-    # Remove PIK specific paths in the example input file
-    sed -i 's/"inpath" : "\/p\/projects\/lpjml\/inputs\/public_standard"/"inpath" : null/g' lpjml_config.cjson
+    # Remove PIK specific absolute paths in the example input file
+    sed -i 's/"\/.*\/\([^\/"]*\)"/"REPLACE_PATH\/\1"/g' *.cjson
+    sed -i 's/"inpath" : "REPLACE_PATH\/.*"/"inpath" : null/g' lpjml_config.cjson
 
     # Build LPJmL
     ./configure.sh
@@ -125,7 +126,7 @@ Stage: final
     /opt/lpjml/VERSION /opt/lpjml/
     /opt/lpjml/REFERENCES /opt/lpjml/
     /opt/lpjml/COPYRIGHT /opt/lpjml/
-    /opt/lpjml/LICENSE /opt/lpjml/
+    /opt/lpjml/LICENSE.md /opt/lpjml/
     /opt/lpjml/CURRENT_GIT_REV /opt/lpjml/
     /opt/lpjml/*.cjson /opt/lpjml/
     /opt/lpjml/par /opt/lpjml/
