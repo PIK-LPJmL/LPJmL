@@ -21,6 +21,19 @@ of `major.minor.patch` with
 ## [Unreleased]
 
 
+## [6.1.11] - 2026-09-21
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de), Stephen Wirth(wirth@pik-potsdam.de)
+- code review: Stephen Wirth(wirth@pik-potsda.de), Christoph Müller (cmueller@pik-potdam.de)
+
+### Fixed
+
+- If first year in the climate data set is less than first simulation year in the lpjml configuration  the stored climate was not correctly deallocated and pointer to climate data not reset correctly. This has been fixed now.
+- Handling of large clm files (`header.nyear*header.nbands*header.nstep*header.ncell>INT_MAX`) corrected in utility `cutclm`.
+- List of files in `Makefile` corrected for `make tar` and `make zipfile`.
+
 ## [6.1.10] - 2026-09-10
 
 ### Contributors

@@ -177,7 +177,7 @@ int iterate(Outputfile *output, /**< Output file data */
     }
     else
     {
-      if(config->storeclimate && !config->isanomaly && year==config->firstyear && config->nspinup)
+      if(config->storeclimate && !config->isanomaly && year==input.climate->firstyear && config->nspinup)
       {
         /* restore climate data pointers to initial data */
         input.climate->data[0]=data_save;
