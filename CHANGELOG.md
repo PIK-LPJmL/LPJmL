@@ -61,6 +61,39 @@ The following land use map allows 2 different type of others in the input file:
 - Urban land-use change handling corrected in `landusechange.c`.
 
 
+## [6.1.11] - 2026-09-21
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de), Stephen Wirth(wirth@pik-potsdam.de)
+- code review: Stephen Wirth(wirth@pik-potsda.de), Christoph Müller (cmueller@pik-potdam.de)
+
+### Fixed
+
+- If first year in the climate data set is less than first simulation year in the lpjml configuration  the stored climate was not correctly deallocated and pointer to climate data not reset correctly. This has been fixed now.
+- Handling of large clm files (`header.nyear*header.nbands*header.nstep*header.ncell>INT_MAX`) corrected in utility `cutclm`.
+- List of files in `Makefile` corrected for `make tar` and `make zipfile`.
+
+## [6.1.10] - 2026-09-10
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Maik Billing (billing@pik-potsdam.de), Sibyll Schaphoff (sibylls@pik-potsdam.de)
+
+### Added
+
+- Flag `"fix_ch4"` and `"fix_ch4_year"` added to specify whether atmospheric CH4 should be fixed for a specified year.
+- Operator `short` added to utility `mathclm` to convert data to short.
+- Option `-map` added to utility `mathclm` to set name of map read from metafile.
+
+### Removed
+
+- Untested compilation flag `-DNRECOVERY_COST` and corresponding code removed.
+- Parameter `"fnpp_nrecovery"` removed from `pft.cjson`.
+- Unused file `readco2.c` removed.
+
+
 ## [6.1.9] - 2026-09-01
 
 ### Contributors

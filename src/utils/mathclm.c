@@ -15,7 +15,7 @@
 #include "lpj.h"
 #include <sys/stat.h>
 
-#define USAGE "Usage: %s [-v] [-f] [-longheader] [-raw] [-metafile] [-json] [-type {byte|short|int|float|double}] {add|sub|mul|div|avg|max|min|repl|float|int|sum|tsum|tmean} infile1.clm [{infile2.clm|value}] outfile.clm\n"
+#define USAGE "Usage: %s [-v] [-f] [-longheader] [-raw] [-metafile] [-map name] [-json] [-type {byte|short|int|float|double}] {add|sub|mul|div|avg|max|min|repl|float|int|short|sum|tsum|tmean} infile1.clm [{infile2.clm|value}] outfile.clm\n"
 
 #define freedata() { if(in1!=NULL) fclose(in1); if(in2!=NULL) fclose(in2); if(out!=NULL) fclose(out); freemetadata(&metadata1); free(grid_name.name); free(data1); free(data2); free(data3); free(idata1); free(idata2); free(idata3); }
 
@@ -30,6 +30,7 @@ int main(int argc,char **argv)
   String id;
   float *data1=NULL,*data2=NULL,*data3=NULL;
   int *idata1=NULL,*idata2=NULL,*idata3=NULL;
+  short *sdata1=NULL;
   float value,sum;
   int iarg,ivalue,setversion;
   char *endptr;
@@ -44,8 +45,9 @@ int main(int argc,char **argv)
   int index,format;
   int *cell_index,*cell_index2;
   char *out_name;
+  char *map_name=NULL;
   Bool isvalue=FALSE,intvalue,isint=FALSE,ismeta,israw,isjson,isforce;
-  enum {ADD,SUB,MUL,DIV,AVG,MAX,MIN,REPL,FLOAT,INT,SUM,TSUM,TMEAN} op;
+  enum {ADD,SUB,MUL,DIV,AVG,MAX,MIN,REPL,FLOAT,INT,SHORT,SUM,TSUM,TMEAN} op;
   FILE *in1=NULL,*in2=NULL,*out=NULL;
   struct stat filestat;
   char c;
@@ -56,8 +58,6 @@ int main(int argc,char **argv)
   progname=strippath(argv[0]);
   grid_name.name=NULL;
   grid_name2.name=NULL;
-  initmetadata(&metadata1,NULL);
-  initmetadata(&metadata2,NULL);
   for(iarg=1;iarg<argc;iarg++)
     if(argv[iarg][0]=='-')
     {
@@ -96,6 +96,16 @@ int main(int argc,char **argv)
         }
         type=(Type)index;
       }
+      else if(!strcmp(argv[iarg],"-map"))
+      {
+        if(argc-1==iarg)
+        {
+          fprintf(stderr,"Argument missing for option '-map'.\n"
+                  USAGE,progname);
+          return EXIT_FAILURE;
+        }
+        map_name=argv[++iarg];
+      }
       else
       {
         fprintf(stderr,"Invalid option '%s'.\n",argv[iarg]);
@@ -111,6 +121,8 @@ int main(int argc,char **argv)
             USAGE,progname);
     return EXIT_FAILURE;
   }
+  initmetadata(&metadata1,map_name);
+  initmetadata(&metadata2,map_name);
   if(!strcmp(argv[iarg],"add"))
     op=ADD;
   else if(!strcmp(argv[iarg],"sub"))
@@ -131,6 +143,8 @@ int main(int argc,char **argv)
     op=FLOAT;
   else if(!strcmp(argv[iarg],"int"))
     op=INT;
+  else if(!strcmp(argv[iarg],"short"))
+    op=SHORT;
   else if(!strcmp(argv[iarg],"sum"))
     op=SUM;
   else if(!strcmp(argv[iarg],"tsum"))
@@ -143,7 +157,7 @@ int main(int argc,char **argv)
     fprintf(stderr,USAGE,progname);
     return EXIT_FAILURE;
   }
-  if(op!=FLOAT && op!=INT && op!=SUM && op!=TMEAN && op!=TSUM && argc<iarg+4)
+  if(op!=FLOAT && op!=INT && op!=SHORT && op!=SUM && op!=TMEAN && op!=TSUM && argc<iarg+4)
   {
     fprintf(stderr,"Missing argument(s).\n"
             USAGE,progname);
@@ -221,7 +235,7 @@ int main(int argc,char **argv)
         fprintf(stderr,"Warning: File size of '%s' does not match nbands*nstep*ncell*nyear.\n",argv[iarg+1]);
     }
   }
-  if(op!=FLOAT && op!=INT && op!=SUM && op!=TSUM && op!=TMEAN)
+  if(op!=FLOAT && op!=INT && op!=SHORT && op!=SUM && op!=TSUM && op!=TMEAN)
   {
     value=(float)strtod(argv[iarg+2],&endptr);
     if(op!=REPL && *endptr=='\0')
@@ -405,6 +419,11 @@ int main(int argc,char **argv)
     idata1=newvec(int,header1.nbands*header1.nstep);
     checkptr(idata1);
   }
+  else if(op==SHORT)
+  {
+    sdata1=newvec(short,header1.nbands*header1.nstep);
+    check(sdata1);
+  }
   else if(op==FLOAT)
   {
     data1=newvec(float,header1.nbands*header1.nstep);
@@ -447,7 +466,7 @@ int main(int argc,char **argv)
       checkptr(data1);
     }
   }
-  out_name=argv[iarg+((op==FLOAT || op==INT || op==SUM || op==TSUM || op==TMEAN) ? 2 : 3)];
+  out_name=argv[iarg+((op==FLOAT || op==INT || op==SHORT || op==SUM || op==TSUM || op==TMEAN) ? 2 : 3)];
   if(!isforce)
   {
     if(!stat(out_name,&filestat))
@@ -472,6 +491,11 @@ int main(int argc,char **argv)
   if(op==INT)
   {
     header3.datatype=LPJ_INT;
+    header3.scalar=header1.scalar;
+  }
+  else if(op==SHORT)
+  {
+    header3.datatype=LPJ_SHORT;
     header3.scalar=header1.scalar;
   }
   else if(op==FLOAT)
@@ -533,7 +557,7 @@ int main(int argc,char **argv)
       return EXIT_FAILURE;
     }
     fwrite(cell_index,sizeof(int),header1.ncell,out);
-    if(op!=FLOAT && op!=INT && !isvalue)
+    if(op!=FLOAT && op!=INT && op!=SHORT && !isvalue)
     {
       cell_index2=newvec(int,header1.ncell);
       if(cell_index2==NULL)
@@ -604,6 +628,25 @@ int main(int argc,char **argv)
           fprintf(stderr,"Error writing '%s' in year %d.\n",
                   argv[iarg+2],yr+header1.firstyear);
           freedata();
+          return EXIT_FAILURE;
+        }
+      }
+  }
+  else if(op==SHORT)
+  {
+    for(yr=0;yr<header1.nyear;yr++)
+      for(cell=0;cell<header1.ncell;cell++)
+      {
+        if(readshortvec(in1,sdata1,header1.nbands*header1.nstep,swap1,header1.datatype))
+        {
+          fprintf(stderr,"Unexpected end of file in '%s' in year %d.\n",
+                  argv[iarg+1],yr+header1.firstyear);
+          return EXIT_FAILURE;
+        }
+        if(fwrite(sdata1,sizeof(short),header1.nbands*header1.nstep,out)!=header1.nbands)
+        {
+          fprintf(stderr,"Error writing '%s' in year %d.\n",
+                  argv[iarg+2],yr+header1.firstyear);
           return EXIT_FAILURE;
         }
       }
@@ -862,7 +905,7 @@ int main(int argc,char **argv)
                 for(k=0;k<header1.nbands*header1.nstep;k++)
                   idata3[k]=idata1[k];
               break;
-            case FLOAT: case INT:
+            case FLOAT: case INT: case SHORT:
               break;
             default:
               break;
@@ -976,7 +1019,7 @@ int main(int argc,char **argv)
                 for(k=0;k<header1.nbands*header1.nstep;k++)
                   data3[k]=data1[k];
               break;
-            case FLOAT: case INT:
+            case FLOAT: case INT: case SHORT:
               break;
             default:
               break;
@@ -999,6 +1042,7 @@ int main(int argc,char **argv)
   free(data2);
   free(data3);
   free(idata1);
+  free(sdata1);
   free(idata2);
   free(idata3);
   if(ismeta || isjson)

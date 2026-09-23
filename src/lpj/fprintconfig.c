@@ -363,7 +363,14 @@ void fprintconfig(FILE *file,          /**< File pointer to text output file */
   if(config->with_methane)
   {
     if (config->with_dynamic_ch4==PRESCRIBED_CH4)
+    {
       len=printsim(file,len,&count,"prescribed CH4");
+      if(config->fix_ch4)
+      {
+        snprintf(s,STRING_LEN,"fix CH4 after year %d",config->fix_ch4_year);
+        len=printsim(file,len,&count,s);
+      }
+    }
     else if (config->with_dynamic_ch4==FIXED_CH4)
     {
       len=fputstring(file,len,", ",78);
