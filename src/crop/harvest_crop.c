@@ -47,6 +47,8 @@ void harvest_crop(Output *output,      /**< Output data */
     index=pft->par->id-npft+data->irrigation*nirrig;
   if(config->residue_treatment<READ_RESIDUE_DATA)
     res_onfield = config->residue_treatment==FIXED_RESIDUE_REMOVE ? param.residues_in_soil : 1 ;
+  else if(stand->type->landusetype==OTHERS_ANNUAL)
+    res_onfield=stand->cell->ml.residue_on_field[data->irrigation].others_annual;
   else
     res_onfield=stand->cell->ml.residue_on_field[data->irrigation].crop[pft->par->id-npft];
 
