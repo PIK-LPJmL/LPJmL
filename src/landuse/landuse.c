@@ -745,10 +745,14 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
                 grid[cell].ml.landfrac[i].woodplantation+=data[count++];
                 grid[cell].ml.irrig_system->woodplantation=p;
               }
-              else
+              else if(config->landusemap[j]<ncft+NGRASS+NBIOMASSTYPE+config->nwptype+config->nagtree)
               {
                 grid[cell].ml.landfrac[i].ag_tree[config->landusemap[j]-ncft-NGRASS-NBIOMASSTYPE-config->nwptype]+=data[count++];
                 grid[cell].ml.irrig_system->ag_tree[config->landusemap[j]-ncft-NGRASS-NBIOMASSTYPE-config->nwptype]=p;
+              }
+              else
+              {
+                grid[cell].ml.landfrac[i].urban+=data[count++];
               }
             }
             else

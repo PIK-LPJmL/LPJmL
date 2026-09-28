@@ -320,6 +320,7 @@ ID                               Fmt                        filename
     { "id" : "terr_area",        "file" : { "name" : "output/terr_area" }},
     { "id" : "land_area",        "file" : { "name" : "output/land_area" }},
     { "id" : "lake_area",        "file" : { "name" : "output/lake_area" }},
+    { "id" : "urban_area",       "file" : { "name" : "output/urban_area" }},
     { "id" : "fpc",              "file" : { "name" : "output/fpc"}},
     { "id" : "wpc",              "file" : { "name" : "output/wpc"}},
     { "id" : "albedo",           "file" : { "name" : "output/malbedo"}},
