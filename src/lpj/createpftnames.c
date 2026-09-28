@@ -167,6 +167,7 @@ char **createpftnames(int index,           /**< output index */
     case PFT_AGTOP_LITTERC:
       if(addpfts(pftnames,&incr,FALSE,0,config->pftpar,npft+ncft))
         return NULL;
+      break;
     case WFT_VEGC:
       incr=0;
       for (j=0;j<npft;j++)
