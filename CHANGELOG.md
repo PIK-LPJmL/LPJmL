@@ -35,6 +35,9 @@ of `major.minor.patch` with
 ### Fixed
 
 - Typecast to unsigend int added to call of `setseed()` in `newgrid.c` to avoid signed int overflow.
+- Misplaced `free(climate))` removed from `initclimate.c`.
+- Missing `break` for `PFT_AGTOP_LITTER` case added in `createpftnames.c`.
+- Missing `managapar.h` added to tar/zipfile in `Makefile`.
 
 ## [6.1.11] - 2026-09-21
 
