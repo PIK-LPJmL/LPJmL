@@ -56,7 +56,7 @@ EOF
         which \
         git \
         make \
-        cmake \
+        cmake
 
     # Build UDUNITS, because the UDUNITS-1 header files are not provided in the rpm package
     # See https://gitlab.pik-potsdam.de/lpjml/LPJmL_internal/-/work_items/415
@@ -133,9 +133,9 @@ Stage: final
 
     # Runtime dependencies
     /usr/lib/libudunits2* /usr/lib/
-    /usr/udunits-2.2.28/COPYRIGHT /user/share/licenses/udunits/COPYRIGHT
+    /usr/udunits-2.2.28/COPYRIGHT /usr/share/licenses/udunits/COPYRIGHT
     /opt/json-c/build/libjson-c* /usr/lib64/
-    /opt/json-c/COPYING /user/share/licenses/json-c/COPYING
+    /opt/json-c/COPYING /usr/share/licenses/json-c/COPYING
 
     # Intel OneAPI
     /opt/intel/oneapi/umf /opt/intel/oneapi/
@@ -197,11 +197,11 @@ Stage: final
     export LIBRARY_PATH=$ONEAPI_ROOT/compiler/latest/lib:$LIBRARY_PATH
 
     export CMPLR_ROOT=$ONEAPI_ROOT/compiler/latest
-    export DIAGUTIL_PATH=$ONEAPI_ROOT/compiler/latest/etc/compiler/sys_check/sys_check.sh:DIAGUTIL_PATH
+    export DIAGUTIL_PATH=$ONEAPI_ROOT/compiler/latest/etc/compiler/sys_check/sys_check.sh:$DIAGUTIL_PATH
     export FI_PROVIDER_PATH=$ONEAPI_ROOT/mpi/latest/opt/mpi/libfabric/lib/prov:/usr/lib64/libfabric
     export I_MPI_ROOT=$ONEAPI_ROOT/mpi/latest
-    export NLSPATH=$ONEAPI_ROOT/compiler/2025.0/lib/compiler/locale/%l_%t/%N
-    export OCL_ICD_FILENAMES=$ONEAPI_ROOT/compiler/2025.0/lib/libintelocl.so
+    export NLSPATH=$ONEAPI_ROOT/compiler/latest/lib/compiler/locale/%l_%t/%N
+    export OCL_ICD_FILENAMES=$ONEAPI_ROOT/compiler/latest/lib/libintelocl.so
     export TCM_ROOT=$ONEAPI_ROOT/tcm/latest/
     export UMF_ROOT=$ONEAPI_ROOT/umf/latest/
 
@@ -216,7 +216,9 @@ Stage: final
 
 ## Binding input and output directories
 
-The container defines no runscript, because it should be run using `mpirun`. To give the container access to the input and output directories, you need to set the LPJINPATH, LPJOUTPATH and LPJRESTARTPATH and bind them to the container, respectively. You can set the APPTAINER_BIND environment variable for that:
+The container should be run using `mpirun`, however you can run it directly. Executing the container image will simply start lpjml in the container.
+
+To give the container access to the input and output directories, you need to set the LPJINPATH, LPJOUTPATH and LPJRESTARTPATH and bind them to the container, respectively. You can set the APPTAINER_BIND environment variable for that:
 
 export APPTAINER_BIND="$LPJINPATH:$LPJINPATH:ro,$LPJOUTPATH,$LPJRESTARTPATH"
 

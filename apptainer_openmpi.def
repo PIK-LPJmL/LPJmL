@@ -110,9 +110,9 @@ Stage: final
 
     # Runtime dependencies
     /usr/lib/libudunits2* /usr/lib/
-    /usr/udunits-2.2.28/COPYRIGHT /user/share/licenses/udunits/COPYRIGHT
+    /usr/udunits-2.2.28/COPYRIGHT /usr/share/licenses/udunits/COPYRIGHT
     /opt/json-c/build/libjson-c* /usr/lib64/
-    /opt/json-c/COPYING /user/share/licenses/json-c/COPYING
+    /opt/json-c/COPYING /usr/share/licenses/json-c/COPYING
 
 
 %post
@@ -159,7 +159,9 @@ Stage: final
 
 ## Binding input and output directories
 
-The container defines no runscript, because it should be run using `mpirun`. To give the container access to the input and output directories, you need to set the LPJINPATH, LPJOUTPATH and LPJRESTARTPATH and bind them to the container, respectively. You can set the APPTAINER_BIND environment variable for that:
+The container should be run using `mpirun`, however you can run it directly. Executing the container image will simply start lpjml in the container.
+
+To give the container access to the input and output directories, you need to set the LPJINPATH, LPJOUTPATH and LPJRESTARTPATH and bind them to the container, respectively. You can set the APPTAINER_BIND environment variable for that:
 
 export APPTAINER_BIND="$LPJINPATH:$LPJINPATH:ro,$LPJOUTPATH,$LPJRESTARTPATH"
 
