@@ -78,6 +78,15 @@ Bool convertunits(double *slope,        /**< slope */
     return TRUE;
   }
   to = ut_parse(unit_system, tostr, UT_ASCII);
+  if(to==NULL)
+  {
+    if(isout)
+      fprintf(stderr,"WARNING410: Invalid unit %s to convert to for variable %s, assume none.\n",tostr,var);
+    *slope=1;
+    *intercept=0;
+    ut_free_system(unit_system);
+    return TRUE;
+  }
   conv = ut_get_converter(from, to);
   if(conv==NULL)
   {
