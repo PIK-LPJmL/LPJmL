@@ -20,6 +20,8 @@
 #include <netcdf.h>
 #endif
 
+#define checkptr(ptr) if(ptr==NULL) { printallocerr(#ptr); return TRUE; }
+
 Bool getvar_netcdf(Climatefile *file,    /**< climate data file */
                    const char *filename, /**< filename */
                    const char *var,      /**< variable name or NULL */
@@ -75,18 +77,14 @@ Bool getvar_netcdf(Climatefile *file,    /**< climate data file */
     if(var_units!=NULL)
     {
       fromstr=strdup(var_units);
-      if(fromstr==NULL)
-      {
-        printallocerr("fromstr");
-        return TRUE;
-      }
+      checkptr(fromstr);
       if(isroot(*config) && !nc_inq_attlen(file->ncid,file->varid,"units",&len))
       {
         newstr=malloc(len+1);
         if(newstr==NULL)
         {
           free(fromstr);
-          printallocerr("fromstr");
+          printallocerr("newstr");
           return TRUE;
         }
         nc_get_att_text(file->ncid,file->varid,"units",newstr);
@@ -100,11 +98,7 @@ Bool getvar_netcdf(Climatefile *file,    /**< climate data file */
     else
     {
       fromstr=malloc(len+1);
-      if(fromstr==NULL)
-      {
-        printallocerr("fromstr");
-        return TRUE;
-      }
+      checkptr(fromstr);
       nc_get_att_text(file->ncid,file->varid,"units",fromstr);
       fromstr[len]='\0';
     }
@@ -117,31 +111,19 @@ Bool getvar_netcdf(Climatefile *file,    /**< climate data file */
       {
          free(fromstr);
          fromstr=strdup(isdaily(*file) ? "kg/m2/day" : "kg/m2/month");
-         if(fromstr==NULL)
-         {
-           printallocerr("fromstr");
-           return TRUE;
-         }
+         checkptr(fromstr);
       }
       else if(!strcmp(fromstr,"mm/day"))
       {
          free(fromstr);
          fromstr=strdup("kg/m2/day");
-         if(fromstr==NULL)
-         {
-           printallocerr("fromstr");
-           return TRUE;
-         }
+         checkptr(fromstr);
       }
       else if(!strcmp(fromstr,"mm/month"))
       {
          free(fromstr);
          fromstr=strdup("kg/m2/month");
-         if(fromstr==NULL)
-         {
-           printallocerr("fromstr");
-           return TRUE;
-         }
+         checkptr(fromstr);
       }
     }
     convertunits(&file->slope,&file->intercept,fromstr,units,(var==NULL) ? name : var,filename,isroot(*config));

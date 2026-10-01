@@ -20,6 +20,20 @@
 #include <udunits2.h>
 #endif
 
+static int unit_error_message_handler(const char *fmt, va_list args)
+{
+#ifndef DEBUG
+  ut_status last_status = ut_get_status();
+  // Silence parsing errors, because we simply use the default unit system.
+  if (last_status == UT_PARSE)
+    return 0;
+  // Silence converter errors, because we catch them ourselves.
+  if (last_status == UT_MEANINGLESS && strncmp("ut_get_converter()", fmt, 19))
+    return 0;
+#endif
+  return ut_write_to_stderr(fmt, args);
+} /* of 'unit_error_message_handler' */
+
 Bool convertunits(double *slope,        /**< slope */
                   double *intercept,    /**< intercept */
                   const char *fromstr,  /**< unit to convert from */
@@ -30,11 +44,11 @@ Bool convertunits(double *slope,        /**< slope */
                  )                      /** \return TRUE on error */
 {
 #ifdef USE_UDUNITS
-  ut_system* system;
+  ut_system* unit_system;
   ut_unit *from,*to;
   cv_converter *conv;
 #endif
-  if(!strcmp(fromstr,"-") || !strcmp(fromstr,tostr))
+  if(!strcmp(fromstr,tostr))
   {
     *slope=1;
     *intercept=0;
@@ -42,9 +56,9 @@ Bool convertunits(double *slope,        /**< slope */
   }
 #ifdef USE_UDUNITS
   /* suppress warning message from udunits */
-  ut_set_error_message_handler(ut_ignore);
-  system=ut_read_xml(NULL);
-  if(system==NULL)
+  ut_set_error_message_handler(unit_error_message_handler);
+  unit_system=ut_read_xml(NULL);
+  if(unit_system==NULL)
   {
     *slope=1;
     *intercept=0;
@@ -53,17 +67,17 @@ Bool convertunits(double *slope,        /**< slope */
               fromstr,tostr,var,filename);
     return TRUE;
   }
-  from=ut_parse(system, fromstr, UT_ASCII);
+  from=ut_parse(unit_system, fromstr, UT_ASCII);
   if(from==NULL)
   {
     if(isout)
       fprintf(stderr,"WARNING404: Invalid unit %s for variable %s in '%s', assume none.\n",fromstr,var,filename);
     *slope=1;
     *intercept=0;
-    ut_free_system(system);
+    ut_free_system(unit_system);
     return TRUE;
   }
-  to = ut_parse(system, tostr, UT_ASCII);
+  to = ut_parse(unit_system, tostr, UT_ASCII);
   conv = ut_get_converter(from, to);
   if(conv==NULL)
   {
@@ -82,9 +96,9 @@ Bool convertunits(double *slope,        /**< slope */
   ut_free(from);
   ut_free(to);
 #ifdef DEBUG
-  printf("%s -> %s= %g %g\n",fromstr,units,*slope,*intercept);
+  printf("%s -> %s= %g %g\n",fromstr,tostr,*slope,*intercept);
 #endif
-  ut_free_system(system);
+  ut_free_system(unit_system);
   return FALSE;
 #else
   fprintf(stderr,"ERROR430: lpjml compiled without udunits2, no conversion from %s to %s for variable %s in '%s' possible.\n",
