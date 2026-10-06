@@ -21,6 +21,20 @@ of `major.minor.patch` with
 ## [Unreleased]
 
 
+### Contributors
+
+- author: Sibyll Schaphoff (sibylls@pik-potsdam.de), Werner von Bloh (bloh@pik-potsdam.de)
+- code review:
+
+### Added
+
+- Unit tests for function `getrootdist` added.
+
+### Fixed
+
+- In function `getrootdist`, rooting distribution was incorrectly rescaled if mean maximum thawing depth was within the rooting zone. This has been fixed now.
+
+
 ## [6.1.11] - 2026-09-21
 
 ### Contributors
