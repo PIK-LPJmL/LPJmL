@@ -20,6 +20,8 @@
 #include <udunits2.h>
 #endif
 
+#ifdef USE_UDUNITS
+
 static int unit_error_message_handler(const char *fmt, va_list args)
 {
 #ifndef DEBUG
@@ -33,6 +35,8 @@ static int unit_error_message_handler(const char *fmt, va_list args)
 #endif
   return ut_write_to_stderr(fmt, args);
 } /* of 'unit_error_message_handler' */
+
+#endif
 
 Bool convertunits(double *slope,        /**< slope */
                   double *intercept,    /**< intercept */
