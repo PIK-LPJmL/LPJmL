@@ -24,6 +24,10 @@ void mixsoil(Stand *stand1,const Stand *stand2,int year,int ntotpft,const Config
   String line;
 #endif
   Real water1,water2;
+  Real abswmm[LASTLAYER],absimm[LASTLAYER];
+  Real frac=stand1->frac+stand2->frac;
+  Soil *soil1=&stand1->soil;
+  const Soil *soil2=&stand2->soil;
 #ifdef CHECK_BALANCE
   Real water_before,water_after;
   Real excess_water=stand1->cell->balance.excess_water;
@@ -37,6 +41,14 @@ void mixsoil(Stand *stand1,const Stand *stand2,int year,int ntotpft,const Config
   }
 
 #endif
+  /* Preserve area-weighted absolute water and ice before mixing capacities. */
+  forrootsoillayer(l)
+  {
+    abswmm[l]=(allwater(soil1,l)*stand1->frac+
+               allwater(soil2,l)*stand2->frac)/frac;
+    absimm[l]=(allice(soil1,l)*stand1->frac+
+               allice(soil2,l)*stand2->frac)/frac;
+  }
   forrootsoillayer(l)
   {
     mixpool(stand1->soil.NH4[l],stand2->soil.NH4[l],stand1->frac,stand2->frac);
@@ -185,6 +197,7 @@ void mixsoil(Stand *stand1,const Stand *stand2,int year,int ntotpft,const Config
     mixpool(stand1->soil.Ks[l], stand2->soil.Ks[l], stand1->frac, stand2->frac);
     mixpool(stand1->soil.wi_abs_enth_adj[l],stand2->soil.wi_abs_enth_adj[l],stand1->frac,stand2->frac);
     mixpool(stand1->soil.sol_abs_enth_adj[l],stand2->soil.sol_abs_enth_adj[l],stand1->frac,stand2->frac);
+    mixpool(stand1->soil.organic_frac[l],stand2->soil.organic_frac[l],stand1->frac,stand2->frac);
   } /* of forrootsoillayer(l) */
 
   for(l=0;l<NTILLLAYER;l++)
@@ -192,8 +205,10 @@ void mixsoil(Stand *stand1,const Stand *stand2,int year,int ntotpft,const Config
 
   updatelitterproperties(stand1,stand1->frac+stand2->frac);
 
-  if(config->soilpar_option==NO_FIXED_SOILPAR || (config->soilpar_option==FIXED_SOILPAR && year<config->soilpar_fixyear))
-    pedotransfer(stand1,NULL,NULL,stand1->frac+stand2->frac,config->fail_on_balance);
+  if(config->soilpar_option==NO_FIXED_SOILPAR ||
+     (config->soilpar_option==FIXED_SOILPAR &&
+      year<config->soilpar_fixyear))
+    pedotransfer(stand1,abswmm,absimm,frac,config->fail_on_balance);
 
   /* bedrock needs to be mixed seperately */
 
@@ -243,7 +258,8 @@ void mixsoilenergy(Stand *stand1, const Stand *stand2, const Config *config)
     mixpool(stand1->soil.enth[l],stand2->soil.enth[l],stand1->frac,stand2->frac);
   /* update soil temps */
   Soil_thermal_prop therm;
-  calc_soil_thermal_props(UNKNOWN, &therm, &(stand1->soil), NULL, NULL ,config->johansen, FALSE);
+  calc_soil_thermal_props(UNKNOWN, &therm, &(stand1->soil), NULL, NULL,
+                          config->soilpar_option, config->johansen, FALSE);
   compute_mean_layer_temps_from_enth(stand1->soil.temp,stand1->soil.enth,&therm);
 } /* of 'mixsoilenergy' */
 

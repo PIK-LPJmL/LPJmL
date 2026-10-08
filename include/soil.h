@@ -126,7 +126,12 @@
 #define MOIST_2 4.26937932
 #define MOIST  0.71890122
 #define K10_YEDOMA 0.025/NDAYYEAR
+#define EQUILSOIL_MIN_DECAY_RATE 1e-12 /* day-1; minimum reliable rate for analytical SOM targets */
 #define k_N 5e-3 /* Michaelis-Menten parameter k_S,1/2 (gN/m3) */
+#define MAX_SOM_C_DENSITY 130000.0 /* g C m-3 */
+#define K_ORGANIC_SOLID   0.25     /* W m-1 K-1 */
+#define K_ORGANIC_DRY     0.05     /* W m-1 K-1 */
+#define C_ORGANIC_SOLID   2.5e6    /* J m-3 K-1 */
 
 /* Declaration of variables */
 
@@ -227,6 +232,7 @@ typedef struct
 typedef struct
 {
   const Soilpar *par;            /**< pointer to soil parameters */
+  Real organic_frac[NSOILLAYER]; /**< normalized soil organic carbon fraction */
   Pool pool[LASTLAYER];          /**< fast and slow carbon pool for all layers*/
   Poolpar k_mean[LASTLAYER];     /**< fast and slow decay constant */
   Poolpar decay_rate[LASTLAYER]; /**< fast and slow decay rate */
@@ -347,7 +353,7 @@ extern Real litter_agtop_crop(const Litter *);
 extern Real litter_agtop_sum_quick(const Litter *);
 extern Stocks littersom(Stand *,const Real [NSOILLAYER],Real,Real *,Real,Real,Real *,Real *, Real *,int,int,const Config *,const Real *,const Real *, const Real *,Real *,Real *,Real , Real *,Real *,int);
 extern Stocks daily_littersom(Stand *,const Real [NSOILLAYER],Real,Real *,Real,Real,Real *,Real *, Real *, Real *,int,int,const Config *);
-extern Stocks littersom_nomethane(Stand *,const Real [NSOILLAYER], Real,int,int,const Config *);
+extern Stocks littersom_nomethane(Stand *,const Real [NSOILLAYER],Real,int,int,const Config *);
 extern Real littercarbon(const Litter *);
 extern Stocks litterstocks(const Litter *);
 extern Real moistfactor(const Litter *);
@@ -364,13 +370,13 @@ extern Real soilwater(const Soil *);
 extern Real rootwater(const Soil *);
 extern Real satwater(const Soil *);
 extern void apply_heatconduction_of_a_day(Uniform_temp_sign, Real *, const Real *, Real, const Soil_thermal_prop *);
-extern void calc_soil_thermal_props(Uniform_temp_sign, Soil_thermal_prop *, const Soil *, const Real *, const Real * , Bool, Bool);
+extern void calc_soil_thermal_props(Uniform_temp_sign, Soil_thermal_prop *, const Soil *, const Real *, const Real *, int, Bool, Bool);
 extern void compute_mean_layer_temps_from_enth(Real *, const Real *,const  Soil_thermal_prop *);
 extern void apply_enth_of_untracked_mass_shifts(Real *, const Real *, const Real *, const Real *, const Real *);
 extern void apply_perc_enthalpy(Soil *);
 extern void freezefrac2soil(Soil *, const Real [NSOILLAYER]);
 extern void enth2freezefrac(Real *, const Real * ,const  Soil_thermal_prop *);
-extern void gasdiffusion(Soil*, Real, Real, Real *, Real *, Real *,const Real *,const Real *, int);
+extern void gasdiffusion(Soil*, Real, Real, Real *, Real *, Real *,const Real *,const Real *, int, Bool, Bool);
 extern Real soilmethane(const Soil *);
 extern Real temp_response(Real, Real);
 extern void update_soil_thermal_state(Soil *,Real,const Config *);
@@ -396,7 +402,7 @@ extern Real f_wfps(const Soil *,int);
 
 #define getsoilpar(soil,var) (soil)->par->var
 #define foreachsoillayer(l) for(l=0;l<NSOILLAYER;l++)
-#define forrootmoist(l) for(l=0;l<3;l++)                   /* here defined for the first 1 m*/
+#define forrootmoist(l) for(l=0;l<5;l++)                   /* here defined for the first 3 m*/
 #define forrootsoillayer(l) for(l=0;l<LASTLAYER;l++)
 #define allice(soil,l) (soil->ice_depth[l]+soil->wpwps[l]*soil->ice_pwp[l]+soil->ice_fw[l])
 #define allwater(soil,l) (soil->w[l]*soil->whcs[l]+soil->wpwps[l]*(1-soil->ice_pwp[l])+soil->w_fw[l])

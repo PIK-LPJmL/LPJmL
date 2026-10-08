@@ -3,7 +3,8 @@
 void update_mean_layer_temps(Soil *SoilPointer)
 {
   Soil_thermal_prop thermal_props;
-  calc_soil_thermal_props(UNKNOWN, &thermal_props, SoilPointer, NULL, NULL, TRUE, FALSE);
+  calc_soil_thermal_props(UNKNOWN, &thermal_props, SoilPointer, NULL, NULL,
+                          PRESCRIBED_SOILPAR, TRUE, FALSE);
   compute_mean_layer_temps_from_enth(SoilPointer->temp, SoilPointer->enth, &thermal_props);
 }
 
@@ -11,7 +12,8 @@ void update_mean_layer_temps(Soil *SoilPointer)
 void set_enthalpies_to_half_latent_heat(Soil *SoilPointer)
 {
   Soil_thermal_prop thermal_props;
-  calc_soil_thermal_props(UNKNOWN, &thermal_props, SoilPointer, NULL, NULL, TRUE, TRUE);
+  calc_soil_thermal_props(UNKNOWN, &thermal_props, SoilPointer, NULL, NULL,
+                          PRESCRIBED_SOILPAR, TRUE, TRUE);
   int l;
   foreachsoillayer(l)
   {
@@ -39,7 +41,8 @@ void set_enthalpies_corresponding_to_linearly_increasing_temps(Soil *SoilPointer
   int l;
   Real gridpointTemp;
   Soil_thermal_prop thermal_props;
-  calc_soil_thermal_props(UNKNOWN, &thermal_props, SoilPointer, NULL, NULL, TRUE, FALSE);
+  calc_soil_thermal_props(UNKNOWN, &thermal_props, SoilPointer, NULL, NULL,
+                          PRESCRIBED_SOILPAR, TRUE, FALSE);
   foreachsoillayer(l)
   {
     for (int i = 0; i < GPLHEAT; i++)
@@ -60,7 +63,8 @@ void set_enthalpies_corresponding_to_const_temp(Soil *SoilPointer, Real temp)
   int l;
   Real gridpointTemp;
   Soil_thermal_prop thermal_props;
-  calc_soil_thermal_props(UNKNOWN, &thermal_props, SoilPointer, NULL, NULL, TRUE, FALSE);
+  calc_soil_thermal_props(UNKNOWN, &thermal_props, SoilPointer, NULL, NULL,
+                          PRESCRIBED_SOILPAR, TRUE, FALSE);
   foreachsoillayer(l)
   {
     for (int i = 0; i < GPLHEAT; i++)
@@ -77,7 +81,8 @@ void set_enthalpies_corresponding_to_const_temp(Soil *SoilPointer, Real temp)
 void set_enthalpies_to_latent_heat(Soil *SoilPointer)
 {
   Soil_thermal_prop thermal_props;
-  calc_soil_thermal_props(UNKNOWN, &thermal_props, SoilPointer, NULL, NULL, TRUE, TRUE);
+  calc_soil_thermal_props(UNKNOWN, &thermal_props, SoilPointer, NULL, NULL,
+                          PRESCRIBED_SOILPAR, TRUE, TRUE);
   int l;
   foreachsoillayer(l)
   {

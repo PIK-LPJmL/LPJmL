@@ -26,12 +26,21 @@
 void equilsom(Cell *cell,           /**< pointer to cell */
               int ntotpft,          /**< total number of PFTs */
               const Pftpar pftpar[], /**< PFT parameter array */
-              Bool nremove
+              Bool nremove,         /**< remove mineral N */
+              int year,             /**< simulation year */
+              const Config *config  /**< LPJmL configuration */
              )
 {
   int s;
   Stand *stand;
-  
   foreachstand(stand,s,cell->standlist)
-    equilsoil(&stand->soil,ntotpft,pftpar,nremove,stand->type->landusetype == WETLAND);
+  {
+    equilsoil(&stand->soil,ntotpft,pftpar,stand->type->landusetype == WETLAND,
+              nremove,config->equilsoil_relaxation);
+    if(config->soilpar_option==NO_FIXED_SOILPAR ||
+       (config->soilpar_option==FIXED_SOILPAR &&
+        year<config->soilpar_fixyear))
+      pedotransfer(stand,NULL,NULL,stand->frac,
+                   config->fail_on_balance);
+  }
 } /* of 'equilsom' */

@@ -312,10 +312,11 @@ void waterbalance(Stand *stand,           /**< Stand pointer */
     if(stand->frac_g[l]<0)
       stand->frac_g[l]=0;
     stand->cell->discharge.drunoff+=marginal*stand->frac;    // drunoff included in awater_flux rm next line
-    if(isnan(soil->w[l] )||  isnan(soil->w_fw[l]) || isnan(stand->cell->balance.atransp))
+    if(isnan(soil->w[l]) || isnan(soil->w_fw[l]) || isnan(stand->cell->balance.atransp) ||
+       isinf(soil->w[l]) || isinf(soil->w_fw[l]) || isinf(soil->ice_depth[l]))
     {
-      fail(FPE_ERR,TRUE,TRUE,"Floating point exception in waterbalance() in cell (%s), balance.atransp= %3.5f aet= %3.5f evap= %3.5f cover= %3.2f soilwater=%.4f soilice:%.4f w=%.4f fw:%.4f wpwps:%.4f wsats=%.6f layer: %d",
-           sprintcoord(line,&stand->cell->coord),stand->cell->balance.atransp,aet_stand[l],*evap,cover,allwater(soil,l),allice(soil,l),soil->w[l]*soil->whcs[l],soil->w_fw[l],soil->wpwps[l],soil->wsats[l],l);
+      fail(FPE_ERR,TRUE,TRUE,"Floating point exception in waterbalance() in cell (%s), balance.atransp= %3.5f aet= %3.5f evap= %3.5f cover= %3.2f soilwater=%.4f soilice:%.4f w=%.4f fw:%.4f wpwps:%.4f wsats=%.6f ice_depth=%.6f layer: %d",
+           sprintcoord(line,&stand->cell->coord),stand->cell->balance.atransp,aet_stand[l],*evap,cover,allwater(soil,l),allice(soil,l),soil->w[l]*soil->whcs[l],soil->w_fw[l],soil->wpwps[l],soil->wsats[l],soil->ice_depth[l],l);
     }
 
   } /* soil layer loop */

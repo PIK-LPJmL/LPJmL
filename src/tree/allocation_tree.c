@@ -331,7 +331,7 @@ Bool allocation_tree(Litter *litter,   /**< litter pool */
       tree->ind.sapwood.nitrogen+=c*bm_inc_ind.nitrogen;
       bm_inc_ind.nitrogen=0;
       /* testing if there is too much carbon for allowed NC ratios */
-      if(tree->ind.leaf.nitrogen/tree->ind.leaf.carbon<pft->par->ncleaf.low)
+      if(tree->ind.leaf.carbon>0 && tree->ind.leaf.nitrogen>=0 && tree->ind.leaf.nitrogen/tree->ind.leaf.carbon<pft->par->ncleaf.low)
       {
         cleaf=tree->ind.leaf.nitrogen/pft->par->ncleaf.low;
         tree->excess_carbon+=(tree->ind.leaf.carbon-cleaf);
@@ -357,7 +357,7 @@ Bool allocation_tree(Litter *litter,   /**< litter pool */
     tree->ind.leaf.carbon+=tree->ind.root.carbon/lmtorm;
     tree->ind.root.carbon-=tree->ind.root.carbon/lmtorm;
   }
-  pft->bm_inc.carbon=0;
+ // pft->bm_inc.carbon=0; //closing the ca
   allometry_tree(pft);
   *fpc_inc=fpc_tree(pft);
   return isneg_tree(pft);

@@ -151,6 +151,18 @@ Bool fscanparam(LPJfile *file,       /**< File pointer to text file */
     return TRUE;
   }
   param.bioturbate= 1-pow(1-param.bioturbate,1./NDAYYEAR);
+  param.equilsoil_relaxation=1.0;
+  if(iskeydefined(f,"equilsoil_relaxation"))
+  {
+    fscanparamreal(f,&param.equilsoil_relaxation,"equilsoil_relaxation");
+    if(!isfinite(param.equilsoil_relaxation) ||
+       param.equilsoil_relaxation<0 || param.equilsoil_relaxation>1)
+    {
+      if(verbosity)
+        fputs("ERROR234: Parameter 'equilsoil_relaxation' must be finite and in [0,1].\n",stderr);
+      return TRUE;
+    }
+  }
   fscanparamint(f,&param.veg_equil_year,"veg_equil_year");
   fscanparambool(f,&param.veg_equil_unlim,"veg_equil_unlim");
   fscanparamint(f,&param.nequilsoil,"nequilsoil");

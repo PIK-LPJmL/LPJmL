@@ -18,7 +18,7 @@
 
 #define MINCHANGE 1.e-4
 #define MINSIZE 4.e-6
-#define ADJUST_CSHIFT
+////#define ADJUST_CSHIFT
 
 #ifdef CHECK_BALANCE
 

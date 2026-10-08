@@ -26,6 +26,7 @@ void soil_status(Soil *dst,       /**< destination */
   forrootsoillayer(l)
   {
     dst->pool[l]=src->pool[l];
+    dst->k_mean[l]=src->k_mean[l];
     dst->NO3[l]=src->NO3[l];
     dst->NH4[l]=src->NH4[l];
     dst->CH4[l] = src->CH4[l];
@@ -39,6 +40,10 @@ void soil_status(Soil *dst,       /**< destination */
     dst->w_fw[i]=src->w_fw[i];
     dst->ice_fw[i]=src->ice_fw[i];
     dst->ice_depth[i]=src->ice_depth[i];
+#ifdef MICRO_HEATING
+    dst->micro_heating[i]=src->micro_heating[i];
+    dst->decomC[i]=src->decomC[i];
+#endif
   }
   for(p=0;p<ntotpft;p++)
   {
@@ -46,8 +51,12 @@ void soil_status(Soil *dst,       /**< destination */
     dst->decomp_litter_pft[p].nitrogen=src->decomp_litter_pft[p].nitrogen;
   }
   dst->fastfrac=src->fastfrac;
+  dst->decomp_litter_mean=src->decomp_litter_mean;
   dst->YEDOMA=src->YEDOMA;
   dst->count=src->count;
+#ifdef MICRO_HEATING
+  dst->litter.decomC=src->litter.decomC;
+#endif
   freelitter(&dst->litter);
   dst->litter.n=src->litter.n;
   if(src->litter.n>0)

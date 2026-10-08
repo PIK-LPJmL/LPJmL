@@ -207,7 +207,7 @@ extern Bool iterateyear(Outputfile *,Cell [],Input *,
                         Real,Real *,Real *,int,int,int,const Config *);
 extern void initoutputdata(Output *,int,int,const Config *);
 extern Bool fwriteoutput(Outputfile *,Cell [],int,int,int,int,int,const Config *);
-extern void equilsom(Cell *,int, const Pftpar [],Bool);
+extern void equilsom(Cell *,int,const Pftpar [],Bool,int,const Config *);
 extern void equilveg(Cell *,int);
 extern void check_fluxes(Cell *,int,int,const Config *);
 extern void check_balance(Flux,int,const Config *);

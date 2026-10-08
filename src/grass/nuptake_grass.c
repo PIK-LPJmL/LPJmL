@@ -99,7 +99,7 @@ Real nuptake_grass(Pft *pft,             /**< pointer to PFT data */
     else
     {
       if(nupsum>*n_plant_demand-(vegn_sum_grass(pft)+pft->bm_inc.nitrogen))
-        n_uptake=*n_plant_demand-(vegn_sum_grass(pft)+pft->bm_inc.nitrogen);
+        n_uptake=max(0.0,*n_plant_demand-(vegn_sum_grass(pft)+pft->bm_inc.nitrogen));
       else
         n_uptake=nupsum;
       pft->bm_inc.nitrogen+=n_uptake;
@@ -118,8 +118,7 @@ Real nuptake_grass(Pft *pft,             /**< pointer to PFT data */
       }
     }
   }
-  if(config->fertilizer_input==AUTO_FERTILIZER
-    && (pft->stand->type->landusetype==GRASSLAND || pft->stand->type->landusetype==OTHERS || pft->stand->type->landusetype==BIOMASS_GRASS || pft->stand->type->landusetype==AGRICULTURE_GRASS || pft->stand->type->landusetype == SETASIDE_RF || pft->stand->type->landusetype == SETASIDE_IR))
+  if(config->fertilizer_input==AUTO_FERTILIZER)
   {
     data=pft->stand->data;
     autofert_n=*n_plant_demand-(vegn_sum_grass(pft)+pft->bm_inc.nitrogen);
@@ -178,12 +177,12 @@ Real nuptake_grass(Pft *pft,             /**< pointer to PFT data */
       *ndemand_leaf=grass->ind.leaf.nitrogen*pft->nind+pft->bm_inc.nitrogen*grass->falloc.leaf-grass->turn_litt.leaf.nitrogen;
       *ndemand_leaf=max(grass->ind.leaf.nitrogen*pft->nind-grass->turn_litt.leaf.nitrogen,*ndemand_leaf);
       *n_plant_demand=*ndemand_leaf+(grass->ind.root.nitrogen-grass->turn.root.nitrogen)*pft->nind+NC_leaf*(grass->excess_carbon*pft->nind+pft->bm_inc.carbon)*(grass->falloc.root/grasspar->ratio);
+      if(ndemand_leaf_opt<epsilon)
+        pft->vscal+=1;
+      else
+        pft->vscal+=min(1,*ndemand_leaf/(ndemand_leaf_opt/(1+pft->par->knstore)));
     }
   }
-  if(ndemand_leaf_opt<epsilon)
-    pft->vscal+=1;
-  else
-    pft->vscal+=min(1,*ndemand_leaf/(ndemand_leaf_opt/(1+pft->par->knstore)));
   switch(pft->stand->type->landusetype)
   {
     case NATURAL: case SETASIDE_RF: case SETASIDE_IR:

@@ -96,8 +96,7 @@ int iterate(Outputfile *output, /**< Output file data */
 #endif
   startyear=(config->ischeckpoint) ? config->checkpointyear+1 : config->firstyear-config->nspinup;
   /* main loop over spinup + simulation years  */
-  pch4 = param.pch4*1e-3;
-  ch4 = pch4*1e15*2.123; /* convert ppm to gC */
+  pch4 = param.pch4*1e-3; /* convert to ppm */
   if(isroot(*config) && config->ischeckpoint)
     printf("Starting from checkpoint file '%s'.\n",config->checkpoint_restart_filename);
   for(year=startyear;year<=config->lastyear;year++)
@@ -130,6 +129,7 @@ int iterate(Outputfile *output, /**< Output file data */
       }
       pch4=ch4*1e-3; /*convert to ppm*/
     }
+    ch4 = pch4*1e15*2.123; /* convert ppm to gC */
     climate_year=year;
     if(year<input.climate->firstyear) /* are we in spinup phase? */
     {

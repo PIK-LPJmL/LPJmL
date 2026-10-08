@@ -76,13 +76,13 @@ void updateannual_grid(Outputfile *output,  /**< Output file data */
           equilveg(grid+cell,npft+ncft);
 
         if(year==(config->firstyear-config->nspinup+param.veg_equil_year))
-          equilsom(grid+cell,npft+ncft,config->pftpar,TRUE);
+          equilsom(grid+cell,npft+ncft,config->pftpar,TRUE,year,config);
 
         if((year-(config->firstyear-config->nspinup+param.veg_equil_year))%param.equisoil_interval==0 && 
             (year-(config->firstyear-config->nspinup+param.veg_equil_year))/param.equisoil_interval>0 &&
             (year-(config->firstyear-config->nspinup+param.veg_equil_year))/param.equisoil_interval<param.nequilsoil)
         {
-          equilsom(grid+cell,npft+ncft,config->pftpar,FALSE);
+          equilsom(grid+cell,npft+ncft,config->pftpar,FALSE,year,config);
           equilveg(grid+cell,npft+ncft);
         }
 
@@ -92,17 +92,17 @@ void updateannual_grid(Outputfile *output,  /**< Output file data */
             equilveg(grid+cell,npft+ncft);
 
           if(year==(config->firstyear-config->nspinup+param.veg_equil_year+param.equisoil_interval*param.nequilsoil+param.equisoil_fadeout))
-            equilsom(grid+cell,npft+ncft,config->pftpar,FALSE);
+            equilsom(grid+cell,npft+ncft,config->pftpar,FALSE,year,config);
         }
 #if 0
         if(isequilyear(year,config,param.equisoil_years))
           equilveg(grid+cell,npft+ncft);
 
         if(year==(config->firstyear-config->nspinup+param.veg_equil_year))
-          equilsom(grid+cell,npft+ncft,config->pftpar,TRUE);
+          equilsom(grid+cell,npft+ncft,config->pftpar,TRUE,year,config);
 
         if(isequilyear(year,config,0))
-          equilsom(grid+cell,npft+ncft,config->pftpar,FALSE);
+          equilsom(grid+cell,npft+ncft,config->pftpar,FALSE,year,config);
 
         if(param.equisoil_fadeout>0)
         {
@@ -110,7 +110,7 @@ void updateannual_grid(Outputfile *output,  /**< Output file data */
             equilveg(grid+cell,npft+ncft);
 
           if(year==(config->firstyear-config->nspinup+param.veg_equil_year+param.equisoil_interval*param.nequilsoil+param.equisoil_fadeout))
-            equilsom(grid+cell,npft+ncft,config->pftpar,FALSE);
+            equilsom(grid+cell,npft+ncft,config->pftpar,FALSE,year,config);
         }
 #endif
       }

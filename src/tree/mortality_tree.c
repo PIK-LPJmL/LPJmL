@@ -75,7 +75,7 @@ Bool mortality_tree(Litter *litter,   /**< Litter                              *
     litter_update_tree(litter,pft,nind_kill,config);
     if(pft->nind>0)
       pft->bm_inc.nitrogen*=(pft->nind-nind_kill)/pft->nind;
-
+    pft->bm_inc.carbon=0;
     pft->nind-=nind_kill;
     fpc_tree(pft);
     if(isnatural(pft->stand))

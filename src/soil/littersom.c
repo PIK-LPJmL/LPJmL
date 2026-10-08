@@ -32,13 +32,13 @@
 #include "crop.h"
 #include "agriculture.h"
 
-#define k_red 6                           /* anoxic decomposition is much smaller than oxic decomposition*/
-#define k_red_litter 2
+#define k_red 8                           /* anoxic decomposition is much smaller than oxic decomposition*/
+#define k_red_litter 1
 #define DECOM_SLOW  0.000005               /*very slow decomposition rate under ice cover*/
 #define DECOM_FAST  0.00002                /*very slow decomposition rate under ice cover*/
 #define CN_ratio_fast 8
 #define CN_ratio_slow 12
-#define S 0.2587 // saturation factor MacDougall and Knutti, 2016
+#define S 0.2587 // saturation factor MacDougall and Knutti, 2016, not used in the routine?
 #define KOVCON (0.001*1000) //Constant of diffusion (m2a-1)
 #define WTABTHRES 3000
 #define LINEAR_DECAY
@@ -67,11 +67,14 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
                 )                                   /** \return decomposed carbon/nitrogen (g/m2) */
 {
   Real response[LASTLAYER];
+  Real socfraction_thawed[NSOILLAYER],socfraction_input[NSOILLAYER];
   Real response_agsub_leaves;
   Real decay_litter=0, oxidation, litter_flux,litter_flux_all;
+  Real decay_litter_cor=0;
   Pool flux_soil[LASTLAYER];
   Poolpar k_soil10;
   Real decom,soil_cflux;
+  Real fast_carbon_before;
   Stocks decom_fast,decom_slow;
   Stocks decom_litter;
   Stocks decom_sum,flux;
@@ -149,6 +152,7 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
   {
     if(gtemp_soil[l]>epsilon)
     {
+      soil->O2[l]-=(1-oxid_frac)/timesteps*soil->O2[l];                                     // other reducing compounds
       C_max[l]=max(0,soil->O2[l]*WC/WO2);
       if(stand->type->landusetype==NATURAL || stand->type->landusetype==WETLAND)
         getoutputindex(&stand->cell->output,RESPONSE_LAYER_NV,l,config)+=response[l]/timesteps;
@@ -191,7 +195,7 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
       if (flux_soil[l].slow.carbon>C_max[l])
       {
         flux_soil[l].slow.carbon=C_max[l];
-        flux_soil[l].slow.nitrogen=flux_soil[l].slow.carbon/CN_fast;
+        flux_soil[l].slow.nitrogen=flux_soil[l].slow.carbon/CN_slow;
         C_max[l]=0;
       }
       else
@@ -199,11 +203,16 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
       if (flux_soil[l].fast.carbon>C_max[l])
       {
         flux_soil[l].fast.carbon=C_max[l];
-        flux_soil[l].fast.nitrogen=flux_soil[l].fast.carbon/CN_slow;
+        flux_soil[l].fast.nitrogen=flux_soil[l].fast.carbon/CN_fast;
         C_max[l]=0;
       }
       else
         C_max[l]-=flux_soil[l].fast.carbon;
+
+
+      h2o_mt = 0;
+      h2o_mt=(flux_soil[l].slow.carbon+flux_soil[l].fast.carbon)*WH2O/WC/1000; // water produced during oxic decomposition C6H12O6 + 6O2 -> 6CO2 + 6H2O
+      soil->O2[l]-=(flux_soil[l].slow.carbon + flux_soil[l].fast.carbon)*WO2/WC;
 
       /**
        * @brief NO3 and N2O from nitrification
@@ -253,14 +262,10 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
         }
       }
 
-      oxidation = h2o_mt = 0;
-      h2o_mt=(flux_soil[l].slow.carbon+flux_soil[l].fast.carbon)*WH2O/WC/1000; // water produced during oxic decomposition C6H12O6 + 6O2 -> 6CO2 + 6H2O
-      soil->O2[l]-=(flux_soil[l].slow.carbon + flux_soil[l].fast.carbon)*WO2/WC;
-      soil->O2[l]-=(1-oxid_frac)/timesteps*soil->O2[l];                                     // other reducing compounds
+      oxidation=0;
       V = getV(soil,l);  /*soil air content (m3 air/m3 soil)*/
       if (V<=epsilon)
         V=epsilon+epsilon;
-
       /*methanotrophy */
       if(soil->wtable>=layerbound[l] && soil->freeze_depth[l]<soildepth[l] && soil->CH4[l]/soildepth[l]/soil->wsat[l]*1000>0.0002)
       {
@@ -314,6 +319,7 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
         }*/
 
       /*Methane production (Rprod) (anoxic decomposition rate is taken from Khovorostyanov et al., 2008) C6H12O6 -> 3CO2 + 3CH4*/
+      fast_carbon_before=soil->pool[l].fast.carbon;
       methaneflux_soil=0;
       if(soil->freeze_depth[l]<soildepth[l])
       {
@@ -334,8 +340,9 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
         soil->NH4[l]=0;
       }
 
-      if(soil->pool[l].fast.carbon>epsilon)
-        soil->decay_rate[l].fast+=(flux_soil[l].fast.carbon+methaneflux_soil)/soil->pool[l].fast.carbon;
+      /* Use the pool before either carbon loss to estimate the effective rate. */
+      if(fast_carbon_before>epsilon)
+        soil->decay_rate[l].fast+=(flux_soil[l].fast.carbon+methaneflux_soil*WC/WCH4)/fast_carbon_before;
       if(soil->pool[l].slow.carbon>epsilon)
         soil->decay_rate[l].slow+=(flux_soil[l].slow.carbon)/soil->pool[l].slow.carbon;
       soil->pool[l].slow.carbon-=flux_soil[l].slow.carbon;
@@ -394,6 +401,8 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
     }  /*end gtemp > 0 */
   } /* end forrootsoillayer */
 
+
+
   /*
    *   Calculate daily decomposition rates (k, /day) as a function of
    *   temperature and moisture
@@ -421,20 +430,15 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
       if(decay_litter>1)
         decay_litter=1;
 
-      if(soil->wtable>50)
-      {
-        decom=max(0,soil->litter.item[p].agtop.leaf.carbon*decay_litter);
-        C_max[0]=min(decom,soil->O2[0]*WC/WO2);
-        decom=max(0,C_max[0]);
-        soil->litter.item[p].agtop.leaf.carbon-=decom;
-        soil->O2[0]-=decom*WO2/WC;
-        decom_sum.carbon+=decom;
-        decom_fast.carbon+=decom;
-        decom=max(0,soil->litter.item[p].agtop.leaf.nitrogen*decay_litter);
-        soil->litter.item[p].agtop.leaf.nitrogen-=decom;
-        decom_sum.nitrogen+=decom;
-        decom_fast.nitrogen+=decom;
-      }
+      decom=max(0,soil->litter.item[p].agtop.leaf.carbon*decay_litter);
+      soil->litter.item[p].agtop.leaf.carbon-=decom;
+      decom_sum.carbon+=decom;
+      decom_fast.carbon+=decom;
+      decom=max(0,soil->litter.item[p].agtop.leaf.nitrogen*decay_litter);
+      soil->litter.item[p].agtop.leaf.nitrogen-=decom;
+      decom_sum.nitrogen+=decom;
+      decom_fast.nitrogen+=decom;
+
       if (soil->wtable<=50 && soil->litter.item[p].agtop.leaf.carbon>0)
       {
         if(soil->litter.item[p].agtop.leaf.nitrogen>epsilon && soil->litter.item[p].agtop.leaf.carbon>epsilon)
@@ -458,23 +462,18 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
 #endif
       if(decay_litter>1)
         decay_litter=1;
-      if(soil->wtable>50)
+      for(i=0;i<NFUELCLASS;i++)
       {
-        for(i=0;i<NFUELCLASS;i++)
-        {
-          decom=max(0,soil->litter.item[p].agtop.wood[i].carbon*decay_litter);
-          C_max[0]=min(decom,soil->O2[0]*WC/WO2);
-          decom=max(0,C_max[0]);
-          soil->litter.item[p].agtop.wood[i].carbon-=decom;
-          soil->O2[0]-=decom*WO2/WC;
-          decom_sum.carbon+=decom;
-          decom_slow.carbon+=decom;
-          decom=max(0,soil->litter.item[p].agtop.wood[i].nitrogen*decay_litter);
-          soil->litter.item[p].agtop.wood[i].nitrogen-=decom;
-          decom_sum.nitrogen+=decom;
-          decom_slow.nitrogen+=decom;
-        }
+        decom=max(0,soil->litter.item[p].agtop.wood[i].carbon*decay_litter);
+        soil->litter.item[p].agtop.wood[i].carbon-=decom;
+        decom_sum.carbon+=decom;
+        decom_slow.carbon+=decom;
+        decom=max(0,soil->litter.item[p].agtop.wood[i].nitrogen*decay_litter);
+        soil->litter.item[p].agtop.wood[i].nitrogen-=decom;
+        decom_sum.nitrogen+=decom;
+        decom_slow.nitrogen+=decom;
       }
+
       /* agsub leaves only on agricultural stands in the first layer*/
 
 #ifdef LINEAR_DECAY
@@ -498,8 +497,7 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
         decom_sum.nitrogen+=NH4_mineral;
         decom_fast.nitrogen+=NH4_mineral;
       }
-      if(soil->wtable>50)
-      {
+
         decom=max(0,soil->litter.item[p].agsub.leaf.carbon*decay_litter);
         C_max[0]=min(decom,soil->O2[0]*WC/WO2);
         decom=max(0,C_max[0]);
@@ -513,7 +511,7 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
         soil->litter.item[p].agsub.leaf.nitrogen-=decom;
         decom_sum.nitrogen+=decom;
         decom_fast.nitrogen+=decom;
-      }
+
       /* agsub wood */
 #ifdef LINEAR_DECAY
       decay_litter=soil->litter.item[p].pft->k_litter10.wood/timesteps*response_agsub_wood[soil->litter.item[p].pft->id];
@@ -529,11 +527,11 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
         decom=max(0,C_max[0]);
         soil->O2[0]-=decom*WO2/WC;
         if(soil->litter.item[p].agsub.wood[i].carbon>epsilon)
-          decay_litter=decom/soil->litter.item[p].agsub.wood[i].carbon;
+          decay_litter_cor=decom/soil->litter.item[p].agsub.wood[i].carbon;
         soil->litter.item[p].agsub.wood[i].carbon-=decom;
         decom_sum.carbon+=decom;
         decom_slow.carbon+=decom;
-        decom=max(0,soil->litter.item[p].agsub.wood[i].nitrogen*decay_litter);
+        decom=max(0,soil->litter.item[p].agsub.wood[i].nitrogen*decay_litter_cor);
         soil->litter.item[p].agsub.wood[i].nitrogen-=decom;
         decom_sum.nitrogen+=decom;
         decom_slow.nitrogen+=decom;
@@ -542,6 +540,9 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
 
     if(soil->litter.item[p].bg.carbon>epsilon)
     {
+      forrootsoillayer(l)
+        socfraction_input[l]=soil->socfraction[l][soil->litter.item[p].pft->id];
+      getrootdist(socfraction_thawed,socfraction_input,soil->mean_maxthaw);
       forrootsoillayer(l)
       {
         if(gtemp_soil[l]>0)
@@ -560,7 +561,7 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
             cn_bg=soil->par->cn_ratio;
           if(soil->wtable>midlayer[l])
           {
-            decom=max(0,soil->litter.item[p].bg.carbon*soil->socfraction[l][soil->litter.item[p].pft->id]*decay_litter);
+            decom=max(0,soil->litter.item[p].bg.carbon*socfraction_thawed[l]*decay_litter);
             C_max[l]=min(decom,soil->O2[l]*WC/WO2);
             decom=max(0,C_max[l]);
             soil->litter.item[p].bg.carbon-=decom;
@@ -574,7 +575,7 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
           }
           if (soil->wtable<WTABTHRES && soil->freeze_depth[l]<soildepth[l])
           {
-            litter_flux=soil->litter.item[p].bg.carbon*param.k_litter10/k_red_litter/timesteps*soil->socfraction[l][soil->litter.item[p].pft->id]*gtemp_soil[l]*exp(-(soil->O2[l]/ soil->wsat[l]/soildepth[l]*1000)/O2star);
+            litter_flux=soil->litter.item[p].bg.carbon*param.k_litter10/k_red_litter/timesteps*socfraction_thawed[l]*gtemp_soil[l]*exp(-(soil->O2[l]/ soil->wsat[l]/soildepth[l]*1000)/O2star);
             litter_flux_all+=litter_flux;
             soil->litter.item[p].bg.carbon-=litter_flux*WC/WCH4;
             soil->CH4[l]+=litter_flux;
@@ -700,7 +701,8 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
   }   /*end soil->litter.n*/
 
   if(soil->maxthaw_depth>0)
-    gasdiffusion(&stand->soil,airtemp,pch4,&CH4_em,runoff,&CH4_sink,bCH4,bO2,timesteps);
+    gasdiffusion(&stand->soil,airtemp,pch4,&CH4_em,runoff,&CH4_sink,bCH4,bO2,timesteps,
+                 config->frozen_oxygen_diffusion_guard,config->frozen_methane_diffusion_guard);
   *ch4_sink+=CH4_sink;
   *methaneflux_litter+=CH4_em;
 

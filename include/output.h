@@ -17,12 +17,14 @@
 #ifndef OUTPUT_H
 #define OUTPUT_H
 
+#include <stddef.h>
+
 /* Definition of datatypes */
 
 #define issoil_output(index) (index==KS_NAT || index==KS_GRASS || index==KS_AGR ||index==WHC_NAT ||\
                               index==WHC_GRASS || index==WHC_AGR || index==SWC_VOL ||\
                               index==SOILC_LAYER || index == SOILC_AGR_LAYER || index==SOILN_LAYER ||\
-                              index==SOILNO3_LAYER || index==SOILNH4_LAYER || index==SOILTEMP || index==SWC ||\
+                              index==SOILNO3_LAYER || index==SOILNH4_LAYER || index==SOILO2_LAYER || index==SOILTEMP || index==SWC ||\
                               index==RESPONSE_LAYER_AGR || index==RESPONSE_LAYER_NV ||\
                               index==CSHIFT_FAST_NV || index==CSHIFT_SLOW_NV ||\
                               index == SOILC_AGR_LAYER || index==PERC)
@@ -117,7 +119,13 @@ typedef struct
   Real area_agr;              /**< agriculture area (m2) */
   Real nat_nbpflux;
 
+  Real soil_fast;             /**< fast soil carbon stock (gC) */
+  Real lit_bg;                /**< below-ground litter carbon stock (gC) */
+
 } Flux;
+
+/* Keep the coupler payload at the original Flux prefix length. */
+#define FLUX_COUPLER_SIZE (offsetof(Flux,soil_fast)/sizeof(Real))
 
 typedef enum { MISSING_TIME,SECOND,DAY,MONTH,YEAR } Time;
 

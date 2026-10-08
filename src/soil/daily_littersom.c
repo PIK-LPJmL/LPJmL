@@ -15,6 +15,7 @@
 /**************************************************************************************/
 
 #include "lpj.h"
+#include "crop.h"
 
 #define np -0.5              /* parameter given in Riera et al. 1999*/
 #define wind_speed 3.28      // average global wind speed in m/s over lands https://web.stanford.edu/group/efmh/winds/global_winds.html
@@ -92,6 +93,20 @@ Stocks daily_littersom(Stand *stand,                      /**< [inout] pointer t
     Real response_agtop_leaves,*response_agsub_wood,*response_agtop_wood;
     Real CH4_air, ScCH4, k_600, kCH4;
     Real O2_air, ScO2, kO2;
+    Real *output_save=NULL,oxidation_save;
+    Stocks *crop_sum_save=NULL;
+    Pft *pft;
+    Pftcrop *crop;
+    if(config->totalsize>0)
+    {
+      output_save=newvec(Real,config->totalsize);
+      check(output_save);
+    }
+    if(stand->type->landusetype==AGRICULTURE && getnpft(&stand->pftlist)>0)
+    {
+      crop_sum_save=newvec(Stocks,getnpft(&stand->pftlist));
+      check(crop_sum_save);
+    }
     response_agtop_wood=newvec(Real,ncft+npft);
     check(response_agtop_wood);
     response_agsub_wood=newvec(Real,ncft+npft);
@@ -154,6 +169,20 @@ Stocks daily_littersom(Stand *stand,                      /**< [inout] pointer t
     for(dt=0;dt<timesteps;dt++)
     {
       soil_status(&savesoil, soil, npft+ncft);
+      if(output_save!=NULL)
+        memcpy(output_save,stand->cell->output.data,
+               config->totalsize*sizeof(Real));
+      oxidation_save=stand->cell->balance.aCH4_oxid;
+      if(crop_sum_save!=NULL)
+        foreachpft(pft,p,&stand->pftlist)
+        {
+          crop=pft->data;
+          if(crop->sh!=NULL)
+          {
+            crop_sum_save[p].carbon=crop->sh->c_emissum;
+            crop_sum_save[p].nitrogen=crop->sh->n2o_nitsum;
+          }
+        }
       forrootsoillayer(l)
       {
         O2_save[l]=soil->O2[l];
@@ -167,7 +196,22 @@ Stocks daily_littersom(Stand *stand,                      /**< [inout] pointer t
 
       if(fast_needed )
       {
+        /* Discard all accounting contributions from the rejected trial step. */
         soil_status(soil, &savesoil, npft+ncft);
+        if(output_save!=NULL)
+          memcpy(stand->cell->output.data,output_save,
+                 config->totalsize*sizeof(Real));
+        stand->cell->balance.aCH4_oxid=oxidation_save;
+        if(crop_sum_save!=NULL)
+          foreachpft(pft,p,&stand->pftlist)
+          {
+            crop=pft->data;
+            if(crop->sh!=NULL)
+            {
+              crop->sh->c_emissum=crop_sum_save[p].carbon;
+              crop->sh->n2o_nitsum=crop_sum_save[p].nitrogen;
+            }
+          }
         for (i=0;i<faststep;i++)
         {
           hetres1=littersom(stand,gtemp_soil,cellfrac_agr,&methaneflux_litter,airtemp,pch4,&runoff,&MT_water,&ch4_sink,npft,ncft,config,
@@ -196,6 +240,8 @@ Stocks daily_littersom(Stand *stand,                      /**< [inout] pointer t
     free(savesoil.decomp_litter_pft);
     free(response_agtop_wood);
     free(response_agsub_wood);
+    free(output_save);
+    free(crop_sum_save);
   }
   else
   {

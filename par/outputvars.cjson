@@ -402,6 +402,7 @@
     { "id" : PCH4, "name" :  "pch4" , "timestep" : "annual" , "var" : "Pch4"  , "long_name" : "atmospheric CH4 content", "unit" :  "ppm" , "scale" :  1.0, "offset" : 0.0},
     { "id" : MT_WATER, "name" :  "mt_water" , "timestep" : "monthly" , "var" : "AMT_water" , "long_name" :  "water produced during Methanogenesis" , "unit" : "mm/yr" , "scale" :  1.0, "offset" : 0.0},
     { "id" : MEANSOILO2, "name" :  "meansoilo2" , "timestep" : "monthly" , "var" : "mean_SoilO2"  , "long_name" : "mean soil oxygen concentration of soil column" , "unit" :  "g/m2"  , "scale" : 1.0, "offset" : 0.0},
+  { "id" : SOILO2_LAYER, "name": "soilo2_layer", "timestep" : "monthly", "var" : "SoilO2", "long_name" : "Mean daily soil oxygen stock per land area in layer", "unit" : "g O2 m-2", "scale" : 1.0, "offset" : 0.0},
     { "id" : MEANSOILCH4, "name" :  "meansoilch4" , "timestep" : "monthly" , "var" : "mean_Soilch4"  , "long_name" : "mean soil methane concentration of soil column" , "unit" :  "g/m2"  , "scale" : 1.0, "offset" : 0.0},
     { "id" : CH4_EBULLITION, "name" :  "ch4_ebullition" , "timestep" : "monthly" , "var" :   "CH4_ebull"  , "long_name" : "CH4 ebullition", "unit" :  "gCH4/m2/month"  , "scale" : 1.0, "offset" : 0.0},
     { "id" : CH4_PLANT_GAS, "name" :  "ch4_plant_gas" , "timestep" : "monthly" , "var" :   "CH4_plantgas" , "long_name" :  "CH4 plant gas transport", "unit" :  "gCH4/m2/month" , "scale" :  1.0, "offset" : 0.0},

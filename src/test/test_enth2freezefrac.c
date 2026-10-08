@@ -99,6 +99,7 @@ void test_freezefrac_should_be_zero_if_soil_has_no_water_and_positive_enth(void)
 void calculate_freeze_fractions(Real *freezefrac, Soil *SoilPointer)
 {
   Soil_thermal_prop thermal_props;
-  calc_soil_thermal_props(UNKNOWN, &thermal_props, SoilPointer, NULL, NULL, TRUE, TRUE);
+  calc_soil_thermal_props(UNKNOWN, &thermal_props, SoilPointer, NULL, NULL,
+                          PRESCRIBED_SOILPAR, TRUE, TRUE);
   enth2freezefrac(freezefrac, SoilPointer->enth, &thermal_props);
 }

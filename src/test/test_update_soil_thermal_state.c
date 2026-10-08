@@ -118,7 +118,8 @@ void test_maxthawdepth_is_correct()
   Soil test_soil;
   Soil_thermal_prop th;
   setup_simple_soil(&test_soil);
-  calc_soil_thermal_props(UNKNOWN, &th, &test_soil, NULL, NULL, TRUE, TRUE);
+  calc_soil_thermal_props(UNKNOWN, &th, &test_soil, NULL, NULL,
+                          PRESCRIBED_SOILPAR, TRUE, TRUE);
   set_enthalpies_to_half_latent_heat(&test_soil);
 
   for (int i = 0; i < GPLHEAT; i++)
@@ -142,7 +143,8 @@ void test_litter_and_snow_temp_interpolation_works_for_example()
   set_enthalpies_corresponding_to_const_temp(&test_soil, 0); /* set soltemp temp to zero degree */
   Real test_soilTemp = test_soil.temp[0];
   Soil_thermal_prop therm;
-  calc_soil_thermal_props(UNKNOWN, &therm, &test_soil, NULL, NULL, TRUE, TRUE);
+  calc_soil_thermal_props(UNKNOWN, &therm, &test_soil, NULL, NULL,
+                          PRESCRIBED_SOILPAR, TRUE, TRUE);
   Real th_fr_before = therm.lam_frozen[0];
   Real h[NHEATGRIDP];
   setup_heatgrid(h);
@@ -306,4 +308,3 @@ void apply_update_soil_thermal_state_in_equilibrium_100(Soil *soil_pointer)
     update_soil_thermal_state(soil_pointer, top_layer_temp, &test_config);
   }
 }
-

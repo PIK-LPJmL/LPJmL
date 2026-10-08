@@ -1,0 +1,55 @@
+/**************************************************************************************/
+/**                                                                                \n**/
+/**                       i  n  p  u  t  .  c  j  s  o  n                          \n**/
+/**                                                                                \n**/
+/** Configuration file for input dataset for LPJ C Version 6.0.7                   \n**/
+/**                                                                                \n**/
+/** (C) Potsdam Institute for Climate Impact Research (PIK), see COPYRIGHT file    \n**/
+/** authors, and contributors see AUTHORS file                                     \n**/
+/** This file is part of LPJmL and licensed under GNU AGPL Version 3               \n**/
+/** or later. See LICENSE file or go to http://www.gnu.org/licenses/               \n**/
+/** Contact: https://github.com/PIK-LPJmL/LPJmL                                    \n**/
+/**                                                                                \n**/
+/**************************************************************************************/
+
+{
+  "kbf" :          { "fmt" : "meta", "var" : "KBF", "name" :"kbf.clm.json"},
+  "slope_mean" :   { "fmt" : "meta", "name" : "GloSlope-30as_mean.clm.json"},
+  "slope_min"  :   { "fmt" : "meta", "name" : "GloSlope-30as_min.clm.json"},
+  "slope_max"  :   { "fmt" : "meta", "name" : "GloSlope-30as_max.clm.json"},
+  "ch4" :          { "fmt" : "txt", "name" : "/p/projects/open/sibyll/WIEMIP/ch4/ch4_conc_WIEMIP.txt"},
+  "hydrotopes" :   { "fmt" : "meta", "name" : "hydro2_shuffle_new.clm.json"},
+  "temp" :         { "id" : 1, "fmt" : "meta",  "name" : "/p/projects/open/sibyll/WIEMIP/clm/UKESM1-0-LL_tmp_1850_2000_daily.noleap.clm.json"},
+  "prec" :         { "id" : 2, "fmt" : "meta",  "name" : "/p/projects/open/sibyll/WIEMIP/clm/UKESM1-0-LL_pre_1850_2000_daily.noleap.clm.json"},
+  "lwdown" :        { "id" : 4, "fmt" : "meta",  "name" : "/p/projects/open/sibyll/WIEMIP/clm/UKESM1-0-LL_dlwrf_1850_2000_daily.noleap.clm.json"},
+  "swdown" :       { "id" : 3, "fmt" : "meta",  "name" : "/p/projects/open/sibyll/WIEMIP/clm/UKESM1-0-LL_dswrf_1850_2000_daily.noleap.clm.json"},
+  "wind":          { "id" : 15, "fmt" : "meta",  "name" : "/p/projects/open/sibyll/WIEMIP/clm/UKESM1-0-LL_wind_1850_2000_daily.noleap.clm.json"},
+  "tmax":          { "id" : 10, "fmt" : "meta",  "name" : "/p/projects/open/sibyll/WIEMIP/clm/UKESM1-0-LL_tmax_1850_2000_daily.noleap.clm.json"},
+  "tmin":          { "id" : 9, "fmt" : "meta",  "name" : "/p/projects/open/sibyll/WIEMIP/clm/UKESM1-0-LL_tmin_1850_2000_daily.noleap.clm.json"},
+  "humid":         { "id" : 14, "fmt" : "meta",  "name" : "huss_gswp3-w5e5_obsclim_1901-2019.clm.json"},
+  "lightning":     { "id" : 23, "fmt" : "meta",  "name" : "lightning_fixed.clm.json"},
+  "popnum":        { "id" : 21, "fmt" : "meta",  "name" : "population_histsoc_0p5deg_annual_1861-2005.clm.json"},
+  "human_ignition":{ "id" : 22, "fmt" : "meta",  "name" : "human_ignition.clm.json"},
+  "soil" :         { "id" : 41, "fmt" : "meta", "name" : "soil_30arcmin_13_types.clm.json"},
+  "coord" :        { "id" : 43, "fmt" : "meta",  "name" : "grid.clm.json"},
+  "landfrac" :     { "id" : 44, "fmt" : "meta",  "name" : "landfrac_gadm36.clm.json"},
+  "countrycode" :  { "id" : 45, "fmt" : "meta",  "name" : "cow_full_2018.clm.json"},
+  "no3deposition" : { "id" : 17, "fmt" : "meta",  "name" : "/p/projects/open/sibyll/WIEMIP/clm/noy_depo_C4MIP_MPI-B-1pctNdep-1-0_gn_185001-200012.clm.json"},
+  "nh4deposition" : { "id" : 16, "fmt" : "meta",  "name" : "/p/projects/open/sibyll/WIEMIP/clm/nhx_depo_C4MIP_MPI-B-1pctNdep-1-0_gn_185001-200012.clm.json"},
+  "soilpH" :        { "id" : 46, "fmt" : "meta",  "name" : "soil_pH_30arcmin.clm.json"},
+  "landuse" :      { "id" : 6, "fmt" : "clm",  "name" : "/p/projects/open/sibyll/WIEMIP/LUH/cftfrac_trendy_gcb2025_histsoc_1700-2024_32bands.clm"},
+  "fertilizer_nr" : { "id" : 18, "fmt" :"meta",  "name" : "fert_N_default_cft_aggregation_30min_1860-2017.clm.json"},
+  "manure_nr" :    { "id" : 19, "fmt" : "meta", "name" : "manure_N_default_cft_aggregation_30min_1860-2017.clm.json"},
+  "with_tillage" : { "id" : 7, "fmt" : "meta", "name" : "tillage_1973_1974-2010_1973_as_till_everywhere.clm.json"},
+  "residue_on_field" : { "id" : 8, "fmt" : "meta", "name" : "residues_madrat_1850-2015_16bands.clm.json"},
+  "sdate" : { "id" : 25,"fmt" : "meta", "name" : "sdate_24_bands.clm.json"},
+  "crop_phu" : {"id": 26,"fmt" : "meta", "name" : "phusum_gswp3-w5e5_obsclim_24_bands_annual_1901-2019.clm.json"},
+  "grassland_lsuha" : { "id" : 24, "fmt" : "meta",  "name" : "grassland_lsuha_gswp3_2000-2000.clm.json"},
+  "lakes" :        { "id" : 36, "fmt" : "meta", "name" : "glwd_lakes_and_rivers_30arcmin.clm.json"},
+  "drainage" :     { "id" : 37, "fmt" : "meta",  "name" : "drainage_stn_30arcmin.clm.json"},
+  "neighb_irrig" : { "id" : 38, "fmt" : "meta",  "name" : "neighbour_irrig_stn_30arcmin_adjacent_exclude_downstream_exclude_upstream.clm.json"},
+  "elevation" :    { "id" : 39, "fmt" : "meta",  "name" : "elevation_gadm_30arcmin.clm.json"},
+  "reservoir" :    { "id" : 40, "fmt" : "meta",  "name" : "reservoir_stn_30arcmin_par1.clm.json"},
+  "co2" :          { "id" : 5, "fmt" : "txt",  "name" : "/p/projects/open/sibyll/WIEMIP/co2/WIEMIP_1pctco2_FaIR_input_20260331.txt"},
+  "wateruse" :     { "id" : 20, "fmt" : "meta",  "name" : "wateruse_isimip3a_histsoc_1850-2021.clm.json" } /* water consumption for industry,household and livestock */
+}

@@ -97,8 +97,8 @@ Real nuptake_tree(Pft *pft,             /**< pointer to PFT data */
       n_uptake=0;
     else
     {
-      if (n_uptake>*n_plant_demand-(vegn_sum_tree(pft)+pft->bm_inc.nitrogen-tree->ind.heartwood.nitrogen*pft->nind))
-        n_uptake=*n_plant_demand-(vegn_sum_tree(pft)+pft->bm_inc.nitrogen-tree->ind.heartwood.nitrogen*pft->nind);
+      if (nupsum>*n_plant_demand-(vegn_sum_tree(pft)+pft->bm_inc.nitrogen-tree->ind.heartwood.nitrogen*pft->nind))
+        n_uptake=max(0.0,*n_plant_demand-(vegn_sum_tree(pft)+pft->bm_inc.nitrogen-tree->ind.heartwood.nitrogen*pft->nind));
       else
         n_uptake=nupsum;
       pft->bm_inc.nitrogen+=n_uptake;
@@ -117,7 +117,7 @@ Real nuptake_tree(Pft *pft,             /**< pointer to PFT data */
       }
     }
   }
-  if(config->fertilizer_input==AUTO_FERTILIZER && !isnatural(pft->stand))
+  if(config->fertilizer_input==AUTO_FERTILIZER)
   {
     data=pft->stand->data;
     autofert_n=*n_plant_demand-(vegn_sum_tree(pft)+pft->bm_inc.nitrogen-tree->ind.heartwood.nitrogen*pft->nind);

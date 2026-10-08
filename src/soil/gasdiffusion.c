@@ -26,7 +26,9 @@ void gasdiffusion(Soil *soil,     /**< [inout] pointer to soil data */
                   Real *CH4_sink,  /**< [out] CH4 soil sink (gC/m2/day) */
                   const Real *bCH4,
                   const Real *bO2,
-                  int timesteps
+                  int timesteps,
+                  Bool frozen_oxygen_diffusion_guard, /**< enable the legacy whole-column O2 guard */
+                  Bool frozen_methane_diffusion_guard /**< enable the legacy whole-column CH4 guard */
                  )
 {
   int l;
@@ -95,7 +97,8 @@ void gasdiffusion(Soil *soil,     /**< [inout] pointer to soil data */
     }
     D_O2[l]=D_O2_air*V*eta + D_O2_water*soil_moist*soil->wsat[l];  // eq. 11 in Khvorostyanov part 1 diffusivity (m2 s-1)
     //D_O2[l]=D_O2_air*(V*V*V)/(soil->wsat[l]*soil->wsat[l])*pow(airtemp+273.15,1.75)+ D_O2_water*soil_moist*soil->wsat[l]; //Moldrup
-    if (epsilon_O2[l] <= 0.01 &&  (soil->freeze_depth[l]+epsilon)>=soildepth[l])
+    if (frozen_oxygen_diffusion_guard && epsilon_O2[l] <= 0.01 &&
+        (soil->freeze_depth[l]+epsilon)>=soildepth[l])
       do_diffusion = FALSE;
   }
 #ifdef EXPLICIT
@@ -135,7 +138,8 @@ void gasdiffusion(Soil *soil,     /**< [inout] pointer to soil data */
     }
     D_CH4[l] = D_CH4_air*V*eta + D_CH4_water*soil_moist*soil->wsat[l];  // eq. 11 in Khvorostyanov part 1 diffusivity (m2 s-1)
     //D_CH4[l]=D_CH4_air*(V*V*V)/(soil->wsat[l]*soil->wsat[l])*pow(airtemp+273.15,1.75)+ D_CH4_water*soil_moist*soil->wsat[l]; //Moldrup
-    if (epsilon_CH4[l] <= 0.01 && (soil->freeze_depth[l]+epsilon)>=soildepth[l])
+    if (frozen_methane_diffusion_guard && epsilon_CH4[l] <= 0.01 &&
+        (soil->freeze_depth[l]+epsilon)>=soildepth[l])
       do_diffusion = FALSE;
   }
 #ifdef EXPLICIT

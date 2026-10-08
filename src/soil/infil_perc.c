@@ -97,7 +97,8 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
   Real vol_water_enth=0; /* volumetric enthalpy of inflowing or outflowing water J/m^3 */
   int infil_loop_count=1;
   Real slug=0;
-  int ts,dt_h;                /*timestep for a maximum slug of 4 mm */
+  int ts;                /*timestep for a maximum slug of 4 mm */
+  Real dt_h;
 
   soil=&stand->soil;
 
@@ -375,7 +376,9 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
       {
         apply_perc_enthalpy(soil);
         Soil_thermal_prop th;
-        calc_soil_thermal_props(UNKNOWN,&th,soil,soil->wi_abs_enth_adj,soil->sol_abs_enth_adj,config->johansen,FALSE);
+        calc_soil_thermal_props(UNKNOWN,&th,soil,soil->wi_abs_enth_adj,
+                                soil->sol_abs_enth_adj,config->soilpar_option,
+                                config->johansen,FALSE);
         compute_mean_layer_temps_from_enth(soil->temp,soil->enth,&th);
       }
       infil_loop_count+=1;
@@ -384,7 +387,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
         runoff_surface+=infil;
         infil=0;
       }
-    } /* if infil > 0 */
+    } /* end timesteps */
 
 #ifdef CHECK_BALANCE
   n_after=soilstocks(soil);
@@ -924,12 +927,12 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
           {
             soil->wa+=rsub_top_tot;
             runoff_neg+=soil->wa;
-            soil->wtable+=(rsub_top_tot-soil->wa)/S;
+            soil->wtable-=(rsub_top_tot-soil->wa)/S;
             soil->wa=0;
-         }
+          }
           else{
             soil->wa+=rsub_top_tot;
-            soil->wtable+=rsub_top_tot/S;
+            soil->wtable-=rsub_top_tot/S;
           }
         }
       }

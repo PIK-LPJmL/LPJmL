@@ -384,6 +384,14 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
   config->johansen = TRUE;
   if(fscanbool(file,&config->johansen,"johansen",!config->pedantic,verbose))
     return TRUE;
+  config->frozen_oxygen_diffusion_guard=TRUE;
+  config->frozen_methane_diffusion_guard=TRUE;
+  if(iskeydefined(file,"frozen_methane_diffusion_guard") &&
+     fscanbool(file,&config->frozen_methane_diffusion_guard,"frozen_methane_diffusion_guard",FALSE,verbose))
+    return TRUE;
+  if(iskeydefined(file,"frozen_oxygen_diffusion_guard") &&
+     fscanbool(file,&config->frozen_oxygen_diffusion_guard,"frozen_oxygen_diffusion_guard",FALSE,verbose))
+    return TRUE;
   if(fscankeywords(file,&config->with_dynamic_ch4,"methane",methane,3,FALSE,verbose))
     return TRUE;
   fscanbool2(file, &config->isanomaly, "anomaly");
@@ -499,6 +507,9 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
   if(config->sim_id!=LPJ)
   {
     if(fscankeywords(file,&config->withlanduse,"landuse",landuse,5,FALSE,verbose))
+      return TRUE;
+    config->fertilizer_input=FERTILIZER;
+    if(fscankeywords(file,&config->fertilizer_input,"fertilizer_input",fertilizer,3,!config->pedantic,verbose))
       return TRUE;
     if(config->withlanduse!=NO_LANDUSE)
     {
@@ -1287,6 +1298,17 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
     config->restart_filename=NULL;
   }
   fscanbool2(file,&config->equilsoil,"equilsoil");
+  config->equilsoil_relaxation=param.equilsoil_relaxation;
+  if(iskeydefined(file,"equilsoil_relaxation"))
+  {
+    fscanreal2(file,&config->equilsoil_relaxation,"equilsoil_relaxation");
+    if(!isfinite(config->equilsoil_relaxation) ||
+       config->equilsoil_relaxation<0 || config->equilsoil_relaxation>1)
+    {
+      fprintf(stderr,"ERROR: equilsoil_relaxation must be finite and between 0 and 1.\n");
+      return TRUE;
+    }
+  }
   if(iskeydefined(file,"checkpoint_filename") && !isnull(file,"checkpoint_filename"))
   {
     fscanname(file,name,"checkpoint_filename");

@@ -78,7 +78,7 @@ void distribute_water(Cell *cell,            /**< pointer to LPJ cell */
     frac_unsustainable=frac_unsustainable>0 ? frac_unsustainable : 0.0;
     // coord area added to change to mm
     cell->balance.awd_unsustainable+=frac_unsustainable*cell->discharge.gir/cell->coord.area;
-    getoutput(&cell->output,WD_UNSUST,config)+=frac_unsustainable*cell->discharge.gir;
+    getoutput(&cell->output,WD_UNSUST,config)+=frac_unsustainable*cell->discharge.gir; //TODO check if it should be divided by cell->coord.area
     getoutput(&cell->output,WD_AQ,config)+=frac_unsustainable*cell->discharge.gir/cell->coord.area;
   }
 #endif

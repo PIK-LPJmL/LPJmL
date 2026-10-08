@@ -44,7 +44,7 @@ void fprintcsvflux(FILE *file,          /**< Output file pointer */
       if(config->withlanduse!=NO_LANDUSE)
         fprintf(file,"%cCH4 rice%cCH4 grass%cCH4 agr",d,d,d);
     }
-    fprintf(file,"%cprec%cSoilC%cSoilC_slow%cLitC%cVegC",d,d,d,d,d);
+    fprintf(file,"%cprec%cSoilC_fast%cSoilC_slow%cLitC_bg%cLitC%cVegC",d,d,d,d,d,d);
     if(config->with_methane)
       fprintf(file,"%cSoil_CH4",d);
     if(config->withlanduse!=NO_LANDUSE)
@@ -79,7 +79,7 @@ void fprintcsvflux(FILE *file,          /**< Output file pointer */
         fprintf(file,"%c(%g gCH4/yr)%c(%g gCH4/yr)%c(%g gCH4/yr)",d,1/scale,d,1/scale,d,1/scale);
     }
     fprintf(file,"%c(%g dm3/yr)",d,1/scale);
-    fprintf(file,"%c(%g gC)%c(%g gC)%c(%g gC)%c(%g gC)",d,1/scale,d,1/scale,d,1/scale,d,1/scale);
+    fprintf(file,"%c(%g gC)%c(%g gC)%c(%g gC)%c(%g gC)%c(%g gC)",d,1/scale,d,1/scale,d,1/scale,d,1/scale,d,1/scale);
     if(config->with_methane)
       fprintf(file,"%c(%g gCH4)",d,1/scale);
     if(config->withlanduse!=NO_LANDUSE)
@@ -122,8 +122,9 @@ void fprintcsvflux(FILE *file,          /**< Output file pointer */
       fprintf(file,"%c%g%c%g%c%g",d,flux.CH4_rice*scale,d,flux.CH4_grassland*scale,d,flux.CH4_agr*scale);
   }
   fprintf(file,"%c%g",d,flux.prec*scale);
-  fprintf(file,"%c%g",d,flux.soil.carbon*scale);
+  fprintf(file,"%c%g",d,flux.soil_fast*scale);
   fprintf(file,"%c%g",d,flux.soil_slow.carbon*scale);
+  fprintf(file,"%c%g",d,flux.lit_bg*scale);
   fprintf(file,"%c%g",d,flux.lit.carbon*scale);
   fprintf(file,"%c%g",d,flux.veg.carbon*scale);
   if(config->with_methane)

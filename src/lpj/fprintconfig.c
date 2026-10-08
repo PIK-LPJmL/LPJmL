@@ -359,7 +359,11 @@ void fprintconfig(FILE *file,          /**< File pointer to text output file */
   if(config->extflow)
     len=printsim(file,len,&count,"external flow");
   if(config->equilsoil)
+  {
     len=printsim(file,len,&count,"equilsoil is called");
+    snprintf(s,STRING_LEN,"SOM equilibrium relaxation %g",config->equilsoil_relaxation);
+    len=printsim(file,len,&count,s);
+  }
   if(config->with_methane)
   {
     if (config->with_dynamic_ch4==PRESCRIBED_CH4)
@@ -398,6 +402,10 @@ void fprintconfig(FILE *file,          /**< File pointer to text output file */
 #endif
   if(config->johansen)
     len=printsim(file,len,&count,"Johansen conductivity");
+  if(config->with_methane && !config->frozen_oxygen_diffusion_guard)
+    len=printsim(file,len,&count,"frozen whole-column O2 diffusion guard disabled");
+  if(config->with_methane && !config->frozen_methane_diffusion_guard)
+    len=printsim(file,len,&count,"frozen whole-column CH4 diffusion guard disabled");
   if(config->percolation_heattransfer)
     len=printsim(file,len,&count,"percolation heattransfer");
   if(config->prescribe_landcover)
@@ -423,6 +431,12 @@ void fprintconfig(FILE *file,          /**< File pointer to text output file */
       len=printsim(file,len,&count,"NPP controlled BNF");
   if(config->natNBP_only)
     len=printsim(file,len,&count,"NBP written out for nat veg only");
+  if (config->fertilizer_input==AUTO_FERTILIZER)
+  {
+    len += fprintf(file, ", ");
+    len = fputstring(file, len, "with auto fertilizer", 78);
+  }
+
   if(config->withlanduse)
   {
     switch(config->withlanduse)

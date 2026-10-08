@@ -170,6 +170,7 @@ void wateruse(Cell *grid,          /**< LPJ grid */
         else
         {
           wd_gw=grid[cell].discharge.dmass_gw;
+          grid[cell].discharge.dmass_gw=0.0;
           grid[cell].discharge.withdrawal_gw+=wd_gw;
           grid[cell].ground_st-=wd_gw/grid[cell].coord.area;
           if(grid[cell].ground_st<0)
@@ -179,9 +180,8 @@ void wateruse(Cell *grid,          /**< LPJ grid */
           }
           grid[cell].balance.awater_flux+=wd_gw/grid[cell].coord.area;
           grid[cell].balance.gw_withdrawal+=wd_gw;                            //water pool changes
-          getoutput(&grid[cell].output,WD_GW,config)+=grid[cell].discharge.dmass_gw/grid[cell].coord.area;
+          getoutput(&grid[cell].output,WD_GW,config)+=wd_gw/grid[cell].coord.area;
           grid[cell].discharge.irrig_unmet-=wd_gw; //rest of unmet demand
-          grid[cell].discharge.dmass_gw=0.0;
         }
       }     
       distribute_water(&grid[cell],npft,ncft,month,config);
