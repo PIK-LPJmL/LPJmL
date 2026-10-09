@@ -39,6 +39,30 @@ static int findwtlayer(const Soil *soil)
   return lwt;
 } /* of 'findwtlayer' */
 
+
+/* Layer-local equilibrium water content [m3/m3]; depths in mm. */
+static Real equilibrium_layer_water(const Soil *soil,int l,Real zwt)
+{
+  Real top=(l==0) ? 0.0 : layerbound[l-1];
+  Real bottom=layerbound[l];
+  Real thickness=bottom-top;
+  Real porosity=soil->wsat[l];
+  Real psi=soil->psi_sat[l];
+  Real r=1.0-1.0/soil->b[l];
+  Real d_top,d_bottom,log_ratio,unsat_water,sat_water;
+  if(zwt<=top)
+    return porosity;
+  d_top=zwt-top;
+  d_bottom=max(0.0,zwt-bottom);
+  log_ratio=log1p((d_top-d_bottom)/(psi+d_bottom));
+  if(fabs(r)<1e-8)
+    unsat_water=porosity*psi*log_ratio;
+  else
+    unsat_water=porosity*psi*exp(r*log1p(d_bottom/psi))*expm1(r*log_ratio)/r;
+  sat_water=porosity*max(0.0,bottom-zwt);
+  return max(0.0,min(porosity,(unsat_water+sat_water)/thickness));
+}
+
 Real infil_perc(Stand *stand,        /**< Stand pointer */
                 Real infil,          /**< rainfall + melting water - interception_stand (mm) + rw_irrig */
                 Real infil_vol_enth, /**< volumetric enthalpy contained in infil (J/m^3) */
@@ -81,7 +105,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
   Real Theta_ice, k_perch_max, frost_depth,soildepth_irrig,deficit,wtable_use;
   Real icefrac[NSOILLAYER];
   Real s_node = 0;                                                //soil moisture
-  Real s1, vol_eq, tempi, temp0, voleq1, fff,ka;
+  Real s1,vol_eq,fff,ka;
   Real icesum, depthsum, rsub_top_max, rsub_top, wtable_tmp,rsup_top_lastl;
   Real tmp_vol, zq, smp, smpmin, smp1, wh_zwt, wh, layerbound2;
   Real q_perch_max, k_drai_perch, k_perch, wtsub, drain_perched, drain_perched_out, drain_perched_layer;
@@ -573,54 +597,8 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
   //  equilibrium volumetric water content = (soil->par->wsat*((soil->par->psi_sat+wtable-soildepth[lwt])/soil->par->psi_sat)^(-1/soil->b[l]))
   //  calculate the equilibrium water content based on the water table depth
 
-  //  If water table is below soil column calculate zq for the last layer
-  wtable_use=max(soil->wtable,0);
-  if(soil->wtable > layerbound[BOTTOMLAYER])
-  {
-    if (soil->wtable==layerbound[lwt] || (soil->wtable-layerbound[lwt])<epsilon)
-      vol_eq=soil->wsat[lwt];
-    else
-    {
-      tempi=1;
-      temp0=pow(((soil->psi_sat[lwt]+soil->wtable-layerbound[lwt])/soil->psi_sat[lwt]),(1-1/soil->b[lwt]));
-      vol_eq=-soil->psi_sat[lwt]*soil->wsat[lwt]/(1-1/soil->b[lwt])/(soil->wtable-layerbound[lwt])*(tempi-temp0);
-      vol_eq=max(vol_eq,0.0);
-      vol_eq=min(soil->wsat[lwt],vol_eq);
-    }
-  }
-  else
-  {
-    if (soil->wtable==layerbound[lwt] || (soil->wtable-layerbound[lwt])<epsilon || soil->wtable<0)                          //(soil->psi_sat[lwt]+soil->wtable-layerbound[lwt])<epsilon || soil->wtable<0)
-    {
-      vol_eq = soil->wsat[lwt];
-    }
-    else if (lwt==0)
-    {
-      temp0 =pow(((soil->psi_sat[lwt]+wtable_use-layerbound[lwt])/soil->psi_sat[lwt]),(1-1/soil->b[lwt]));
-      tempi = 1;
-      voleq1 = -soil->psi_sat[lwt]*soil->wsat[lwt]/(1-1/soil->b[lwt])/(wtable_use-layerbound[lwt])*(tempi-temp0);
-      vol_eq = (voleq1*(wtable_use) + soil->wsat[lwt]*(layerbound[lwt]-wtable_use))/soildepth[lwt];
-      vol_eq = min(soil->wsat[lwt],vol_eq);
-      vol_eq = max(vol_eq,0);
-    }
-    else if (soil->wtable<layerbound[lwt] && soil->wtable>layerbound[lwt-1])
-    {
-      temp0=pow(((soil->psi_sat[lwt]+soil->wtable-layerbound[lwt-1])/soil->psi_sat[lwt]),(1-1/soil->b[lwt]));
-      tempi= 1.0;
-      voleq1= -soil->psi_sat[lwt]*soil->wsat[lwt]/(1-1/soil->b[lwt])/(soil->wtable-layerbound[lwt-1])*(tempi-temp0);
-      vol_eq = (voleq1*(soil->wtable-layerbound[lwt-1]) + soil->wsat[lwt]*(layerbound[lwt]-soil->wtable))/soildepth[lwt];
-      vol_eq = min(soil->wsat[lwt],vol_eq);
-      vol_eq = max(vol_eq,0);
-    }
-    else
-    {
-      tempi =pow(((soil->psi_sat[lwt]+soil->wtable-layerbound[lwt])/soil->psi_sat[lwt]),(1-1/soil->b[lwt]));
-      temp0 = pow(((soil->psi_sat[lwt-1]+soil->wtable-layerbound[lwt-1])/soil->psi_sat[lwt-1]),(1-1/soil->b[lwt-1]));
-      vol_eq = -soil->psi_sat[lwt]*soil->wsat[lwt]/(1-1/soil->b[lwt])/(layerbound[lwt]-layerbound[lwt-1])*(tempi-temp0);
-      vol_eq = max(vol_eq,0.0);
-      vol_eq = min(soil->wsat[lwt],vol_eq);
-    }
-  }
+  wtable_use=max(soil->wtable,0.0);
+  vol_eq=equilibrium_layer_water(soil,lwt,soil->wtable);
   smpmin =-1e8;                                             // restriction of soil potential (mm)
   tmp_vol=max(vol_eq/soil->wsat[lwt],0.01);                 // equilibrium volumetric water
   zq=-soil->psi_sat[lwt]*pow(tmp_vol,-soil->b[lwt]);        // eq. 7.126 CLM4 Documentation equilibrium soil matric potential
@@ -819,7 +797,8 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
           drain_perched_layer=max(-soil->w_fw[l],drain_perched);
           soil->w_fw[l]+=drain_perched_layer;
           drain_perched-=drain_perched_layer;
-          if(drain_perched>=epsilon)
+          ndrain_perched_out[l]-=drain_perched_layer;
+          if(drain_perched>=-epsilon)
           {
             soil->wtable-=drain_perched_layer/((soil->wsats[l]-soil->ice_depth[l]-soil->ice_fw[l]-soil->wpwps[l]*soil->ice_pwp[l])/soildepth[l]);
             break;
@@ -827,7 +806,6 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
           else
             soil->wtable=layerbound[l];
         }
-        ndrain_perched_out[l]-=drain_perched_layer;
       }
       drain_perched_out+=drain_perched;
       drain_perched=0;

@@ -24,7 +24,7 @@
 #SBATCH -o  lpjml_SR2006_LPJpar_fixed.%j.out
 #SBATCH -e  lpjml_SR2006_LPJpar_fixed.%j.err
 
-export LPJROOT=/p/projects/open/sibyll/LPJmL6_revision
+export LPJROOT=/p/projects/open/sibyll/LPJmL6_equilibrium
 
 ulimit -c unlimited
 

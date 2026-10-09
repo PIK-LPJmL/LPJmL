@@ -295,82 +295,82 @@
 #define xstr(s) #s
 
 #ifdef FROM_RESTART
-  "json_config_filename" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/lpjml_config_restart.json", /* Filename of preprocessed configuration file written or null to disable this feature */
+  "json_config_filename" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/lpjml_config_restart.json", /* Filename of preprocessed configuration file written or null to disable this feature */
   "output" :
   [
 
 /*
 ID                               Fmt                        filename
 -------------------------------- ------------------------- ----------------------------- */
-    { "id" : "grid",             "file" : { "fmt" : "raw", "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/grid.bin" }},
-    { "id" : "globalflux",       "file" : { "fmt" : "txt", "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/globalflux.csv"}},
-    { "id" : "terr_area",        "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/terr_area" }},
-    { "id" : "land_area",        "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/land_area" }},
-    { "id" : "lake_area",        "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/lake_area" }},
-    { "id" : "npp",              "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/npp"}},
-    { "id" : "runoff",           "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/mrro"}},
-    { "id" : "runoff_lat",       "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/qsb"}},
-    { "id" : "transp",           "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/tveg"}},
-    { "id" : "evap",             "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/evap"}},
-    { "id" : "interc",           "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/interc"}},
-    { "id" : "vegc",             "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/cVeg"}},
-    { "id" : "soilc",            "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/cSoil"}},
-    { "id" : "soilc_layer",      "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/cSoilLayers"}},
-    { "id" : "soilc_1m",         "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/cSoilAbove1m"}},
-    { "id" : "litc",             "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/cLitter"}},
-    { "id" : "product_pool_fast", "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/cProduct_fast"}},
-    { "id" : "product_pool_slow", "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/cProduct_slow"}},
-    { "id" : "pft_vegc",         "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/cVegpft"}},
-    { "id" : "gpp",              "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/gpp"}},
-    { "id" : "rh",               "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/rh"}},
-    { "id" : "ra",               "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/ra"}},
-    { "id" : "fireemission_ch4", "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/fCH4Fire"}},
-    { "id" : "fireemission_nox", "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/fNOXFire"}},
-    { "id" : "nbp",              "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/nbp_mod"}},
-    { "id" : "ch4_emissions_wet","file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/wetCH4"}},
-    { "id" : "wetfrac",          "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/wetfrac"}},
-    { "id" : "ch4_emissions",    "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/ch4"}},
-    { "id" : "vegn",             "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/nVeg"}},
-    { "id" : "soiln",            "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/nOrgSoil"}},
-    { "id" : "litn",             "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/nLitter"}},
-    { "id" : "pft_vegn",         "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/nVegpft"}},
-    { "id" : "soilnh4",          "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/soilnh4"}},
-    { "id" : "soilno3",          "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/soilno3"}},
-    { "id" : "soiln_layer",      "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/nOrgSoilLayer"}},
-    { "id" : "soilno3_layer",    "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/soilno3_layer"}},
-    { "id" : "soilnh4_layer",    "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/soilnh4_layer"}},
-    { "id" : "bnf",              "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/fBNF"}},
-    { "id" : "nuptake",          "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/fNup"}},
-    { "id" : "n_mineralization", "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/fNnetmin"}},
-    { "id" : "n_volatilization", "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/fNH3vol"}},
-    { "id" : "leaching",         "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/fNleach"}},
-    { "id" : "n2o_denit",        "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/fN2Odenit"}},
-    { "id" : "n2o_nit",          "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/fN2Onit"}},
-    { "id" : "n2_emis",          "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/fN2"}},
-    { "id" : "rootmoist",        "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/mrso"}},
-    { "id" : "swc_vol",          "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/mrsoLayer"}},
-    { "id" : "swe",              "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/swe"}},
-    { "id" : "soiltemp1",        "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/soiltemp1"}},
-    { "id" : "soiltemp2",        "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/soiltemp2"}},
-    { "id" : "soiltemp3",        "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/soiltemp3"}},
-    { "id" : "soiltemp4",        "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/soiltemp4"}},
-    { "id" : "soiltemp5",        "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/soiltemp5"}},
-    { "id" : "fpc",              "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/landCoverFrac"}},
-    { "id" : "pft_npp",          "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/npppft"}},
-    { "id" : "pft_lai",          "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/laipft"}},
-    { "id" : "pft_cleaf",        "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/cLeafpft"}},
-    { "id" : "pft_csapw",        "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/cSapwpft"}},
-    { "id" : "pft_chawo",        "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/cHawopft"}},
-    { "id" : "pft_croot",        "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/cRootpft"}},
-    { "id" : "harvestc",         "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/flux_harvest"}},
-    { "id" : "harvestn",         "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/fNHarvest"}},
-    { "id" : "albedo",           "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/albedo"}},
-    { "id" : "maxthaw_depth",    "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/alt"}},
-    { "id" : "mwater",           "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/wtd"}},
-    { "id" : "prod_turnover",    "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/prod_turnover"}},    
-    { "id" : "flux_estabc",      "file" : { "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/flux_estabc"}},    
-    { "id" : "firec",            "file" : { "timestep" : "monthly", "unit" : "kg C m-2 s-1", "scale" : 0.001, "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/fFire"}},
-    { "id" : "firef",            "file" : { "timestep" : "monthly", "unit" : "fraction", "scale" : 1, "name" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/burntArea"}}
+    { "id" : "grid",             "file" : { "fmt" : "raw", "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/grid.bin" }},
+    { "id" : "globalflux",       "file" : { "fmt" : "txt", "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/globalflux.csv"}},
+    { "id" : "terr_area",        "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/terr_area" }},
+    { "id" : "land_area",        "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/land_area" }},
+    { "id" : "lake_area",        "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/lake_area" }},
+    { "id" : "npp",              "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/npp"}},
+    { "id" : "runoff",           "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/mrro"}},
+    { "id" : "runoff_lat",       "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/qsb"}},
+    { "id" : "transp",           "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/tveg"}},
+    { "id" : "evap",             "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/evap"}},
+    { "id" : "interc",           "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/interc"}},
+    { "id" : "vegc",             "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/cVeg"}},
+    { "id" : "soilc",            "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/cSoil"}},
+    { "id" : "soilc_layer",      "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/cSoilLayers"}},
+    { "id" : "soilc_1m",         "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/cSoilAbove1m"}},
+    { "id" : "litc",             "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/cLitter"}},
+    { "id" : "product_pool_fast", "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/cProduct_fast"}},
+    { "id" : "product_pool_slow", "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/cProduct_slow"}},
+    { "id" : "pft_vegc",         "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/cVegpft"}},
+    { "id" : "gpp",              "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/gpp"}},
+    { "id" : "rh",               "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/rh"}},
+    { "id" : "ra",               "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/ra"}},
+    { "id" : "fireemission_ch4", "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/fCH4Fire"}},
+    { "id" : "fireemission_nox", "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/fNOXFire"}},
+    { "id" : "nbp",              "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/nbp_mod"}},
+    { "id" : "ch4_emissions_wet","file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/wetCH4"}},
+    { "id" : "wetfrac",          "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/wetfrac"}},
+    { "id" : "ch4_emissions",    "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/ch4"}},
+    { "id" : "vegn",             "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/nVeg"}},
+    { "id" : "soiln",            "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/nOrgSoil"}},
+    { "id" : "litn",             "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/nLitter"}},
+    { "id" : "pft_vegn",         "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/nVegpft"}},
+    { "id" : "soilnh4",          "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/soilnh4"}},
+    { "id" : "soilno3",          "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/soilno3"}},
+    { "id" : "soiln_layer",      "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/nOrgSoilLayer"}},
+    { "id" : "soilno3_layer",    "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/soilno3_layer"}},
+    { "id" : "soilnh4_layer",    "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/soilnh4_layer"}},
+    { "id" : "bnf",              "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/fBNF"}},
+    { "id" : "nuptake",          "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/fNup"}},
+    { "id" : "n_mineralization", "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/fNnetmin"}},
+    { "id" : "n_volatilization", "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/fNH3vol"}},
+    { "id" : "leaching",         "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/fNleach"}},
+    { "id" : "n2o_denit",        "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/fN2Odenit"}},
+    { "id" : "n2o_nit",          "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/fN2Onit"}},
+    { "id" : "n2_emis",          "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/fN2"}},
+    { "id" : "rootmoist",        "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/mrso"}},
+    { "id" : "swc_vol",          "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/mrsoLayer"}},
+    { "id" : "swe",              "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/swe"}},
+    { "id" : "soiltemp1",        "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/soiltemp1"}},
+    { "id" : "soiltemp2",        "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/soiltemp2"}},
+    { "id" : "soiltemp3",        "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/soiltemp3"}},
+    { "id" : "soiltemp4",        "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/soiltemp4"}},
+    { "id" : "soiltemp5",        "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/soiltemp5"}},
+    { "id" : "fpc",              "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/landCoverFrac"}},
+    { "id" : "pft_npp",          "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/npppft"}},
+    { "id" : "pft_lai",          "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/laipft"}},
+    { "id" : "pft_cleaf",        "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/cLeafpft"}},
+    { "id" : "pft_csapw",        "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/cSapwpft"}},
+    { "id" : "pft_chawo",        "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/cHawopft"}},
+    { "id" : "pft_croot",        "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/cRootpft"}},
+    { "id" : "harvestc",         "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/flux_harvest"}},
+    { "id" : "harvestn",         "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/fNHarvest"}},
+    { "id" : "albedo",           "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/albedo"}},
+    { "id" : "maxthaw_depth",    "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/alt"}},
+    { "id" : "mwater",           "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/wtd"}},
+    { "id" : "prod_turnover",    "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/prod_turnover"}},    
+    { "id" : "flux_estabc",      "file" : { "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/flux_estabc"}},    
+    { "id" : "firec",            "file" : { "timestep" : "monthly", "unit" : "kg C m-2 s-1", "scale" : 0.001, "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/fFire"}},
+    { "id" : "firef",            "file" : { "timestep" : "monthly", "unit" : "fraction", "scale" : 1, "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/burntArea"}}
 
 
 
@@ -378,10 +378,10 @@ ID                               Fmt                        filename
 /*------------------------------ ------------------------- ------------------------------- */
   ],
 #else
-  "json_config_filename" : "/p/tmp/sibylls/WIEMIP/ctrl_run_noNitrogen/lpjml_config_spinup.json", /* Filename of preprocessed configuration file written or null to disable this feature */
+  "json_config_filename" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/ctrl_run_noNitrogen/lpjml_config_spinup.json", /* Filename of preprocessed configuration file written or null to disable this feature */
   "output" :
   [
-    { "id" : "globalflux",       "file" : { "fmt" : "txt", "name" : "/p/tmp/sibylls/WIEMIP/spinup/globalflux_spinup_ctrl_auto.csv"}}
+    { "id" : "globalflux",       "file" : { "fmt" : "txt", "name" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/spinup/globalflux_spinup_ctrl_auto.csv"}}
   ],
 #endif
 
@@ -406,7 +406,7 @@ ID                               Fmt                        filename
   "restart" :  true, /* start from restart file */
   "restart_filename" : "/p/tmp/sibylls/WIEMIP/restart/restart_1850_nv_spitfire_auto5.lpj", /* filename of restart file */
   "write_restart" : true, /* create restart file */
-  "write_restart_filename" : "/p/tmp/sibylls/WIEMIP/restart/restart_1850_crop_spitfire_ctrl_auto_pixel.lpj", /* filename of restart file written */
+  "write_restart_filename" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/restart/restart_1850_crop_spitfire_ctrl_auto_pixel.lpj", /* filename of restart file written */
   "restart_year": 1850 /* write restart at year */
 
 #else
@@ -420,7 +420,7 @@ ID                               Fmt                        filename
   "restart" :  false, /* start from restart file */
   "restart_filename" : "/p/tmp/sibylls/WIEMIP/restart/restart_1850_nv_spitfire_auto.lpj", /* filename of restart file */
   "write_restart" : true, /* create restart file at year defined in "restart_year" */
-  "write_restart_filename" : "/p/tmp/sibylls/WIEMIP/restart/restart_1850_nv_spitfire_auto.lpj", /* filename of restart file written */
+  "write_restart_filename" : "/p/projects/open/sibyll/LPJmL6_equilibrium/experiment_outputs/WIEMIP/restart/restart_1850_nv_spitfire_auto.lpj", /* filename of restart file written */
   "restart_year": 1850 /* write restart at year */
 
 #endif
