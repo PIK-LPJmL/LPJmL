@@ -90,12 +90,12 @@ void gasdiffusion(Soil *soil,     /**< [inout] pointer to soil data */
   {
     soil_moist = getsoilmoist(soil,l);
     V = getV(soil,l);  /*soil air content (m3 air/m3 soil)*/
-    epsilon_O2[l] = getepsilon_O2(V,soil_moist,soil->wsat[l],bO2[l]);
     if (V<0)
     {
       V = 0;
     }
-    D_O2[l]=D_O2_air*V*eta + D_O2_water*soil_moist*soil->wsat[l];  // eq. 11 in Khvorostyanov part 1 diffusivity (m2 s-1)
+    epsilon_O2[l] = getepsilon_O2(V,soil_moist,soil->wsat[l],bO2[l]);
+    D_O2[l]=eta*(D_O2_air*V + D_O2_water*soil_moist*soil->wsat[l]*bO2[l]);  // eq. 11 in Khvorostyanov part 1 diffusivity (m2 s-1)
     //D_O2[l]=D_O2_air*(V*V*V)/(soil->wsat[l]*soil->wsat[l])*pow(airtemp+273.15,1.75)+ D_O2_water*soil_moist*soil->wsat[l]; //Moldrup
     if (frozen_oxygen_diffusion_guard && epsilon_O2[l] <= 0.01 &&
         (soil->freeze_depth[l]+epsilon)>=soildepth[l])
@@ -131,12 +131,12 @@ void gasdiffusion(Soil *soil,     /**< [inout] pointer to soil data */
   {
     soil_moist = getsoilmoist(soil,l);
     V = getV(soil,l);  /*soil air content (m3 air/m3 soil)*/
-    epsilon_CH4[l] = getepsilon_CH4(V,soil_moist,soil->wsat[l],bCH4[l]);
     if (V<0)
     {
       V = 0;
     }
-    D_CH4[l] = D_CH4_air*V*eta + D_CH4_water*soil_moist*soil->wsat[l];  // eq. 11 in Khvorostyanov part 1 diffusivity (m2 s-1)
+    epsilon_CH4[l] = getepsilon_CH4(V,soil_moist,soil->wsat[l],bCH4[l]);
+    D_CH4[l] = eta*(D_CH4_air*V + D_CH4_water*soil_moist*soil->wsat[l]*bCH4[l]);  // eq. 11 in Khvorostyanov part 1 diffusivity (m2 s-1)
     //D_CH4[l]=D_CH4_air*(V*V*V)/(soil->wsat[l]*soil->wsat[l])*pow(airtemp+273.15,1.75)+ D_CH4_water*soil_moist*soil->wsat[l]; //Moldrup
     if (frozen_methane_diffusion_guard && epsilon_CH4[l] <= 0.01 &&
         (soil->freeze_depth[l]+epsilon)>=soildepth[l])
