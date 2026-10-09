@@ -63,7 +63,7 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
   Real nh3;
   int l,i;
   Real prec_save;
-  Real agrfrac, fracsum;
+  Real agrfrac,fracsum;
   Real gsi;
   Real litsum_old_nv[2]={0,0},litsum_new_nv[2]={0,0};
   Real litsum_old_agr[2]={0,0},litsum_new_agr[2]={0,0};
@@ -187,7 +187,6 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
     fracsum=0;
     foreachstand(stand,s,cell->standlist)
       fracsum+=stand->frac;
-
     foreachstand(stand,s,cell->standlist)
     {
       if(isagriculture(stand))

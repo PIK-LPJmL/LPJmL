@@ -75,12 +75,6 @@ typedef struct
 
 typedef struct
 {
-  Real low;  /**< lower tolerance limits */
-  Real high; /**< upper tolerance limits */
-} Limit;
-
-typedef struct
-{
   Real low;    /**< lower CN ratio  */
   Real median; /**< median CN ratio  */
   Real high;   /**< upper CN ratio  */
@@ -183,7 +177,6 @@ typedef struct Pft
     Real nfixpot;               /**< maximum N fixation potential (gN/m2/day) */
     Real maxbnfcost;            /**< maximum cost for N fixation (gC/m2/day) */
     Real bnf_cost;              /**< cost for N fixation (gC/gN) */
-    Real fnpp_nrecovery;         /**< NPP fraction for N recovery from leaf turnover (-) */
     Real windspeed;             /**< windspeed dampening */
     Real roughness;             /**< roughness length */
     Real inun_thres;            /**< inund_height: max WTP tolerated [m]*/
@@ -231,7 +224,7 @@ typedef struct Pft
     void (*turnover_daily)(Litter *,struct Pft *,Real,int,Bool,const Config *);
     Stocks (*livefuel_consumption)(Litter *,struct Pft *,const Fuel *,
                                    Livefuel *,Bool *,Real,Real,const Config *);
-    Bool (*annual)(Stand *,struct Pft *,Real *,Bool,const Config *);
+    Bool (*annual)(Stand *,struct Pft *,Real *,Real,Bool,const Config *);
     Real (*nuptake)(struct Pft *,Real *,Real *,int,int,const Config *);
     Real (*ndemand)(const struct Pft *,Real *,Real,Real);
     Real (*vmaxlimit)(const struct Pft *,Real);
@@ -326,8 +319,6 @@ extern Bool findcftmap(const char *,const Pftpar[],const int[],int);
 extern void fprintpftnames(FILE *,const Pftpar[],int);
 extern Real npp_contr_biol_n_fixation(Pft *,Soil *,Real,const Config *);
 extern void getb(Pft *,Real);
-extern Limit *getlimitarrayfromjson(const char *,int *,const char *,Verbosity);
-extern int *getintarrayfromjson(const char *,int *,const char *,Verbosity);
 extern int *getpftmap(const Map *,const char *,int,const Config *);
 extern int *defaultpftmap(const char *,int,const Config *);
 
@@ -372,14 +363,10 @@ extern Stocks timber_harvest(Pft *,Soil *,Poolpar,Real,Real,Real *,Stocks *,cons
 #define reduce(litter,pft,fpc,config) pft->par->reduce(litter,pft,fpc,config)
 #define wdf(pft,demand,supply) pft->par->wdf(pft,demand,supply)
 #define establishment(pft,fpc_total,fpc,n_est) pft->par->establishment(pft,fpc_total,fpc,n_est)
-#define annualpft(stand,pft,fpc_inc,isdaily,config) pft->par->annual(stand,pft,fpc_inc,isdaily,config)
+#define annualpft(stand,pft,fpc_inc,natfrac,isdaily,config) pft->par->annual(stand,pft,fpc_inc,natfrac,isdaily,config)
 #define albedo_pft(pft,snowheight,snowfraction) pft->par->albedo_pft(pft,snowheight,snowfraction)
 #define nuptake(pft,n_plant_demand,ndemand_leaf,npft,ncft,config) pft->par->nuptake(pft,n_plant_demand,ndemand_leaf,npft,ncft,config)
 #define ndemand(pft,nleaf,vcmax,temp) pft->par->ndemand(pft,nleaf,vcmax,temp)
 #define vmaxlimit(pft,temp) pft->par->vmaxlimit(pft,temp)
-
-#ifdef NRECOVERY_COST
-#define nrecover_price(leafN,leafC,sla) (0.01/((leafN)/((leafC) * (sla))))
-#endif
 
 #endif

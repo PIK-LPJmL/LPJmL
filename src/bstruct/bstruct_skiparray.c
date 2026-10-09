@@ -1,10 +1,10 @@
 /**************************************************************************************/
 /**                                                                                \n**/
-/**               g e t i n t a r r a y f r o m j s o n . c                        \n**/
+/**                b  s  t  r  u  c  t  _  s  k  i  p  a  r  r  a  y  .  c         \n**/
 /**                                                                                \n**/
 /**     C implementation of LPJmL                                                  \n**/
 /**                                                                                \n**/
-/**     Function reads int array from JSON file                                    \n**/
+/**     Functions for reading/writing JSON-like objects from binary file           \n**/
 /**                                                                                \n**/
 /** (C) Potsdam Institute for Climate Impact Research (PIK), see COPYRIGHT file    \n**/
 /** authors, and contributors see AUTHORS file                                     \n**/
@@ -14,28 +14,17 @@
 /**                                                                                \n**/
 /**************************************************************************************/
 
-#include "lpj.h"
+#include "bstruct_intern.h"
 
-int *getintarrayfromjson(const char *filename, /**< name of JSON file */
-                         int *size,            /**< size of int array */
-                         const char *key,      /**< name of int array in JSON file */
-                         Verbosity verb        /**< verbosity level (NO_ERR,ERR,VERB) */
-                        )                      /** int array read or NULL on error */
+Bool bstruct_skiparray(Bstruct bstr /**< pointer to restart file */
+                      )              /** \return TRUE on error */
 {
-  FILE *file;
-  int *array;
-  LPJfile *lpjfile;
-  if((file=fopen(filename,"r"))==NULL)
+  /* Function skips an array object in restart file */
+  if(bstr->level>0)
   {
-    if(verb)
-      printfopenerr(filename);
-    return NULL;
+    free(bstr->namestack[bstr->level-1].name);
+    bstr->level--;
   }
-  lpjfile=parse_json(file,verb);
-  fclose(file);
-  if(lpjfile==NULL)
-    return NULL;
-  array=fscanvarintarray(lpjfile,size,key,verb);
-  closeconfig(lpjfile);
-  return array;
-} /* of 'getintarrayfromjson' */
+  /* skip whole array */
+  return bstruct_skiparrayelements(bstr);
+} /* of 'bstruct_skiparray' */

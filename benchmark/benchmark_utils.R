@@ -22,7 +22,7 @@ outputvars_base <- c(
   "n2o_nit", "nuptake", "bnf", "firec", "flux_estabc", "gpp", "npp",
   "nbp", "rh", "evap", "transp", "interc", "runoff", "fpc",
   "albedo", "ra", "agb", "soilc_1m", "prec", "temp", "maxthaw_depth",
-  "gw_storage", "harvestc"
+  "gw_storage", "harvestc", "burntarea"
 )
 
 # Additional outputs for landuse runs

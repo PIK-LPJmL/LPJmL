@@ -15,29 +15,29 @@
 #include "lpj.h"
 #include <sys/stat.h>
 
-#define USAGE "Usage: %s [-v] [-f] [-longheader] [-raw] [-metafile] [-json] [-type {byte|short|int|float|double}] {add|sub|mul|div|avg|max|min|repl|float|int|sum|tsum|tmean} infile1.clm [{infile2.clm|value}] outfile.clm\n"
+#define USAGE "Usage: %s [-v] [-f] [-longheader] [-raw] [-metafile] [-map name] [-json] [-type {byte|short|int|float|double}] {add|sub|mul|div|avg|max|min|repl|float|int|short|sum|tsum|tmean} infile1.clm [{infile2.clm|value}] outfile.clm\n"
+
+#define freedata() { if(in1!=NULL) fclose(in1); if(in2!=NULL) fclose(in2); if(out!=NULL) fclose(out); freemetadata(&metadata1); free(grid_name.name); free(data1); free(data2); free(data3); free(idata1); free(idata2); free(idata3); }
+
+#define checkptr(ptr) if(ptr==NULL) { printallocerr(#ptr); freedata(); return EXIT_FAILURE; }
 
 int main(int argc,char **argv)
 {
   Header header1,header2,header3;
+  Metadata metadata1,metadata2;
   int version,yr,cell,k,s,isum;
   Bool swap1,swap2,flag;
   String id;
   float *data1=NULL,*data2=NULL,*data3=NULL;
   int *idata1=NULL,*idata2=NULL,*idata3=NULL;
+  short *sdata1=NULL;
   float value,sum;
   int iarg,ivalue,setversion;
   char *endptr;
   size_t size;
-  char *map_name=MAP_NAME;
   char *arglist;
   char *out_json;
   size_t offset;
-  Map *map=NULL,*map2=NULL;
-  Attr *attrs=NULL;
-  int n_attr;
-  char *units=NULL,*long_name=NULL,*variable=NULL,*standard_name=NULL,*source=NULL,*history=NULL;
-  char *units2=NULL;
   const char *progname;
   Type grid_type,grid_type2;
   Filename grid_name,grid_name2;
@@ -45,9 +45,10 @@ int main(int argc,char **argv)
   int index,format;
   int *cell_index,*cell_index2;
   char *out_name;
+  char *map_name=NULL;
   Bool isvalue=FALSE,intvalue,isint=FALSE,ismeta,israw,isjson,isforce;
-  enum {ADD,SUB,MUL,DIV,AVG,MAX,MIN,REPL,FLOAT,INT,SUM,TSUM,TMEAN} op;
-  FILE *in1,*in2=NULL,*out;
+  enum {ADD,SUB,MUL,DIV,AVG,MAX,MIN,REPL,FLOAT,INT,SHORT,SUM,TSUM,TMEAN} op;
+  FILE *in1=NULL,*in2=NULL,*out=NULL;
   struct stat filestat;
   char c;
   setversion=READ_VERSION;
@@ -95,6 +96,16 @@ int main(int argc,char **argv)
         }
         type=(Type)index;
       }
+      else if(!strcmp(argv[iarg],"-map"))
+      {
+        if(argc-1==iarg)
+        {
+          fprintf(stderr,"Argument missing for option '-map'.\n"
+                  USAGE,progname);
+          return EXIT_FAILURE;
+        }
+        map_name=argv[++iarg];
+      }
       else
       {
         fprintf(stderr,"Invalid option '%s'.\n",argv[iarg]);
@@ -110,6 +121,8 @@ int main(int argc,char **argv)
             USAGE,progname);
     return EXIT_FAILURE;
   }
+  initmetadata(&metadata1,map_name);
+  initmetadata(&metadata2,map_name);
   if(!strcmp(argv[iarg],"add"))
     op=ADD;
   else if(!strcmp(argv[iarg],"sub"))
@@ -130,6 +143,8 @@ int main(int argc,char **argv)
     op=FLOAT;
   else if(!strcmp(argv[iarg],"int"))
     op=INT;
+  else if(!strcmp(argv[iarg],"short"))
+    op=SHORT;
   else if(!strcmp(argv[iarg],"sum"))
     op=SUM;
   else if(!strcmp(argv[iarg],"tsum"))
@@ -142,7 +157,7 @@ int main(int argc,char **argv)
     fprintf(stderr,USAGE,progname);
     return EXIT_FAILURE;
   }
-  if(op!=FLOAT && op!=INT && op!=SUM && op!=TMEAN && op!=TSUM && argc<iarg+4)
+  if(op!=FLOAT && op!=INT && op!=SHORT && op!=SUM && op!=TMEAN && op!=TSUM && argc<iarg+4)
   {
     fprintf(stderr,"Missing argument(s).\n"
             USAGE,progname);
@@ -161,15 +176,18 @@ int main(int argc,char **argv)
     header1.cellsize_lon=header1.cellsize_lat=0.5;
     header1.ncell=1;
     header1.nyear=1;
-    version=LPJ_CLIMATE_VERSION;
+    version=CLM_MAX_VERSION;
     grid_type=LPJ_SHORT;
-    in1=openmetafile(&header1,&map,map_name,&attrs,&n_attr,&source,&history,&variable,&units,&standard_name,&long_name,&grid_name,&grid_type,&format,&swap1,&offset,argv[iarg+1],TRUE);
+    in1=openmetafile(&header1,&metadata1,&grid_name,&grid_type,&format,&swap1,&offset,argv[iarg+1],TRUE);
     if(in1==NULL)
       return EXIT_FAILURE;
     if(format==CLM)
     {
       if(freadheaderid(in1,id,TRUE))
+      {
+        freedata();
         return EXIT_FAILURE;
+      }
     }
     fseek(in1,offset,SEEK_SET);
   }
@@ -179,6 +197,7 @@ int main(int argc,char **argv)
     if(in1==NULL)
     {
       fprintf(stderr,"Error opening '%s': %s.\n",argv[iarg+1],strerror(errno));
+      freedata();
       return EXIT_FAILURE;
     }
     if(israw)
@@ -198,12 +217,14 @@ int main(int argc,char **argv)
       if(freadanyheader(in1,&header1,&swap1,id,&version,TRUE))
       {
         fprintf(stderr,"Error reading header in '%s'.\n",argv[iarg+1]);
+        freedata();
         return EXIT_FAILURE;
       }
       if(version>CLM_MAX_VERSION)
       {
         fprintf(stderr,"Error: Unsupported version %d in '%s', must be less than %d.\n",
                 version,argv[iarg+1],CLM_MAX_VERSION+1);
+        freedata();
         return EXIT_FAILURE;
       }
       if(index!=NOT_FOUND)
@@ -214,7 +235,7 @@ int main(int argc,char **argv)
         fprintf(stderr,"Warning: File size of '%s' does not match nbands*nstep*ncell*nyear.\n",argv[iarg+1]);
     }
   }
-  if(op!=FLOAT && op!=INT && op!=SUM && op!=TSUM && op!=TMEAN)
+  if(op!=FLOAT && op!=INT && op!=SHORT && op!=SUM && op!=TSUM && op!=TMEAN)
   {
     value=(float)strtod(argv[iarg+2],&endptr);
     if(op!=REPL && *endptr=='\0')
@@ -225,6 +246,7 @@ int main(int argc,char **argv)
       if(intvalue && ivalue==0 && op==DIV)
       {
         fprintf(stderr,"Value must not be zero for div operator.\n");
+        freedata();
         return EXIT_FAILURE;
       }
     }
@@ -245,21 +267,23 @@ int main(int argc,char **argv)
         header2.ncell=1;
         header2.nyear=1;
         grid_type2=LPJ_SHORT;
-        in2=openmetafile(&header2,&map2,map_name,NULL,NULL,NULL,NULL,NULL,&units2,NULL,NULL,&grid_name2,&grid_type2,NULL,&swap2,&offset,argv[iarg+2],TRUE);
+        in2=openmetafile(&header2,&metadata2,&grid_name2,&grid_type2,NULL,&swap2,&offset,argv[iarg+2],TRUE);
         if(in2==NULL)
+        {
+          freedata();
           return EXIT_FAILURE;
+        }
         fseek(in2,offset,SEEK_SET);
-        if(units!=NULL && units2!=NULL && strcmp(units,units2))
+        if(metadata1.unit!=NULL && metadata2.unit!=NULL && strcmp(metadata1.unit,metadata2.unit))
           fprintf(stderr,"Warning: Unit '%s' in '%s' differs from unit '%s' in '%s'.\n",
-                  units,argv[iarg+1],units2,argv[iarg+2]);
+                  metadata1.unit,argv[iarg+1],metadata2.unit,argv[iarg+2]);
         if(grid_name.name!=NULL && grid_name2.name!=NULL && strcmp(grid_name.name,grid_name2.name))
           fprintf(stderr,"Warning: Grid filename '%s' in '%s' differs from grid filename '%s' in '%s'.\n",
                   grid_name.name,argv[iarg+1],grid_name2.name,argv[iarg+2]);
-        if(map!=NULL  && map2!=NULL && !cmpmap(map,map2))
+        if(metadata1.map!=NULL  && metadata2.map!=NULL && !cmpmap(metadata1.map,metadata2.map))
           fprintf(stderr,"Warning: Map '%s' in '%s' differs from map in '%s'.\n",
-                  map_name,argv[iarg+1],argv[iarg+2]);
-        free(units2);
-        freemap(map2);
+                  metadata1.map_name,argv[iarg+1],argv[iarg+2]);
+        freemetadata(&metadata2);
         free(grid_name2.name);
       }
       else
@@ -268,6 +292,7 @@ int main(int argc,char **argv)
         if(in2==NULL)
         {
           fprintf(stderr,"Error opening '%s': %s.\n",argv[iarg+2],strerror(errno));
+          freedata();
           return EXIT_FAILURE;
         }
         if(israw)
@@ -287,12 +312,14 @@ int main(int argc,char **argv)
           if(freadheader(in2,&header2,&swap2,id,&version,TRUE))
           {
             fprintf(stderr,"Error reading header in '%s'.\n",argv[iarg+2]);
+            freedata();
             return EXIT_FAILURE;
           }
           if(version>CLM_MAX_VERSION)
           {
             fprintf(stderr,"Error: Unsupported version %d in '%s', must be less than %d.\n",
                     version,argv[iarg+2],CLM_MAX_VERSION+1);
+            freedata();
             return EXIT_FAILURE;
           }
           if(index!=NOT_FOUND)
@@ -306,46 +333,55 @@ int main(int argc,char **argv)
       if(header1.nyear!=header2.nyear)
       {
         fprintf(stderr,"nyear %d differs from %d.\n",header1.nyear,header2.nyear);
+        freedata();
         return EXIT_FAILURE;
       }
       if(header1.nbands!=header2.nbands)
       {
         fprintf(stderr,"nbands %d differs from %d.\n",header1.nbands,header2.nbands);
+        freedata();
         return EXIT_FAILURE;
       }
       if(header1.nstep!=header2.nstep)
       {
         fprintf(stderr,"nstep %d differs from %d.\n",header1.nstep,header2.nstep);
+        freedata();
         return EXIT_FAILURE;
       }
       if(header1.firstyear!=header2.firstyear)
       {
         fprintf(stderr,"firstyear %d differs from %d.\n",header1.firstyear,header2.firstyear);
+        freedata();
         return EXIT_FAILURE;
       }
       if(header1.ncell!=header2.ncell)
       {
         fprintf(stderr,"ncell %d differs from %d.\n",header1.ncell,header2.ncell);
+        freedata();
         return EXIT_FAILURE;
       }
       if(header1.firstcell!=header2.firstcell)
       {
         fprintf(stderr,"firstcell %d differs from %d.\n",header1.firstcell,header2.firstcell);
+        freedata();
         return EXIT_FAILURE;
       }
       if(header1.cellsize_lon!=header2.cellsize_lon)
       {
         fprintf(stderr,"cellsize %g differs from %g.\n",header1.cellsize_lon,header2.cellsize_lon);
+        freedata();
         return EXIT_FAILURE;
       }
       if(header1.cellsize_lat!=header2.cellsize_lat)
       {
         fprintf(stderr,"cellsize %g differs from %g.\n",header1.cellsize_lat,header2.cellsize_lat);
+        freedata();
         return EXIT_FAILURE;
       }
       if(header1.order!=header2.order)
       {
         fprintf(stderr,"cell order %d differs from %d.\n",header1.order,header2.order);
+        freedata();
         return EXIT_FAILURE;
       }
     }
@@ -356,76 +392,81 @@ int main(int argc,char **argv)
     if(isint)
     {
       idata1=newvec(int,header1.nbands*header1.nstep);
-      check(idata1);
+      checkptr(idata1);
       idata3=newvec(int,header1.nbands*header1.nstep);
-      check(idata3);
+      checkptr(idata3);
       if(!isvalue)
       {
         idata2=newvec(int,header1.nbands*header1.nstep);
-        check(idata2);
+        checkptr(idata2);
       }
     }
     else
     {
       data1=newvec(float,header1.nbands*header1.nstep);
-      check(data1);
+      checkptr(data1);
       data3=newvec(float,header1.nbands*header1.nstep);
-      check(data3);
+      checkptr(data3);
       if(!isvalue)
       {
         data2=newvec(float,header1.nbands*header1.nstep);
-        check(data2);
+        checkptr(data2);
       }
     }
   }
   else if(op==INT)
   {
     idata1=newvec(int,header1.nbands*header1.nstep);
-    check(idata1);
+    checkptr(idata1);
+  }
+  else if(op==SHORT)
+  {
+    sdata1=newvec(short,header1.nbands*header1.nstep);
+    check(sdata1);
   }
   else if(op==FLOAT)
   {
     data1=newvec(float,header1.nbands*header1.nstep);
-    check(data1);
+    checkptr(data1);
   }
   else if(op==TSUM)
   {
     if(isint)
     {
       idata1=newvec(int,header1.nbands);
-      check(idata1);
+      checkptr(idata1);
       idata2=newvec(int,header1.nbands);
-      check(idata2);
+      checkptr(idata2);
     }
     else
     {
       data1=newvec(float,header1.nbands);
-      check(data1);
+      checkptr(data1);
       data2=newvec(float,header1.nbands);
-      check(data2);
+      checkptr(data2);
     }
   }
   else if(op==TMEAN)
   {
     data1=newvec(float,header1.nbands);
-    check(data1);
+    checkptr(data1);
     data2=newvec(float,header1.nbands);
-    check(data2);
+    checkptr(data2);
   }
   else
   {
     if(isint)
     {
       idata1=newvec(int,header1.nbands);
-      check(idata1);
+      checkptr(idata1);
     }
     else
     {
       data1=newvec(float,header1.nbands);
-      check(data1);
+      checkptr(data1);
     }
   }
-  out_name=argv[iarg+((op==FLOAT || op==INT || op==SUM || op==TSUM || op==TMEAN) ? 2 : 3)];
+  out_name=argv[iarg+((op==FLOAT || op==INT || op==SHORT || op==SUM || op==TSUM || op==TMEAN) ? 2 : 3)];
   if(!isforce)
   {
     if(!stat(out_name,&filestat))
@@ -433,19 +474,28 @@ int main(int argc,char **argv)
       fprintf(stderr,"File '%s' already exists, overwrite (y/n)?\n",out_name);
       scanf("%c",&c);
       if(c!='y')
+      {
+        freedata();
         return EXIT_FAILURE;
+      }
     }
   }
   out=fopen(out_name,"wb");
   if(out==NULL)
   {
     fprintf(stderr,"Error creating '%s': %s.\n",out_name,strerror(errno));
+    freedata();
     return EXIT_FAILURE;
   }
   header3=header1;
   if(op==INT)
   {
     header3.datatype=LPJ_INT;
+    header3.scalar=header1.scalar;
+  }
+  else if(op==SHORT)
+  {
+    header3.datatype=LPJ_SHORT;
     header3.scalar=header1.scalar;
   }
   else if(op==FLOAT)
@@ -495,27 +545,35 @@ int main(int argc,char **argv)
     if(cell_index==NULL)
     {
       printallocerr("index");
+      freedata();
       return EXIT_FAILURE;
     }
     if(freadint(cell_index,header1.ncell,swap1,in1)!=header1.ncell)
     {
       fprintf(stderr,"Unexpected end of file in '%s' at reading cell index.\n",
               argv[iarg+1]);
+      free(cell_index);
+      freedata();
       return EXIT_FAILURE;
     }
     fwrite(cell_index,sizeof(int),header1.ncell,out);
-    if(op!=FLOAT && op!=INT && !isvalue)
+    if(op!=FLOAT && op!=INT && op!=SHORT && !isvalue)
     {
       cell_index2=newvec(int,header1.ncell);
       if(cell_index2==NULL)
       {
         printallocerr("index2");
+        free(cell_index);
+        freedata();
         return EXIT_FAILURE;
       }
       if(freadint(cell_index2,header1.ncell,swap2,in2)!=header1.ncell)
       {
         fprintf(stderr,"Unexpected end of file in '%s' at reading cell index.\n",
                 argv[iarg+2]);
+        free(cell_index);
+        free(cell_index2);
+        freedata();
         return EXIT_FAILURE;
       }
       for(cell=0;cell<header1.ncell;cell++)
@@ -523,6 +581,9 @@ int main(int argc,char **argv)
         {
           fprintf(stderr,"Cell index in '%s' of %d=%d not equal %d in '%s'.\n",
                   argv[iarg+1],cell,cell_index[cell],cell_index2[cell],argv[iarg+2]);
+          free(cell_index);
+          free(cell_index2);
+          freedata();
           return EXIT_FAILURE;
         }
       free(cell_index);
@@ -538,12 +599,14 @@ int main(int argc,char **argv)
         {
           fprintf(stderr,"Unexpected end of file in '%s' in year %d.\n",
                   argv[iarg+1],yr+header1.firstyear);
+          freedata();
           return EXIT_FAILURE;
         }
         if(fwrite(data1,sizeof(float),header1.nbands*header1.nstep,out)!=header1.nbands*header1.nstep)
         {
           fprintf(stderr,"Error writing '%s' in year %d.\n",
                   argv[iarg+2],yr+header1.firstyear);
+          freedata();
           return EXIT_FAILURE;
         }
       }
@@ -557,9 +620,30 @@ int main(int argc,char **argv)
         {
           fprintf(stderr,"Unexpected end of file in '%s' in year %d.\n",
                   argv[iarg+1],yr+header1.firstyear);
+          freedata();
           return EXIT_FAILURE;
         }
         if(fwrite(idata1,sizeof(int),header1.nbands*header1.nstep,out)!=header1.nbands)
+        {
+          fprintf(stderr,"Error writing '%s' in year %d.\n",
+                  argv[iarg+2],yr+header1.firstyear);
+          freedata();
+          return EXIT_FAILURE;
+        }
+      }
+  }
+  else if(op==SHORT)
+  {
+    for(yr=0;yr<header1.nyear;yr++)
+      for(cell=0;cell<header1.ncell;cell++)
+      {
+        if(readshortvec(in1,sdata1,header1.nbands*header1.nstep,swap1,header1.datatype))
+        {
+          fprintf(stderr,"Unexpected end of file in '%s' in year %d.\n",
+                  argv[iarg+1],yr+header1.firstyear);
+          return EXIT_FAILURE;
+        }
+        if(fwrite(sdata1,sizeof(short),header1.nbands*header1.nstep,out)!=header1.nbands)
         {
           fprintf(stderr,"Error writing '%s' in year %d.\n",
                   argv[iarg+2],yr+header1.firstyear);
@@ -582,6 +666,7 @@ int main(int argc,char **argv)
             {
               fprintf(stderr,"Unexpected end of file in '%s' in year %d.\n",
                       argv[iarg+1],yr+header1.firstyear);
+              freedata();
               return EXIT_FAILURE;
             }
             for(k=0;k<header1.nbands;k++)
@@ -591,6 +676,7 @@ int main(int argc,char **argv)
           {
             fprintf(stderr,"Error writing '%s' in year %d.\n",
                     argv[iarg+2],yr+header1.firstyear);
+            freedata();
             return EXIT_FAILURE;
           }
         }
@@ -608,6 +694,7 @@ int main(int argc,char **argv)
             {
               fprintf(stderr,"Unexpected end of file in '%s' in year %d.\n",
                       argv[iarg+1],yr+header1.firstyear);
+              freedata();
               return EXIT_FAILURE;
             }
             for(k=0;k<header1.nbands;k++)
@@ -617,6 +704,7 @@ int main(int argc,char **argv)
           {
             fprintf(stderr,"Error writing '%s' in year %d.\n",
                     argv[iarg+2],yr+header1.firstyear);
+            freedata();
             return EXIT_FAILURE;
           }
         }
@@ -635,6 +723,7 @@ int main(int argc,char **argv)
           {
             fprintf(stderr,"Unexpected end of file in '%s' in year %d.\n",
                     argv[iarg+1],yr+header1.firstyear);
+            freedata();
             return EXIT_FAILURE;
           }
           for(k=0;k<header1.nbands;k++)
@@ -646,6 +735,7 @@ int main(int argc,char **argv)
         {
           fprintf(stderr,"Error writing '%s' in year %d.\n",
                   argv[iarg+2],yr+header1.firstyear);
+          freedata();
           return EXIT_FAILURE;
         }
       }
@@ -663,6 +753,7 @@ int main(int argc,char **argv)
             {
               fprintf(stderr,"Unexpected end of file in '%s' in year %d.\n",
                       argv[iarg+1],yr+header1.firstyear);
+              freedata();
               return EXIT_FAILURE;
             }
             isum=0;
@@ -673,6 +764,7 @@ int main(int argc,char **argv)
           {
             fprintf(stderr,"Error writing '%s' in year %d.\n",
                     argv[iarg+2],yr+header1.firstyear);
+            freedata();
             return EXIT_FAILURE;
           }
         }
@@ -688,6 +780,7 @@ int main(int argc,char **argv)
             {
               fprintf(stderr,"Unexpected end of file in '%s' in year %d.\n",
                       argv[iarg+1],yr+header1.firstyear);
+              freedata();
               return EXIT_FAILURE;
             }
             sum=0;
@@ -698,6 +791,7 @@ int main(int argc,char **argv)
           {
             fprintf(stderr,"Error writing '%s' in year %d.\n",
                     argv[iarg+2],yr+header1.firstyear);
+            freedata();
             return EXIT_FAILURE;
           }
         }
@@ -711,6 +805,7 @@ int main(int argc,char **argv)
         {
           fprintf(stderr,"Unexpected end of file in '%s' in year %d.\n",
                   argv[iarg+1],yr+header1.firstyear);
+          freedata();
           return EXIT_FAILURE;
         }
         if(isvalue)
@@ -753,6 +848,7 @@ int main(int argc,char **argv)
           {
             fprintf(stderr,"Unexpected end of file in '%s' in year %d.\n",
                     argv[iarg+2],yr+header1.firstyear);
+            freedata();
             return EXIT_FAILURE;
           }
           switch(op)
@@ -776,6 +872,7 @@ int main(int argc,char **argv)
                 {
                   fprintf(stderr,"Value is zero for year %d and band %d.\n",
                           yr+header1.firstyear,k+1);
+                  freedata();
                   return EXIT_FAILURE;
                 }
                 idata3[k]=idata1[k]/idata2[k];
@@ -808,7 +905,7 @@ int main(int argc,char **argv)
                 for(k=0;k<header1.nbands*header1.nstep;k++)
                   idata3[k]=idata1[k];
               break;
-            case FLOAT: case INT:
+            case FLOAT: case INT: case SHORT:
               break;
             default:
               break;
@@ -819,6 +916,7 @@ int main(int argc,char **argv)
         {
           fprintf(stderr,"Error writing '%s' in year %d.\n",
                   out_name,yr+header1.firstyear);
+          freedata();
           return EXIT_FAILURE;
         }
       }
@@ -830,6 +928,7 @@ int main(int argc,char **argv)
         {
           fprintf(stderr,"Unexpected end of file in '%s' in year %d.\n",
                   argv[iarg+1],yr+header1.firstyear);
+          freedata();
           return EXIT_FAILURE;
         }
         if(isvalue)
@@ -872,6 +971,7 @@ int main(int argc,char **argv)
           {
             fprintf(stderr,"Unexpected end of file in '%s' in year %d.\n",
                     argv[iarg+2],yr+header1.firstyear);
+            freedata();
             return EXIT_FAILURE;
           }
           switch(op)
@@ -919,7 +1019,7 @@ int main(int argc,char **argv)
                 for(k=0;k<header1.nbands*header1.nstep;k++)
                   data3[k]=data1[k];
               break;
-            case FLOAT: case INT:
+            case FLOAT: case INT: case SHORT:
               break;
             default:
               break;
@@ -930,17 +1030,19 @@ int main(int argc,char **argv)
         {
           fprintf(stderr,"Error writing '%s' in year %d.\n",
                   out_name,yr+header1.firstyear);
+          freedata();
           return EXIT_FAILURE;
         }
       }
   fclose(in1);
-  if(op!=FLOAT && op!=INT && op!=SUM && op!=TSUM && op!=TMEAN && !isvalue)
+  if(in2!=NULL)
     fclose(in2);
   fclose(out);
   free(data1);
   free(data2);
   free(data3);
   free(idata1);
+  free(sdata1);
   free(idata2);
   free(idata3);
   if(ismeta || isjson)
@@ -949,29 +1051,36 @@ int main(int argc,char **argv)
     if(out_json==NULL)
     {
       printallocerr("filename");
+      freemetadata(&metadata1);
+      free(grid_name.name);
       return EXIT_FAILURE;
     }
     strcat(strcpy(out_json,out_name),JSON_SUFFIX);
     arglist=catstrvec(argv,argc);
+    if(arglist==NULL)
+    {
+      printallocerr("arglist");
+      free(out_json);
+      freemetadata(&metadata1);
+      free(grid_name.name);
+      return EXIT_FAILURE;
+    }
     out=fopen(out_json,"w");
     if(out==NULL)
     {
       printfcreateerr(out_json);
+      free(out_json);
+      free(arglist);
+      freemetadata(&metadata1);
+      free(grid_name.name);
       return EXIT_FAILURE;
     }
-    fprintjson(out,out_name,NULL,source,history,arglist,&header3,map,map_name,attrs,n_attr,variable,units,standard_name,long_name,(grid_name.name==NULL) ? NULL : &grid_name,grid_type,format,id,FALSE,max(version,(ismeta) ? 4 : 3));
+    fprintjson(out,out_name,NULL,arglist,&header3,&metadata1,(grid_name.name==NULL) ? NULL : &grid_name,grid_type,format,id,FALSE,version);
     free(out_json);
     free(arglist);
     fclose(out);
   }
+  freemetadata(&metadata1);
   free(grid_name.name);
-  freemap(map);
-  freeattrs(attrs,n_attr);
-  free(history);
-  free(source);
-  free(variable);
-  free(units);
-  free(standard_name);
-  free(long_name);
   return EXIT_FAILURE;
 } /* of 'main' */

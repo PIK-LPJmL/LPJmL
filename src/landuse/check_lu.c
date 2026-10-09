@@ -38,7 +38,7 @@ Bool check_lu(const Standlist standlist, /**< List of stands */
   {
     foreachstand(stand,s,standlist)
     {
-     if(stand->type->landusetype==landusetype && stand->pftlist.n>0)
+      if(stand->type->landusetype==landusetype && stand->pftlist.n>0)
       {
         pft=getpft(&stand->pftlist,0);
         data=stand->data;

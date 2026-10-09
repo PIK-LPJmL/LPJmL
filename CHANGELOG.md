@@ -21,6 +21,198 @@ of `major.minor.patch` with
 ## [Unreleased]
 
 
+## [6.1.11] - 2026-09-21
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de), Stephen Wirth(wirth@pik-potsdam.de)
+- code review: Stephen Wirth(wirth@pik-potsda.de), Christoph Müller (cmueller@pik-potdam.de)
+
+### Fixed
+
+- If first year in the climate data set is less than first simulation year in the lpjml configuration  the stored climate was not correctly deallocated and pointer to climate data not reset correctly. This has been fixed now.
+- Handling of large clm files (`header.nyear*header.nbands*header.nstep*header.ncell>INT_MAX`) corrected in utility `cutclm`.
+- List of files in `Makefile` corrected for `make tar` and `make zipfile`.
+
+## [6.1.10] - 2026-09-10
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Maik Billing (billing@pik-potsdam.de), Sibyll Schaphoff (sibylls@pik-potsdam.de)
+
+### Added
+
+- Flag `"fix_ch4"` and `"fix_ch4_year"` added to specify whether atmospheric CH4 should be fixed for a specified year.
+- Operator `short` added to utility `mathclm` to convert data to short.
+- Option `-map` added to utility `mathclm` to set name of map read from metafile.
+
+### Removed
+
+- Untested compilation flag `-DNRECOVERY_COST` and corresponding code removed.
+- Parameter `"fnpp_nrecovery"` removed from `pft.cjson`.
+- Unused file `readco2.c` removed.
+
+
+## [6.1.9] - 2026-09-01
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de)
+- reviewer: Christoph Müller (cmueller@pik-potdam.de), Sibyll Schaphoff (sibylls@pik-potsdam.de)
+
+### Fixed
+
+- bug fixed that was introduced in 6.1.8 to avoid `signed int overflow` in `src/lpj/newgrid.c` but which caused non-reproducibility as `config->ngridcell` is dependent of the number of tasks
+
+
+## [6.1.8] - 2026-09-01
+
+### Contributors
+
+- author: Stephen Wirth (wirth@pik-potsdam.de), Christoph Müller (cmueller@pik-potsdam.de)
+- code review: Sibyll Schaphoff (sibylls@pik-potsdam.de), Stephen Wirth (wirth@pik-potsdam.de)
+
+### Added
+
+- new output `PFT_MORT_BACKGROUND`
+
+### Changed
+
+- updated `mort_max` to 0.04 and `k_mort` to 0.1 in response to bug fixes in tree mortality (see below `Fixed`)
+- reduced standard png resolution in `benchmark/benchmark_default.R` to 250 dpi to reduce file size of benchmark PDF
+
+### Removed
+
+- benchmark settings for `burnt area` now treated explicitly in `lpjmlstats` and setting specification in `benchmark/benchmark_utils.R` is no longer needed
+
+### Fixed
+
+- `nuptake` for crops and trees correctly capped at remaining demand in `src/crop/nuptake_crop.c` and `src/tree/nuptake_tree.c`
+- avoided unwanted negative `nuptake` in `src/crop/nuptake_crop.c`, `src/grass/nuptake_grass.c`, and `src/tree/nuptake_tree.c`
+- root respiration considered in NPP computation for crops in `src/crop/npp_crop.c`
+- mortality no longer at `max_mort` in `src/tree/mortality_tree.c` by no longer setting `bm_inc = 0.0` in `src/tree/allocation_tree.c` (issue #428)
+- no subnormal allocation in `src/tree/allocation_tree.c` by avoiding negative `lmtorm` by controlling for negative `ndemand_leaf` in `src/crop/nuptake_crop.c`, `src/grass/nuptake_grass.c`, and `src/tree/nuptake_tree.c`
+- avoided `signed int overflow` in `src/lpj/newgrid.c` in `setseed()` function call, error proofing against high spatial resolution
+
+
+## [6.1.7] - 2026-08-13
+
+### Contributors
+
+- author: Sebastian Ostberg (ostberg@pik-potsdam.de), Stephen Wirth (wirth@pik-potsdam.de)
+- code review: Sibyll Schaphoff (sibylls@pik-potsdam.de), Stephen Wirth (wirth@pik-potsdam.de)
+
+### Added
+
+- Check and warning message for left-over `kill_stand` added at end of `landusechange()`
+
+### Changed
+
+### Removed
+
+- Redundant call of `killstand()` in `update_daily_cell()` removed
+
+### Fixed
+
+- Removed unintended conversion of stands with 0 PFTs to `kill_stand` in `check_lu()`, which suppressed sowing of more than one crop on the same day
+- Fixed handling of `mixstand2` in `landexpansion()`, which could lead to left-over `kill_stand` in some edge cases.
+- Fixed duplicate naming of `under_test` simulations from the same version in `benchmkark_default.R`
+
+
+## [6.1.6] - 2026-07-27
+
+### Contributors
+
+- author: Stephen Wirth (wirth@pik-potsdam.de)
+- code review: Christoph Müller (cmueller@pik-potsdam.de), Werner von Bloh (bloh@pik-potsdam.de)
+
+### Added
+
+- burntarea output added to default benchmark.
+
+### Fixed
+
+- `oneAPI` version corrected in `run_benchmark_default.sh`
+- `json-c` version corrected in `run_simulate_default.sh`
+- corrected bracket in `default.md` template for merge requests
+- correct indentation in `benchmark_default.R`
+
+
+## [6.1.5] - 2026-07-17
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Jens Heinke (heinke@pik-potsda.de), Sibyll Schaphoff (sibylls@pik-potsdam.de)
+
+### Fixed
+
+- Reading of grid files in formats other than `"meta"` corrected (issue #427).
+
+
+## [6.1.4] - 2026-07-03
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Fabian Stenzel (stenzel@pik-potsdam.de), David Hötten (davidho@pik-potsdam.de)
+
+### Added
+
+- Utility `cmprestart` added to compare two restart files and check for identity.
+- Function `bstruct_skiparray()` and corresponding test `test_skiparray.c` added in `bstruct` library to skip arrary elements.
+- Function `bstruct_gettype()` added to `bstruct` library to get datatype of object in restart file.
+- Function `bstrucht_printnamestack()` added for more comprehensive error messages.
+- Comparison of restart files with `cmprestart` added to merge request template.
+
+### Changed
+
+- Index array object is always skipped in `bstruct_findobject.c`, test `test_indexarray.c` updated to test for reading array without seeking to an index array.
+- Check for seeking to position within file added to `bstruct_findobject.c`, `bstruct_open.c`, `bstruct_wopen.c` and `bstruct_seekindexarray.c`.
+- Constant `MAXLEVEL` renamed to `BSTRUCT_MAXLEVEL`.
+- Macros `getname()` and `isinvalidtoken()` renamed to `bstruct_getname()` and `bstruct_isinvalidtoken()`.
+- String comparison in `bstruct_fprintdata` replaced by call to `isnan()` and `isinf()`.
+- New token `bstruct_dzero` defined for restart files to distinguish between float and double zeros, version of bstruct files changed to 2.
+
+
+## [6.1.3] - 2026-07-03
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de), Stephen Wirth(wirth@pik-potsdam.de)
+- code review: Sebastian Ostberg (ostberg@pik-potsdam.de), Jannes Breier (breier@pik-potsdam.de)
+
+### Added
+
+- Option `-metafile` and `-json` added to `cutclm` and `catclm`.
+- Option `-double` added to `cdf2soil.c` to write grid file with double datatype.
+
+### Changed
+
+- New datatype `Metadata` defined in `types.h` combining maps, attributes, basetemp and hlimit arrays used by `opendata()`.
+- basetemp, countrymap and hlimit arrays are copied from JSON metafiles to newly created metafiles in `regridclm`, `cutlcm`, `catclm`, and `mathclm`.
+- Scaling to sum of stand fractions removed for output `"vegc_avg"`.
+- Utility `getcountry` reads now JSON metafile for country codes including the alpha-3 country codes and global grid instead of CLM file.
+- If `-pedantic` option is set, non-matching titles in input files stops `lpjml` with an error.
+- Datatype of `lon`, `lat`, and `area` elements of `Coord` changed from `Real` to `double`.
+- Missing path to grid file added in `openmetafile.c`.
+
+### Fixed
+
+- Warning for float coordinates corrected in `cdf2coord.c`, `cdf2grid.c` and `cdf2soil.c`.
+- Variables initialized to zero in `reservoir2cdf.c` and `restart2yaml.c` to avoid warnings by `gcc`.
+- Carbon balance fixed in `reclaim_land.c`.
+- Check for NULL pointer added in `getuser.c` to avoid SEGV if user name cannot be resolved.
+- Verbose output corrected for input without time axis in `cdf2clm.c`.
+- Output is rescaled by the actual sum of stand fractions in `update_daily_cell.c` and `fwriteoutput.c` to avoid division by zero (issue #411).
+- Default timestep set to 1 in `regridclm.c`.
+- Variable `depth` initialized to zero before layer loop in `fwriteoutput.c` to correct `soilc_1m` output.
+- Length of buffer for hostname corrected in `gethost.c`.
+- Output of unprintable characters corrected in `fputprintable.c`.
+- Memory leak fixed in `openmetafile.c` in case of error.
+
+
 ## [6.1.2] - 2026-06-16
 
 ### Contributors
@@ -118,8 +310,8 @@ code review: Christoph Müller (cmueller@pik-potsdam.de), Stephen Wirth (wirth@p
 
 ### Contributors
 
-author: Stephen Wirth (wirth@pik-potsdam.de), Werner von Bloh (bloh@pik-potsdam.de)
-code review: Sibyll Schaphoff (sibylls@pik-potsdam.de), Christoph Müller (cmueller@pik-potsdam.de)
+- author: Stephen Wirth (wirth@pik-potsdam.de), Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Sibyll Schaphoff (sibylls@pik-potsdam.de), Christoph Müller (cmueller@pik-potsdam.de)
 
 ### Added
 

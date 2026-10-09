@@ -28,7 +28,7 @@ OBJS    = cru2clm.$O cvrtsoil.$O cfts26_lu2clm.$O drainage.$O\
           cvrtclm.$O manage2js.$O getheadersize.$O regridirrig.$O mergeclm.$O\
           printglobal.$O binsum.$O arr2clm.$O regriddrain.$O coupler_demo.$O\
           cmpbin.$O statclm.$O drainage2cdf.$O cdf2grid.$O reservoir2cdf.$O\
-          restart2yaml.$O splitclm.$O json2restart.$O
+          restart2yaml.$O splitclm.$O json2restart.$O cmprestart.$O
 
 SRC    =  cru2clm.c cvrtsoil.c cfts26_lu2clm.c drainage.c\
           river_sections_input_grid.c river_sections_input_soil.c\
@@ -43,7 +43,7 @@ SRC    =  cru2clm.c cvrtsoil.c cfts26_lu2clm.c drainage.c\
           copyheader.c addheader.c mathclm.c cutclm.c cdf2bin.c cvrtclm.c\
           manage2js.c getheadersize.c regridirrig.c mergeclm.c printglobal.c\
           arr2clm.c regriddrain.c coupler_demo.c cmpbin.c statclm.c drainage2cdf.c\
-          reservoir2df.c restart2yaml.c json2restart.c
+          reservoir2df.c restart2yaml.c json2restart.c cmprestart.c
 
 INC     = ../../include
 
@@ -82,7 +82,7 @@ all: $(BIN)/cru2clm$E $(BIN)/cfts26_lu2clm$E\
      $(BIN)/lpjcat$E $(BIN)/cat2bsq$E $(BIN)/grd2bsq$E $(BIN)/drainage$E\
      $(BIN)/cvrtsoil$E $(BIN)/river_sections_input_irrig$E\
      $(BIN)/water_use_input$E $(BIN)/getcountry$E $(BIN)/clm2cdf$E\
-     $(BIN)/printdrain$E $(BIN)/lpjcheck$E\
+     $(BIN)/printdrain$E $(BIN)/lpjcheck$E $(BIN)/cmprestart$E\
      $(BIN)/printreservoir$E $(BIN)/regridclm$E $(BIN)/asc2clm$E\
      $(BIN)/catclm$E $(BIN)/printclm$E $(BIN)/joingrid$E $(BIN)/cdf2grid$E\
      $(BIN)/printharvest$E $(BIN)/lpjprint$E $(BIN)/regridsoil$E\
@@ -109,7 +109,7 @@ clean:
             copyheader$E addheader$E mathclm$E cutclm$E cdf2bin$E cvrtclm$E\
             manage2js$E headersize$E regridirrig$E mergeclm$E country2cdf$E\
             printglobal$E binsum$E regriddrain$E coupler_demo$E cmpbin$E\
-            statclm$E splitclm$E restart2yaml$E json2restart$E)
+            statclm$E splitclm$E restart2yaml$E json2restart$E cmprestart$E)
 
 $(OBJS): $(HDRS)
 
@@ -117,61 +117,61 @@ $(OBJS): $(HDRS)
 	$(CC) $(CFLAGS) -I$(INC) -c $*.c
 
 country2cdf.$O: country2cdf.c
-	$(CC) $(CFLAGS) -I$(INC) $(NETCDF_INC) -c country2cdf.c
+	$(CC) $(CFLAGS) -I$(INC) -c country2cdf.c
 
 $(BIN)/country2cdf$E: country2cdf.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/country2cdf$E country2cdf.$O $(LPJLIBS) $(LIBS)
 
 cdf2bin.$O: cdf2bin.c
-	$(CC) $(CFLAGS) -I$(INC) $(NETCDF_INC) -c cdf2bin.c
+	$(CC) $(CFLAGS) -I$(INC) -c cdf2bin.c
 
 $(BIN)/cdf2bin$E: cdf2bin.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/cdf2bin$E cdf2bin.$O $(LPJLIBS) $(LIBS)
 
 reservoir2cdf.$O: reservoir2cdf.c
-	$(CC) $(CFLAGS) -I$(INC) $(NETCDF_INC) -c reservoir2cdf.c
+	$(CC) $(CFLAGS) -I$(INC) -c reservoir2cdf.c
 
 $(BIN)/reservoir2cdf$E: reservoir2cdf.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/reservoir2cdf$E reservoir2cdf.$O $(LPJLIBS) $(LIBS)
 
 bin2cdf.$O: bin2cdf.c
-	$(CC) $(CFLAGS) -I$(INC) $(NETCDF_INC) -c bin2cdf.c
+	$(CC) $(CFLAGS) -I$(INC) -c bin2cdf.c
 
 $(BIN)/bin2cdf$E: bin2cdf.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/bin2cdf$E bin2cdf.$O $(LPJLIBS) $(LIBS)
 
 drainage2cdf.$O: drainage2cdf.c
-	$(CC) $(CFLAGS) -I$(INC) $(NETCDF_INC) -c drainage2cdf.c
+	$(CC) $(CFLAGS) -I$(INC) -c drainage2cdf.c
 
 $(BIN)/drainage2cdf$E: drainage2cdf.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/drainage2cdf$E drainage2cdf.$O $(LPJLIBS) $(LIBS)
 
 cdf2clm.$O: cdf2clm.c
-	$(CC) $(CFLAGS) -I$(INC) $(NETCDF_INC) -c cdf2clm.c
+	$(CC) $(CFLAGS) -I$(INC) -c cdf2clm.c
 
 $(BIN)/cdf2clm$E: cdf2clm.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/cdf2clm$E cdf2clm.$O $(LPJLIBS) $(LIBS)
 
 clm2cdf.$O: clm2cdf.c
-	$(CC) $(CFLAGS) -I$(INC) $(NETCDF_INC) -c clm2cdf.c
+	$(CC) $(CFLAGS) -I$(INC) -c clm2cdf.c
 
 $(BIN)/clm2cdf$E: clm2cdf.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/clm2cdf$E clm2cdf.$O $(LPJLIBS) $(LIBS)
 
 cdf2soil.$O: cdf2soil.c
-	$(CC) $(CFLAGS) -I$(INC) $(NETCDF_INC) -c cdf2soil.c
+	$(CC) $(CFLAGS) -I$(INC) -c cdf2soil.c
 
 $(BIN)/cdf2soil$E: cdf2soil.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/cdf2soil$E cdf2soil.$O $(LPJLIBS) $(LIBS)
 
 cdf2grid.$O: cdf2grid.c
-	$(CC) $(CFLAGS) -I$(INC) $(NETCDF_INC) -c cdf2grid.c
+	$(CC) $(CFLAGS) -I$(INC) -c cdf2grid.c
 
 $(BIN)/cdf2grid$E: cdf2grid.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/cdf2grid$E cdf2grid.$O $(LPJLIBS) $(LIBS)
 
 cdf2coord.$O: cdf2coord.c
-	$(CC) $(CFLAGS) -I$(INC) $(NETCDF_INC) -c cdf2coord.c
+	$(CC) $(CFLAGS) -I$(INC) -c cdf2coord.c
 
 $(BIN)/cdf2coord$E: cdf2coord.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/cdf2coord$E cdf2coord.$O $(LPJLIBS) $(LIBS)
@@ -222,10 +222,10 @@ $(BIN)/mathclm$E: mathclm.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/mathclm$E mathclm.$O $(LPJLIBS) $(LIBS)
 
 $(BIN)/cutclm$E: cutclm.$O $(LPJLIBS)
-	$(LINK) $(LNOPTS)$(BIN)/cutclm$E cutclm.$O $(LPJLIBS)
+	$(LINK) $(LNOPTS)$(BIN)/cutclm$E cutclm.$O $(LPJLIBS) $(LIBS)
 
 $(BIN)/splitclm$E: splitclm.$O $(LPJLIBS)
-	$(LINK) $(LNOPTS)$(BIN)/splitclm$E splitclm.$O $(LPJLIBS)
+	$(LINK) $(LNOPTS)$(BIN)/splitclm$E splitclm.$O $(LPJLIBS) $(LIBS)
 
 $(BIN)/setclm$E: setclm.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/setclm$E setclm.$O $(LPJLIBS) $(LIBS)
@@ -234,7 +234,7 @@ $(BIN)/mergeclm$E: mergeclm.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/mergeclm$E mergeclm.$O $(LPJLIBS)
 
 $(BIN)/catclm$E: catclm.$O $(LPJLIBS)
-	$(LINK) $(LNOPTS)$(BIN)/catclm$E catclm.$O $(LPJLIBS)
+	$(LINK) $(LNOPTS)$(BIN)/catclm$E catclm.$O $(LPJLIBS) $(LIBS)
 
 $(BIN)/coupler_demo$E: coupler_demo.$O $(LIBDIR)/libsocket.$A $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/coupler_demo$E coupler_demo.$O $(LPJLIBS)\
@@ -263,6 +263,9 @@ $(BIN)/getcountry$E: getcountry.$O $(LPJLIBS)
 
 $(BIN)/json2restart$E: json2restart.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/json2restart$E json2restart.$O $(LPJLIBS) $(LIBS)
+
+$(BIN)/cmprestart$E: cmprestart.$O $(LPJLIBS)
+	$(LINK) $(LNOPTS)$(BIN)/cmprestart$E cmprestart.$O $(LPJLIBS) $(LIBS)
 
 $(BIN)/restart2yaml$E: restart2yaml.$O $(LPJLIBS)
 	$(LINK) $(LNOPTS)$(BIN)/restart2yaml$E restart2yaml.$O $(LPJLIBS) $(LIBS)
