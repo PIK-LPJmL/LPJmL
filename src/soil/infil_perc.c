@@ -618,10 +618,10 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
   {
     ka=Theta_ice*soil->Ks[lwt]*24*pow(s_node,2*soil->b[lwt]+3);
   }
-  if((soil->wtable-layerbound[lwt])<(soil->psi_sat[lwt]*0.1) || lwt==0)
+  if((soil->wtable<layerbound[lwt]))
     qcharge_tot+= -ka*(wh_zwt-wh)/(wtable_use+1);
   else                                                                     // assuming flux is at water table interface, saturation deeper than water table
-    qcharge_tot+= -ka*(wh_zwt-wh)/((soil->wtable-layerbound[lwt])*2);
+    qcharge_tot+= -ka*(wh_zwt-wh)/(soil->wtable-midlayer[lwt]);
   qcharge_tot= max(-10.0,qcharge_tot);
   qcharge_tot= min(10.0,qcharge_tot);
 #ifdef CHECK_BALANCE
