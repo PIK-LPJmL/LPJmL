@@ -40,6 +40,18 @@ static int findwtlayer(const Soil *soil)
 } /* of 'findwtlayer' */
 
 
+/* Layer containing the water table; an exact boundary selects the lower
+ * layer. Below the column, retain the deepest layer as aquifer parameter index.
+ */
+static int findcontainingwtlayer(const Soil *soil)
+{
+  int l;
+  foreachsoillayer(l)
+    if(soil->wtable<layerbound[l])
+      return l;
+  return NSOILLAYER-1;
+}
+
 /* Layer-local equilibrium water content [m3/m3]; depths in mm. */
 static Real equilibrium_layer_water(const Soil *soil,int l,Real zwt)
 {
@@ -91,7 +103,9 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
   Real concNO3_mobile; /* concentration of nitrate in solution gN/mm */
   Real vno3; /* temporary for calculating concNO3_mobile */
   Real ww; /* temporary for calculating concNO3_mobile */
-  int lwt,icet; /**< index of layer in which the water table is located resp. freezing depth*/
+  int lwt;  /**< above-table layer used for the unsaturated pressure head */
+  int lc;   /**< layer containing the table; lower layer at boundaries, deepest parameter index below the column */
+  int icet; /**< index of first layer restricted by freezing */
   Real infil_layer[NTILLLAYER];
   Real sz,f;
   Real maxdrain;
@@ -872,7 +886,8 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
       }
       else
       {                                         //deepening water table
-        for(l=(lwt+1);l<BOTTOMLAYER-1;l++)
+        lc=findcontainingwtlayer(soil);
+        for(l=lc;l<BOTTOMLAYER;l++)
         {
           layerbound2=(layerbound[l]>soil->wtable) ?  layerbound[l] : layerbound[l+1];
           if (soil->wtable>0)
@@ -884,6 +899,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
           rsub_top_layer=max(min(0,rsub_top_layer),-soil->w_fw[l]);
           soil->w_fw[l]+=rsub_top_layer;
           rsub_top_tot-=rsub_top_layer;
+          nrsub_top[l]-=rsub_top_layer;                                              //rsub_top_layer is negative here
           if (rsub_top_tot>=-epsilon)
           {
             soil->wtable-=rsub_top_layer/S;
@@ -891,7 +907,6 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
           }
           else
             soil->wtable=layerbound[l];
-          nrsub_top[l]-=rsub_top_layer;                                              //rsub_top_layer is negative here
           rsub_top_layer=0;
         }
         if(rsub_top_tot<0)
