@@ -25,7 +25,7 @@ void getrootdist(Real rootdist_n[],     /**<  new rooting distribution */
   forrootsoillayer(l)
     rootdist_n[l]=rootdist[l];
   /*adjust root layer*/
-  if(layerbound[BOTTOMLAYER]>mean_maxthaw &&
+  if(layerbound[BOTTOMLAYER-1]>mean_maxthaw &&
                 mean_maxthaw>epsilon)
   {
     forrootsoillayer(l)

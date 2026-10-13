@@ -32,6 +32,10 @@ of `major.minor.patch` with
 
 - Unit tests for function `getrootdist` added.
 
+### Changed
+
+- In function `getrootdist` last non-root layer has been  excluded for check for freezing.
+
 ### Fixed
 
 - In function `getrootdist`, rooting distribution was incorrectly rescaled if mean maximum thawing depth was within the rooting zone. This has been fixed now.
