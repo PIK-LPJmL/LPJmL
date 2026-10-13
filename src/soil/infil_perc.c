@@ -27,7 +27,7 @@
 
 static int findwtlayer(const Soil *soil)
 {
-  int l,lwt;              /**< layer index, index of layer in which the water table is located */
+  int l,lwt;              /**< above-table layer index; top layer is the shallow-table exception */
   if(soil->wtable<0)
     return 0;
   lwt=0;
@@ -599,7 +599,8 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
   //THIS IS THE IMPLEMENTATION OF THE WATER TABLE DEPTH FOLLOWING CLM4.5
   // use analytical expression for aquifer specific yield
 
-  Theta_ice=pow(10,-OMEGA*icefrac[min(lwt+1,NSOILLAYER-1)]);
+  lc=findcontainingwtlayer(soil);
+  Theta_ice=pow(10,-OMEGA*icefrac[lc]);
   s_node=(allwater(soil,lwt)/soildepth[lwt] + allice(soil,lwt)/soildepth[lwt])/soil->wsat[lwt];
   s_node=max(s_node,0.02);
   s_node=min(1, s_node);
@@ -621,17 +622,9 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
   smp1=max(smpmin,smp);
   wh=smp1-zq;
   wh_zwt=0;                                                 // water head at the water table depth (mm) always zero
-  if(lwt<(NSOILLAYER-1))
-  {
-    s_node=(allwater(soil,lwt+1)/soildepth[lwt+1] + allice(soil,lwt+1)/soildepth[lwt+1])/soil->wsat[lwt+1];      // soil wetness
-    s_node=max(s_node,0.02);
-    s_node=min(1, s_node);
-    ka=Theta_ice*soil->Ks[lwt+1]*24*pow(s_node,2*soil->b[lwt+1]+3);    //hydraulic conductivity of the layer which contains the water table
-  }
-  else
-  {
-    ka=Theta_ice*soil->Ks[lwt]*24*pow(s_node,2*soil->b[lwt]+3);
-  }
+  s_node=(allwater(soil,lc)+allice(soil,lc))/soildepth[lc]/soil->wsat[lc];
+  s_node=max(0.02,min(1.0,s_node));
+  ka=Theta_ice*soil->Ks[lc]*24*pow(s_node,2*soil->b[lc]+3);
   if((soil->wtable<layerbound[lwt]))
     qcharge_tot+= -ka*(wh_zwt-wh)/(wtable_use+1);
   else                                                                     // assuming flux is at water table interface, saturation deeper than water table
@@ -643,16 +636,27 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
 #endif
 
   if (soil->wtable>0)
-    S=soil->wsat[lwt]*(1.-pow((1.+(soil->wtable/soil->psi_sat[lwt])),(-1./soil->b[lwt])));
+    S=soil->wsat[lc]*(1.-pow((1.+(soil->wtable/soil->psi_sat[lc])),(-1./soil->b[lc])));
   else
-    S=soil->wsat[lwt]*(1.-pow((1.+(1/soil->psi_sat[lwt])),(-1./soil->b[lwt])));
+    S=soil->wsat[lc]*(1.-pow((1.+(1/soil->psi_sat[lc])),(-1./soil->b[lc])));
   S=max(S,0.02);
   qcharge_tot+=qcharge_tot1;
   fill=0;
   if(soil->wtable>layerbound[BOTTOMLAYER-1])
   {
     soil->wa+=qcharge_tot1;                                                                      //water in the unconfined aquifer (mm)
-    soil->wtable-=(qcharge_tot)/S;
+    /* Consume only the interval down to the root-soil boundary when rising;
+     * pass any remaining positive amount to the containing soil layer below.
+     */
+    qcharge_layer=qcharge_tot;
+    if(qcharge_tot>0 && qcharge_tot>=S*(soil->wtable-layerbound[BOTTOMLAYER-1]))
+    {
+      qcharge_layer=S*(soil->wtable-layerbound[BOTTOMLAYER-1]);
+      soil->wtable=layerbound[BOTTOMLAYER-1];
+    }
+    else
+      soil->wtable-=qcharge_layer/S;
+    qcharge_tot-=qcharge_layer;
     tmp_water=max(0,(soil->wa-5000));                                                           // is set to be maximum 5000 mm (wa is needed to calculate the water table depth below the ROOTLAYERS
     soil->w_fw[BOTTOMLAYER-1]+=tmp_water;
     soil->wa-=tmp_water;
@@ -678,13 +682,19 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
       runoff_out+=soil->w_fw[BOTTOMLAYER]-(soil->wsats[BOTTOMLAYER]-soil->wpwps[BOTTOMLAYER]-soil->ice_fw[BOTTOMLAYER]-soil->whcs[BOTTOMLAYER]);
       soil->w_fw[BOTTOMLAYER]=(soil->wsats[BOTTOMLAYER]-soil->wpwps[BOTTOMLAYER]-soil->ice_fw[BOTTOMLAYER]-soil->whcs[BOTTOMLAYER]);
     }
-    qcharge_tot=qcharge_tot1=tmp_water=0;
+    qcharge_tot1=tmp_water=0;
   }
-  else if(qcharge_tot>0)                    // raising water table (positive qcharge)
+  if(qcharge_tot>0)                    // raising water table (positive qcharge)
   {
-    for(l=lwt;l>=0;l--)
+    lc=findcontainingwtlayer(soil);
+    /* At a boundary a rising table enters the upper layer. */
+    if(lc>0 && soil->wtable==layerbound[lc-1])
+      lc--;
+    for(l=lc;l>=0;l--)
     {
-      layerbound2=(l==0 && layerbound[l]>soil->wtable) ?  maxWTP : layerbound[l];
+      if(l>=icet)
+        break;
+      layerbound2=(l==0) ? maxWTP : layerbound[l-1];
       if(soil->wtable!=layerbound2 && l<icet)
       {
         if (soil->wtable>0)
@@ -714,11 +724,14 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
       }
     }
   }
-  else
+  else if(qcharge_tot<0)
   {                                                           // deepening water table (negative qcharge)
-    for(l=lwt;l<BOTTOMLAYER;l++)
+    lc=findcontainingwtlayer(soil);
+    for(l=lc;l<BOTTOMLAYER;l++)
     {
-      layerbound2=(layerbound[l]>soil->wtable) ?  layerbound[l] : layerbound[l+1]; // TODO TEST IF REALLY NECESSARY
+      if(l>=icet)
+        break;
+      layerbound2=layerbound[l];
       if(soil->wtable!=layerbound2 && l<icet)
       {
         if (soil->wtable>0)
@@ -750,6 +763,22 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
           break;
       }
      }
+    /* The containing interval below the root layers uses aquifer parameters.
+     * Preserve the existing convention: table motion uses total recharge,
+     * whereas aquifer storage receives the remaining bucket outflow only.
+     */
+    if(qcharge_tot<0 && soil->wtable>=layerbound[BOTTOMLAYER-1])
+    {
+      lc=BOTTOMLAYER;
+      S=soil->wsat[lc]*(1.-pow(1.+soil->wtable/soil->psi_sat[lc],-1./soil->b[lc]));
+      S=max(S,0.02);
+      soil->wtable-=qcharge_tot/S;
+      soil->wa+=qcharge_tot1;
+      tmp_water=max(0,soil->wa-5000);
+      soil->w_fw[BOTTOMLAYER-1]+=tmp_water;
+      soil->wa-=tmp_water;
+      qcharge_tot=qcharge_tot1=tmp_water=0;
+    }
   }
   runoff_out+=qcharge_tot1;
 
