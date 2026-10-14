@@ -34,7 +34,8 @@ of `major.minor.patch` with
 
 ### Changed
 
-- In function `getrootdist` last non-root layer has been  excluded for check for freezing.
+- In function `getrootdist` last non-root layer has been excluded for check for freezing.
+- PFT-specific parameter `fn_turnover` changed according to the [LPJmL 5.10 paper](https://egusphere.copernicus.org/preprints/2026/egusphere-2026-4549/).
 
 ### Fixed
 

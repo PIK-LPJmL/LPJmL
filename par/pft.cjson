@@ -33,7 +33,7 @@
 #define K_EST 0.12 /* maximum overall sapling establishment rate (indiv/m2) */
 #define MORT_MAX 0.04
 #define MORT_MAX_GRASS 0.00
-#define FN_TURNOVER 0.5      /* fraction of N not recovered before turnover */
+#define FN_TURNOVER 0.35      /* fraction of N not recovered before turnover */
 #define FN_TURNOVER_CROP 0.30      /* fraction of N not recovered before turnover */
 #ifdef BMGR_BROWN
 #define FN_TURNOVER_BMGR 0.30    /* 0.30 for brown harvest + specific harvest dates */
@@ -177,7 +177,7 @@
       },
       "cnratio_leaf": {"low": CN_BL_EG_MN, "median" : CN_BL_EG_MD, "high" : CN_BL_EG_MX}, /* cnleaf min max, based on TRY data */
       "knstore" : 0.1,       /* knstore, Smith et al. 2014 */
-      "fn_turnover" : 0.4, /* fraction of N not recovered before turnover */
+      "fn_turnover" : 0.5, /* fraction of N not recovered before turnover */
       "windspeed_dampening" : 0.4, /* windspeed dampening */
       "roughness_length" : 2.0,  /* roughness length */
       "ist_m" : -0.1,             /* inundation stress threshold [m] */
@@ -302,7 +302,7 @@
       },
       "cnratio_leaf": {"low": CN_BL_EG_MN, "median" : CN_BL_EG_MD, "high" : CN_BL_EG_MX}, /* 10.7 79.4 cnleaf min max, based on TRY data, prepared by Boris Sakschewski */
       "knstore" : 0.1,       /* knstore, Smith et al. 2014 */
-      "fn_turnover" : 0.4, /* fraction of N not recovered before turnover */
+      "fn_turnover" : 0.5, /* fraction of N not recovered before turnover */
       "windspeed_dampening" : 0.4, /* windspeed dampening */
       "roughness_length" : 2.0,  /* roughness length */
       "ist_m" : 0.5,             /* inundation stress threshold [m] */
@@ -426,7 +426,7 @@
       },
       "cnratio_leaf": {"low": CN_BL_DC_MN, "median" : CN_BL_DC_MD, "high" : CN_BL_DC_MX}, /* cnleaf min max, based on TRY data */
       "knstore" : 0.1,       /* knstore, Smith et al. 2014 */
-      "fn_turnover" : 0.3, /* fraction of N not recovered before turnover */
+      "fn_turnover" : 0.5, /* fraction of N not recovered before turnover */
       "windspeed_dampening" : 0.4,  /* windspeed dampening */
       "roughness_length" : 2.0,  /* roughness length */
       "ist_m" : -0.3,             /* inundation stress threshold [m] */
@@ -677,7 +677,7 @@
       },
       "cnratio_leaf": {"low": CN_BL_EG_MN, "median" : CN_BL_EG_MD, "high" : CN_BL_EG_MX}, /* cnleaf min max, based on TRY data */
       "knstore" : 0.1,       /* knstore, Smith et al. 2014 */
-      "fn_turnover" : 0.6, /* fraction of N not recovered before turnover */
+      "fn_turnover" : 0.3, /* fraction of N not recovered before turnover */
       "windspeed_dampening" : 0.4,  /* windspeed dampening */
       "roughness_length" : 1.0, /* roughness length */
       "ist_m" : -0.4,            /* inundation stress threshold [m] */
@@ -1051,7 +1051,7 @@
       },
       "cnratio_leaf": {"low": CN_BL_DC_MN, "median": CN_BL_DC_MD, "high" : CN_BL_DC_MX}, /* cnleaf min max, based on TRY data */
       "knstore" : 0.1,       /* knstore, Smith et al. 2014 */
-      "fn_turnover" : 0.35, /* fraction of N not recovered before turnover */
+      "fn_turnover" : 0.3, /* fraction of N not recovered before turnover */
       "windspeed_dampening" : 0.4,  /* windspeed dampening */
       "roughness_length" : 1.0,     /* roughness length */
       "ist_m" : -0.2,             /* inundation stress threshold [m] */
@@ -1517,7 +1517,7 @@
       },
       "cnratio_leaf": {"low": CN_GC3_MN, "median" : CN_GC3_MD, "high" : CN_GC3_MX}, /* cnleaf min max, based on TRY data */
       "knstore" : 0.05,       /* knstore, Smith et al. 2014 */
-      "fn_turnover" : FN_TURNOVER, /* fraction of N not recovered before turnover */
+      "fn_turnover" : 0.28, /* fraction of N not recovered before turnover */
       "windspeed_dampening" : 0.6,  /* windspeed dampening */
       "roughness_length" : 0.03,    /* roughness length */
       "ist_m" : -0.2,             /* inundation stress threshold [m] */
@@ -1842,7 +1842,7 @@
       },
       "cnratio_leaf": {"low": CN_BL_EG_MN, "median" : CN_BL_EG_MD, "high" : CN_BL_EG_MX}, /* cnleaf min max, based on TRY data */
       "knstore" : 0.15,       /* knstore */
-      "fn_turnover" : FN_TURNOVER, /* fraction of N not recovered before turnover */
+      "fn_turnover" : 0.48, /* fraction of N not recovered before turnover */
       "windspeed_dampening" : 0.4, /* windspeed dampening */
       "roughness_length" : 1.0,/* roughness length */
       "irrig_threshold" : { "dry" : IRRIG_THRESHOLD_C3_DRY, "humid" : IRRIG_THRESHOLD_C3_HUMID },
@@ -1973,7 +1973,7 @@
       },
       "cnratio_leaf": {"low": CN_BL_DC_MN, "median" : CN_BL_DC_MD, "high" : CN_BL_DC_MX}, /* cnleaf min max, based on TRY data */
       "knstore" : 0.15,       /* knstore */
-      "fn_turnover" : FN_TURNOVER, /* fraction of N not recovered before turnover */
+      "fn_turnover" : 0.37, /* fraction of N not recovered before turnover */
       "windspeed_dampening" : 0.4,  /* windspeed dampening */
       "roughness_length" : 1.0,     /* roughness length */
       "irrig_threshold" : { "dry" : IRRIG_THRESHOLD_C3_DRY, "humid" : IRRIG_THRESHOLD_C3_HUMID },
@@ -2098,7 +2098,7 @@
       },
       "cnratio_leaf": {"low": 34.0, "median" : 90.0, "high" : 132.0}, /* interannual variability in Heaton et al. (2009) */
       "knstore" : 0.05,       /* knstore, acc. to PFT 9 */
-      "fn_turnover" : FN_TURNOVER, /* fraction of N not recovered before turnover */
+      "fn_turnover" : 0.69, /* fraction of N not recovered before turnover */
       "windspeed_dampening" : 0.6,/* windspeed dampening */
       "roughness_length" : 0.03,  /* roughness length */
       "ist_m" : -0.1,             /* inundation stress threshold [m] */
