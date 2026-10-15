@@ -267,7 +267,7 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
       if (V<=epsilon)
         V=epsilon+epsilon;
       /*methanotrophy */
-      if(soil->wtable>=layerbound[l] && soil->freeze_depth[l]<soildepth[l] && soil->CH4[l]/soildepth[l]/soil->wsat[l]*1000>0.0002)
+      if(soil->wtable>=layerbound[l] && soil->CH4[l]/soildepth[l]/soil->wsat[l]*1000>0.0002)
       {
         oxidation=(Vmax_CH4/timesteps*soil->CH4[l]/soildepth[l]/soil->wsat[l]*1000)/(km_CH4+soil->CH4[l]/soildepth[l]/soil->wsat[l]*1000)*Q10_oxid[l]*soildepth[l]*V/1000;   // gCH4/m3/h*24 = gCH4/m3/d ->gCH4/layer/m2
         O2_need=min(oxidation*2*WO2/WCH4,soil->O2[l]);            // g02/layer/m2
@@ -320,19 +320,16 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
 
       /*Methane production (Rprod) (anoxic decomposition rate is taken from Khovorostyanov et al., 2008) C6H12O6 -> 3CO2 + 3CH4*/
       fast_carbon_before=soil->pool[l].fast.carbon;
-      methaneflux_soil=0;
-      if(soil->freeze_depth[l]<soildepth[l])
-      {
-        methaneflux_soil=soil->pool[l].fast.carbon*k_soil10.fast/k_red/timesteps*gtemp_soil[l]*exp(-(soil->O2[l]/ soil->wsat[l]/soildepth[l]*1000)/O2star);
-        if(methaneflux_soil<0) methaneflux_soil=0;
-        soil->pool[l].fast.carbon-=methaneflux_soil*WC/WCH4;                                                      ///// *WC/WCH4 correct for CH4 mass
-        getoutput(&stand->cell->output,METHANOGENESIS,config) += methaneflux_soil*stand->frac;
-        soil->CH4[l]+=methaneflux_soil;
-        NH4_mineral=min(soil->pool[l].fast.nitrogen,methaneflux_soil*WC/WCH4/CN_fast);
-        NH4_mineral=max(0,NH4_mineral);
-        soil->pool[l].fast.nitrogen-=NH4_mineral;
-        soil->NH4[l]+=NH4_mineral;
-      }
+      /* Temperature and oxygen control the rate without a binary frost gate. */
+      methaneflux_soil=soil->pool[l].fast.carbon*k_soil10.fast/k_red/timesteps*gtemp_soil[l]*exp(-(soil->O2[l]/ soil->wsat[l]/soildepth[l]*1000)/O2star);
+      if(methaneflux_soil<0) methaneflux_soil=0;
+      soil->pool[l].fast.carbon-=methaneflux_soil*WC/WCH4;                                                      ///// *WC/WCH4 correct for CH4 mass
+      getoutput(&stand->cell->output,METHANOGENESIS,config) += methaneflux_soil*stand->frac;
+      soil->CH4[l]+=methaneflux_soil;
+      NH4_mineral=min(soil->pool[l].fast.nitrogen,methaneflux_soil*WC/WCH4/CN_fast);
+      NH4_mineral=max(0,NH4_mineral);
+      soil->pool[l].fast.nitrogen-=NH4_mineral;
+      soil->NH4[l]+=NH4_mineral;
 
       if(soil->NH4[l]<-epsilon)
       {
@@ -573,7 +570,7 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
             decom_sum.nitrogen+=decom;
             decom_fast.nitrogen+=decom;
           }
-          if (soil->wtable<WTABTHRES && soil->freeze_depth[l]<soildepth[l])
+          if (soil->wtable<WTABTHRES)
           {
             litter_flux=soil->litter.item[p].bg.carbon*param.k_litter10/k_red_litter/timesteps*socfraction_thawed[l]*gtemp_soil[l]*exp(-(soil->O2[l]/ soil->wsat[l]/soildepth[l]*1000)/O2star);
             litter_flux_all+=litter_flux;
