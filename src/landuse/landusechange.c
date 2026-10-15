@@ -162,7 +162,7 @@ void deforest(Cell *cell,          /**< pointer to cell */
         difffrac=stand->frac-minnatfrac;
       cutstand->frac=difffrac;
 
-      reclaim_land(stand,cutstand,cell,config->luc_timber,npft+ncft,config);
+      reclaim_land(stand,cutstand,cell,year>=param.luc_burn_startyear ? FALSE: config->luc_timber,npft+ncft,config);
       if(difffrac+epsilon>=stand->frac)
       {
         difffrac-=stand->frac;
@@ -293,7 +293,7 @@ void deforest_for_timber(Cell *cell,     /**< pointer to cell */
       cutstand = getstand(cell->standlist, pos);
       cutstand->frac = difffrac;
 
-      reclaim_land(natstand, cutstand, cell, luc_timber, npft + ncft,config);
+      reclaim_land(natstand, cutstand, cell, year>=param.luc_burn_startyear ? FALSE: config->luc_timber, npft + ncft,config);
 
       /* merge natstand and cutstand following procedures in regrowth */
       if (difffrac + epsilon >= natstand->frac)
@@ -391,7 +391,7 @@ static void regrowth(Cell *cell, /* pointer to cell */
         pos=addstand(irrig==TRUE ? &setaside_ir_stand :&setaside_rf_stand,cell)-1; /*setaside big enough for regrowth*/
       mixstand=getstand(cell->standlist,pos);
       mixstand->frac= -difffrac;
-      reclaim_land(setasidestand,mixstand,cell,config->luc_timber,npft+ncft,config);
+      reclaim_land(setasidestand,mixstand,cell,year>=param.luc_burn_startyear ? FALSE: config->luc_timber,npft+ncft,config);
       setasidestand->frac+=difffrac;
 #else
     setasidestand=getstand(cell->standlist,s);
@@ -413,7 +413,7 @@ static void regrowth(Cell *cell, /* pointer to cell */
         pos=addstand(irrig==TRUE ? &setaside_ir_stand :&setaside_rf_stand,cell)-1; /*setaside big enough for regrowth*/
       mixstand=getstand(cell->standlist,pos);
       mixstand->frac= -difffrac;
-      reclaim_land(setasidestand,mixstand,cell,config->luc_timber,npft+ncft,config);
+      reclaim_land(setasidestand,mixstand,cell,year>=param.luc_burn_startyear ? FALSE: config->luc_timber,npft+ncft,config);
       setasidestand->frac+=difffrac;
 #ifdef CHECK_BALANCE
       where=2;
@@ -587,7 +587,7 @@ static void landexpansion(Cell *cell,            /* cell pointer */
         mixstand=getstand(cell->standlist,pos);
         mixstand->frac= -difffrac;
         mixstand->type=&kill_stand;
-        reclaim_land(setasidestand,mixstand,cell,config->luc_timber,npft+ncft,config);
+        reclaim_land(setasidestand,mixstand,cell,year>=param.luc_burn_startyear ? FALSE: config->luc_timber,npft+ncft,config);
         setasidestand->frac+=difffrac;
       }
 #else
@@ -609,7 +609,7 @@ static void landexpansion(Cell *cell,            /* cell pointer */
         mixstand->type=&kill_stand;
         mixstand->frac=-difffrac;
         difffrac2=-mixstand->frac;
-        reclaim_land(setasidestand,mixstand,cell,config->luc_timber,npft+ncft,config);
+        reclaim_land(setasidestand,mixstand,cell,year>=param.luc_burn_startyear ? FALSE: config->luc_timber,npft+ncft,config);
         setasidestand->frac+=difffrac;
         difffrac=0;
       }
@@ -676,7 +676,7 @@ static void landexpansion(Cell *cell,            /* cell pointer */
               mixstand->type=&kill_stand;
               mixstand->soil.iswetland=FALSE;
               mixstand->frac=-difffrac;
-              reclaim_land(wetstand,mixstand,cell,config->luc_timber,npft+ncft,config);
+              reclaim_land(wetstand,mixstand,cell,year>=param.luc_burn_startyear ? FALSE: config->luc_timber,npft+ncft,config);
               wetstand->frac+=difffrac;
               cell->hydrotopes.wetland_area_runmean=runmean_add(cell->hydrotopes.wetland_area_runmean, cell->hydrotopes.wetland_area_runmean+difffrac, (float)HYD_AV_TIME);
               cell->hydrotopes.wetland_area=cell->hydrotopes.wetland_area_runmean;
@@ -689,7 +689,7 @@ static void landexpansion(Cell *cell,            /* cell pointer */
               mixstand2->type=&kill_stand;
               mixstand2->soil.iswetland=FALSE;
               mixstand2->frac=-difffrac;
-              reclaim_land(wetstand,mixstand2,cell,config->luc_timber,npft+ncft,config);
+              reclaim_land(wetstand,mixstand2,cell,year>=param.luc_burn_startyear ? FALSE: config->luc_timber,npft+ncft,config);
               wetstand->frac+=difffrac;
             }
           }
@@ -1050,7 +1050,7 @@ static void grasslandreduction(Cell *cell,            /* cell pointer */
     pos=addstand(&natural_stand,cell)-1;
     cutstand=getstand(cell->standlist,pos);
     cutstand->frac=difffrac;
-    reclaim_land(grassstand,cutstand,cell,config->luc_timber,npft+ncft,config);
+    reclaim_land(grassstand,cutstand,cell,year>=param.luc_burn_startyear ? FALSE: config->luc_timber,npft+ncft,config);
     grassstand->frac-=difffrac;
     /*force one tillage event on new stand upon cultivation of previous grassland */
     tillage(&cutstand->soil, param.residue_frac);

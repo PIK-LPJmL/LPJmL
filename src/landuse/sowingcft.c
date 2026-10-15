@@ -243,7 +243,7 @@ void sowingcft(Stocks *flux_estab,  /**< establishment flux */
 //              cell->ml.landfrac[irrig].grass[0],cell->ml.landfrac[irrig].crop[cft],cell->ml.landfrac[irrig].crop[cft_id],cft,cft_id);
           data->irrigation=irrig;
           stand->frac-=difffrac;
-          reclaim_land(stand,cropstand,cell,config->luc_timber,npft+ncft,config);
+          reclaim_land(stand,cropstand,cell,year>=param.luc_burn_startyear ? FALSE: config->luc_timber,npft+ncft,config);
           set_irrigsystem(cropstand,cft,npft,ncft,config);
           setaside(cell,cropstand,cell->ml.with_tillage,config->intercrop,npft,ncft,irrig,cropstand->soil.iswetland,year,config);
           cultcftstand(flux_estab,alloc_today,cell,cropstand,irrig,wtype,nofallow,npft,ncft,cft,year,day,isother,config);
