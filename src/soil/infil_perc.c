@@ -234,7 +234,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
    slug=infil/ts;
   else
    ts=1;         // for freewater percolation we need to pass the loop at least once
-  dt_h = 24/ts;  // timestep in hours
+  dt_h = 24.0/ts;  // timestep in hours
 
   if(freewater > epsilon || infil>0)
     for(t = 0; t < ts; t++)
@@ -424,6 +424,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
       {
         runoff_surface+=infil;
         infil=0;
+        break;
       }
     } /* end timesteps */
 
@@ -812,7 +813,10 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
   else
     maxdrain=100;                               // increasing due to managed drainage on agricultural land
 
-  q_perch_max = maxdrain * max(0.001,tan(stand->slope_mean*M_PI/180));
+  /* CLM spatial coefficient: 1e-5 m^-1 = 1e-8 mm^-1.
+   * Retain the LPJmL slope factor and dimensionless managed-drainage scaling.
+   */
+  q_perch_max = 1e-8 * (maxdrain/50.0) * max(0.001,tan(stand->slope_mean*M_PI/180));
   frost_depth=layerbound[icet]-soil->freeze_depth[icet];
 
   if(frost_depth<layerbound[BOTTOMLAYER-1])
@@ -829,7 +833,8 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
       }
       if (wtsub > 0)
         k_perch=k_perch/wtsub;                                                    // ks is adjusted in pedotransfer.c
-      drain_perched = q_perch_max*k_perch*(frost_depth-soil->wtable);
+      /* k_perch [mm/day], saturated thickness [mm]: drainage [mm/day]. */
+      drain_perched = q_perch_max*k_perch*max(0.0,frost_depth-soil->wtable);
       drain_perched_out=drain_perched;
       drain_perched*=-1;
       for(l=lwt;l<=icet;l++)

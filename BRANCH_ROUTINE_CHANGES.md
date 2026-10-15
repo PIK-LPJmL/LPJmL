@@ -1,5 +1,31 @@
 # Changes in `master_infiltration_bug` compared with `master`
 
+## R9/R11 integration - 15 October 2026
+
+The accompanying source change integrates R9 and R11 in `infil_perc.c`.
+R9 uses the CLM spatial coefficient `1e-8 mm^-1`, retains the LPJmL slope
+function/floor, and applies the dimensionless managed factor `maxdrain/50.0`.
+The user accepts the existing porosity-based head and layer-boundary updates.
+R11 changes `dt_h` to `24.0/ts` and exits the pulse loop after the MAXITER
+fallback routes remaining infiltration to surface runoff.
+
+The configured build and 11 focused R11 regression cases passed, including
+undefined-behavior/bounds sanitizers with GCC 14.1.0. The pre-fix source fails
+both the elapsed-time and iteration-cap regressions. Run with
+`python3 tests/run_r11_timestep.py`; add `--sanitize` with the GCC module loaded.
+The tests exercise production pulse setup/control and check 24-hour duration,
+linear-reservoir decay, and routed-input plus fallback-runoff conservation.
+For more than 1000 requested pulses, the retained fallback exports the
+remaining input and stops; it does not simulate the unused portion of the day.
+
+The [R9 three-pixel strict test](experiments/r9_check_balance_3pixel_20261015/REPORT.md)
+and [55 PNG plots](experiments/r9_check_balance_3pixel_20261015/plots/index.html)
+predate R11 and do not validate its combined full-model response. W0 was
+committed separately at `24ae7e214`. No new three-pixel R11 run is claimed.
+R6/L1-L6, R10, R12 and R13 remain separate review items. Earlier status
+statements below retain their dated baseline; use this update and the
+[current review index](HYDROLOGY_REVIEW_STATUS.md) for integration status.
+
 ## Scope and comparison
 
 Written on 8 October 2026. This document explains the committed changes in the branch, using local `master` as the baseline:

@@ -1,0 +1,219 @@
+# Hydrology Review Status
+
+## R9/R11 integration - 15 October 2026
+
+The accompanying source change integrates R9 and R11 in `infil_perc.c`.
+R9 uses the CLM spatial coefficient `1e-8 mm^-1`, retains the LPJmL slope
+function/floor, and applies the dimensionless managed factor `maxdrain/50.0`.
+The user accepts the existing porosity-based head and layer-boundary updates.
+R11 changes `dt_h` to `24.0/ts` and exits the pulse loop after the MAXITER
+fallback routes remaining infiltration to surface runoff.
+
+The configured build and 11 focused R11 regression cases passed, including
+undefined-behavior/bounds sanitizers with GCC 14.1.0. The pre-fix source fails
+both the elapsed-time and iteration-cap regressions. Run with
+`python3 tests/run_r11_timestep.py`; add `--sanitize` with the GCC module loaded.
+The tests exercise production pulse setup/control and check 24-hour duration,
+linear-reservoir decay, and routed-input plus fallback-runoff conservation.
+For more than 1000 requested pulses, the retained fallback exports the
+remaining input and stops; it does not simulate the unused portion of the day.
+
+The [R9 three-pixel strict test](experiments/r9_check_balance_3pixel_20261015/REPORT.md)
+and [55 PNG plots](experiments/r9_check_balance_3pixel_20261015/plots/index.html)
+predate R11 and do not validate its combined full-model response. W0 was
+committed separately at `24ae7e214`. No new three-pixel R11 run is claimed.
+R6/L1-L6, R10, R12 and R13 remain separate review items. Earlier status
+statements below retain their dated baseline; use this update and the
+[current review index](HYDROLOGY_REVIEW_STATUS.md) for integration status.
+
+Updated: 15 October 2026. Source baseline: `24ae7e214` plus the accompanying
+R9/R11 integration. Older reports retain their original source and results.
+
+## Resume Here
+
+1. W0 is integrated at `24ae7e214`: the initial pedotransfer inventory includes
+   wa. Its exact source passed the three-pixel strict test; wa policy is unchanged.
+2. Define the R6 receiving domains, storage budget and head update together
+   with L1-L3 below. Preserve the existing percolation law and selected
+   frozen-at-bottom geometry; unused pore capacity is not accepted recharge.
+3. Resolve pressure sampling and boundary/yield consistency (L4-L6), without
+   a global replacement of `lwt` by `lc`.
+4. Resume R10, R12 and R13 using the source anchors below. R9/R11 are resolved;
+   their changes are separate from the unimplemented R6 proposal.
+
+For each item: record the assumption, actual donors/receivers, units, a minimal
+counterexample, proposed change and focused tests before a matched model run.
+Keep each scientific change separately attributable. A balance pass is not
+approval of a physical formulation or proof of equilibrium.
+
+## Integrated Baseline
+
+| Item | Current state | Evidence / limits |
+| --- | --- | --- |
+| R1 | Aquifer withdrawal increases positive-down water-table depth. | Present in committed source; see the original finding for its historical diagnosis. |
+| R2 | Perched drainage stops at satisfied demand and records its last nitrate driver before stopping. | Retained in `d0c6ff3aa`; this does not resolve R9 geometry/units. |
+| R3 | Layer-local equilibrium integral uses actual layer bounds and retention parameters, including the b=1 limit. | `d0c6ff3aa`; 216 numerical-integration checks and matched model comparison. |
+| R4 | Containing-layer properties and directional water-table traversal. | `946efc3e8`; L1-L6 are remaining assumptions, not an instruction to revert R4. |
+| R5 | Geometric shallow branch and midpoint Darcy distance. | `5b023ba7f`; sampling and boundary continuity remain under L4-L5. |
+| R7 | Normal drainage includes root layer 4, excludes rock, and records the final nitrate driver. | `b7b95fef2`; 1011 focused cases and the matched R7/R5 comparison. |
+| Methane | Earlier litter/SOM, gas-diffusion and rejected-step accounting fixes retained; three reaction frost gates removed. | Remaining gate removal/tests committed at `e249e1166`; [integration note](METHANE_FROST_BARRIERS.md). |
+
+R8 is resolved by the user decision on 15 October 2026: retain the code;
+the drainage description in the paper is incorrect (details below).
+R9 is resolved for this review: the rate coefficient is implemented in active
+source and the user accepts the existing porosity-based head update.
+Frozen-domain questions remain under L1-L3. R6, R10, R12 and R13 remain open. There is no blanket
+claim that all hydrological errors are fixed.
+
+
+R9 resolution, 15 October 2026 (user-approved): active perched drainage
+now uses `1e-8 mm^-1 * (maxdrain/50.0)` with the existing linear-tangent slope
+factor and floor. This converts the CLM `1e-5 m^-1` coefficient to LPJmL mm
+units; natural/wetland/rice use factor 1 and other managed stands factor 2. This is a CLM-coefficient adaptation, not the full CLM scheme
+(CLM uses sine). Normal drainage and head/storage updates are unchanged.
+The user accepts the existing porosity-based head update, layer-boundary
+assignment and residual bookkeeping; no yield replacement is requested.
+Frozen-domain geometry remains under L1-L3. Earlier model-run
+reports and the `728ba523...` source hash describe the pre-change baseline.
+The fresh [R9 three-pixel CHECK_BALANCE test](experiments/r9_check_balance_3pixel_20261015/REPORT.md)
+is complete: active source passes 2016/57311 (4501 annual records each), while
+17726 reproduces the known missing-wa pedotransfer check failure after 1005
+records. An isolated repeat with only the check-inventory correction passes
+all three complete runs with unchanged thresholds and fail_on_balance=true.
+All six native globalflux files reproduce the matching previous strict runs
+byte-for-byte (including the failed run's partial output); all 180 compared
+final-500 means are unchanged. Both fresh builds compiled 850 units with
+CHECK_BALANCE/SAFE/FPE. Source/config, calendar and finite-value checks passed.
+This is limited regression evidence, not full perched/frozen/managed coverage
+or an equilibrium result. The active pedotransfer check remains unchanged.
+[The PNG gallery](experiments/r9_check_balance_3pixel_20261015/plots/index.html)
+contains 55 figures: all native annual series, final-500 views, explicit
+differences and six-run completion. All plotted baseline/R9 series coincide.
+No daily water-table or layer-water diagnostics were saved in this strict test.
+This evidence predates R11; it is not a test of the newly combined source.
+
+## W0: Check Inventory
+
+Current anchor: [pedotransfer.c:55](src/soil/pedotransfer.c:55), the abswmm
+branch of `w_before`; compare [soilwater.c:27](src/soil/soilwater.c:27).
+Before W0, the initial inventory omitted wa. Both inventories now include wa.
+
+The [current strict test](experiments/current_check_balance_3pixel_20261015/REPORT.md)
+passes unmodified pixels 2016/57311, but 17726 aborts after 1005 annual
+records with 4999.9996564611 mm discrepancy. The
+[isolated check-only patch](experiments/current_check_balance_3pixel_20261015/pedotransfer_check_wa.patch)
+allows all three complete 4501-record runs to pass with unchanged thresholds
+and fail_on_balance=true. Non-CHECK_BALANCE preprocessing is byte-identical;
+frozen outputs are identical between strict stages.
+
+Integrated at `24ae7e214`, with only pedotransfer.c in the commit. No physical
+wa amount, 5000 mm cap,
+water flux, initialization or groundwater exchange is fixed by it.
+
+## R6: Storage and Head
+
+Current anchors in [infil_perc.c](src/soil/infil_perc.c):
+`qcharge_tot1=outflux` at 597, diagnostic Darcy term at 629/631,
+`qcharge_tot+=qcharge_tot1` at 643, deep wa credit at 647,
+and later cell-groundwater recharge at 1186. The code is unchanged by this review.
+
+Questions to settle:
+
+- Which actual incoming water reaches a connected saturated domain after
+  permitted matrix retention, and which water stays in a donor at a barrier?
+- Which store receives each amount, and which net accepted amount drives head?
+  Do not label the Darcy and bucket terms duplicates without defining boundaries.
+- How are matrix `w`, free `w_fw`, regional/perched head, wa and cell
+  groundwater related without crediting the same water twice?
+- What physical condition permits lateral export, groundwater recharge or
+  surface overflow? A surface trial head alone does not prove saturated pores.
+- How are subsequent drainage, evapotranspiration, heat, nitrate and green/blue
+  water kept consistent with the accepted storage and head?
+
+Decisions already retained: use the existing HC/TT/perc law and receiver
+correction; any barrier interception precedes donor subtraction. Blocked
+attempts stay in the donor and are not new pending inflow. Include the upper
+thawed part under the selected basal-frozen-slab assumption. Keep wa and the
+cell stores separate until their exchange/head relation is agreed. Keep the
+logic inline except `findwtlayer`, `findcontainingwtlayer` and equilibrium-layer
+calculation. Unrestricted pore filling and an extra independent Darcy water
+transfer were rejected/withdrawn.
+
+Latest discussion direction, not an approved implementation: retain the
+existing analytical specific-yield update, driven by net accepted connected
+recharge minus drainage, with bounded layer/domain transitions. A whole-column
+bisection is not a prerequisite. This direction has no complete C implementation
+or production test. The [longer proposal](R6_PERCOLATION_PROPOSAL.md) also retains
+earlier sharp-interface derivations as design alternatives, not settled choices.
+
+The [matrix/profile full C draft](experiments/infil_r6_profile_review_20261013/README.md)
+still contains the older bisection and rejects frozen states; it is not a
+drop-in patch. Its dry-upper-layer/surface-head inconsistency is unresolved.
+The [frozen geometry block](experiments/infil_r6_frozen_geometry_20261014/README.md)
+is separately tested geometry/capacity only, with no percolation gate or head
+closure. Its all-liquid-above/all-ice-below allocation is an additional assumption.
+
+Required tests: zero/limited/excess incoming water; matrix and free-water limits;
+actual storage supporting head; exact boundaries in both directions; partial
+freezing/perched water; 3000 mm crossing; initial wa=6000; later extraction;
+NO3, heat and green/blue companions. Earlier rejected R6 runs validate none of
+these new closures.
+
+## Layer Index Questions
+
+Zero-based root indices: 0-4; rock: 5. Bounds: 200, 500, 1000, 2000, 3000,
+13000 mm. Midpoints: 100, 350, 750, 1500, 2500, 8000 mm.
+`lwt=findwtlayer` is the last whole above-table layer, with a shallow-layer
+exception. `lc=findcontainingwtlayer` selects the containing interval; an
+exact boundary selects the lower interval. Beyond the explicit column, the
+clamped rock index is only a parameter proxy.
+
+| ID | Current source anchor | Open decision and minimal test |
+| --- | --- | --- |
+| L1 | Recharge traversal, `if(l>=icet)` at [696](src/soil/infil_perc.c:696) and [733](src/soil/infil_perc.c:733). | A partly frozen containing layer is treated as wholly blocked. Test head=1500, lc=icet=3, frozen thickness=100, assumed front=1900: the table lies in the upper thawed interval. Define accessible intervals before changing the gate. |
+| L2 | Perched conductivity/donors starting at lwt, [828](src/soil/infil_perc.c:828). | Define a separate perched domain/head if needed and partial saturated thickness. At head=1500, lwt=2 is the whole 500-1000 mm layer above the table; do not count it automatically as a saturated donor. |
+| L3 | Normal `icesum`, `depthsum`, `active_wa` loop, [881](src/soil/infil_perc.c:881). | Decide which whole/partial intervals actually supply mobile water; test partly saturated and disconnected domains rather than replacing all lwt occurrences. |
+| L4 | Pressure sample `s_node`, `vol_eq`, `smp`, `wh`, [605](src/soil/infil_perc.c:605). | At head=1700, containing midpoint 1500 is above the table, but lwt=2 samples midpoint 750. Define the pressure datum and consistent actual/equilibrium sample. |
+| L5 | R5 denominators, [629](src/soil/infil_perc.c:629). | At the 200 mm boundary the distance changes from about 201 to 100 mm. Test both one-sided limits and their sampled pressures; a geometric index fix alone is insufficient. |
+| L6 | Deep normal yield at [896](src/soil/infil_perc.c:896), versus recharge/continuation using rock parameters. | Normal drainage uses index 4; other head transitions use index 5. Define a common storage/head law and test crossing 3000 mm in both directions. Review compound `l<lwt` runoff predicates with all OR terms, not in isolation. |
+
+The early lwt-based ice factor is overwritten before effective Darcy use;
+it is not independently an effective-flux bug. Preserve the committed R7 loop
+`for(l=lc;l<BOTTOMLAYER;l++)` and its bookkeeping before `break`.
+
+## Remaining R8-R13 Reviews
+
+These are current code anchors, not revalidated publication claims. The
+[original review](INFIL_PERC_WATER_TABLE_REVIEW.md#3-original-detailed-findings)
+contains the historical reasoning. Recheck any publication comparison before
+deciding which scientific formulation to adopt.
+
+| Item | Current code / question | Next check |
+| --- | --- | --- |
+| R8 — resolved | [infil_perc.c:819](src/soil/infil_perc.c:819), 869 and 890: slope floor/linear tangent and managed `fff=0.5`. | User decision, 15 October 2026: retain the existing code. The paper incorrectly describes these choices; this is a paper-description correction, with no model change. R9 remains separate. |
+| R9 — resolved | [infil_perc.c:819](src/soil/infil_perc.c:819), [837](src/soil/infil_perc.c:837), [851](src/soil/infil_perc.c:851) and [855](src/soil/infil_perc.c:855): perched rate and head response. | CLM spatial coefficient converted to mm units, scaled by maxdrain/50.0; original slope factor retained. User accepts the existing porosity-based head response and layer-boundary update. Strict three-pixel test complete: active 2/3 pass (known missing-wa check); isolated check-corrected 3/3 pass. Native globalflux unchanged from prior strict runs. Frozen-domain geometry remains under L1-L3. |
+| R10 | [infil_perc.c:968](src/soil/infil_perc.c:968), rice/negative table limits and later `runoff_neg` repairs. | Distinguish prescribed inundation indicators from conserved ponding; bound donor withdrawal before state change and test repairs at exhausted stores. |
+| R11 — resolved | [infil_perc.c:237](src/soil/infil_perc.c:237), `dt_h=24.0/ts`, and [423](src/soil/infil_perc.c:423), MAXITER fallback with break. | User-approved implementation: preserve fractional hours and stop pulses after exporting remaining infiltration. Eleven focused source-extraction cases pass, plain and sanitized; pre-fix source fails both regressions. Configured build passes. No combined three-pixel R11 run yet. |
+| R12 | [infil_perc.c:546](src/soil/infil_perc.c:546) and [1168](src/soil/infil_perc.c:1168): repeated rainwater-buffer/tillage updates. | With nonbinding capacity verify one-event storage fraction r, not 2r-r^2, and one tillage recovery factor f, not 2f-f^2; test management on/off. |
+| R13 | [infil_perc.c:310](src/soil/infil_perc.c:310), 707-724, 985-1005, 1073 and 1194: later transfers and companion accounting. | Audit pperc/PERC, NO3, green/blue mixing and advective heat for each actual transfer; inspect pulse-local lrunoff reset and rsub_top reporting. Do not sum seepage and cell groundwater discharge as independent losses. |
+
+## Evidence and Worktree
+
+- [R9 strict test](experiments/r9_check_balance_3pixel_20261015/REPORT.md):
+  active 2/3 pass; isolated check-only correction 3/3 pass. All matching prior
+  strict native outputs reproduced byte-for-byte. No equilibrium assessment.
+- [Pre-R9 strict test](experiments/current_check_balance_3pixel_20261015/REPORT.md):
+  unmodified 2/3 pass; isolated check-only correction 3/3 pass. Not an active 3/3 pass.
+- [Current branch versus local master](experiments/master_3pixel_20261015/REPORT.md):
+  six completed runs without CHECK_BALANCE; whole-branch comparison, not frost-only attribution.
+- [R7 versus R5](experiments/infil_r7_3pixel_20261013/REPORT.md): historical matched
+  strict pair with identical check correction and retained reaction frost gates.
+- [Frozen geometry tests](experiments/infil_r6_frozen_geometry_20261014/README.md):
+  isolated assumptions/geometry, not an implemented R6 routine.
+
+Active infil_perc SHA-256:
+`129fe7a96dd261a291d27c3248ff456b2c11df5dd70681dc8f1460335d927fc6`.
+R9/R11 source, focused regression and this review index accompany the
+integration commit; other documentation and experiment artifacts may remain
+local/uncommitted. No push has been performed. Preserve outputs, failed
+attempts, logs, restarts and PNGs; do not recreate deleted PDFs or run configure.
