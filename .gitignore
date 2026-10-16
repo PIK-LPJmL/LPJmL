@@ -191,3 +191,6 @@ restart/
 !testcase_2cell/
 !testcase_2cell/*.clm
 !testcase_2cell/*.dat
+
+# Local scientific experiments: diagnostics, builds, runs and plots
+/experiments/

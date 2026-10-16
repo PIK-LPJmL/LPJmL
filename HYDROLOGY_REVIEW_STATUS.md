@@ -1,5 +1,10 @@
 # Hydrology Review Status
 
+Experiment scripts, diagnostics, reports and plots are retained locally under
+`experiments/` and excluded from new Git tracking. The recent WA_MAX and
+R13 pulse-comparison artifact folders are untracked; model fixes and review
+status remain committed on `equilibrium-fixes`.
+
 ## R13 part 4 resolved: runoff accumulation across pulses - 16 October 2026
 
 This commit removes only the per-pulse `lrunoff[l]=0.0` reset from `infil_perc.c`;
