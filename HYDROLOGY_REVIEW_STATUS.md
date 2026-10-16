@@ -1,11 +1,21 @@
 # Hydrology Review Status
 
+## R12 resolved - 16 October 2026
+
+User-approved correction: remove the final duplicate rainwater-harvesting
+and tillage-consolidation blocks from `infil_perc()`. The earlier blocks
+remain unchanged, so each process is applied once per call. No tests or
+build were run for this change, as requested. Earlier experiment results
+below predate this correction.
+
+
 ## Resolved-item commit - 16 October 2026
 
 W0 is committed at `24ae7e214`; R9/R11 are committed at `be42f5bad`.
 This commit records the user-approved rice subsurface-drainage exclusion.
 R1-R5/R7 and methane fixes remain committed; R8 requires no code change.
-R6/L1-L6, the broader R10 repair question, R12 and R13 remain open.
+R6/L1-L6, the broader R10 repair question and R13 remain open.
+R12 was subsequently resolved as recorded above.
 The later R10 observer experiment below covers the combined R9/R11 source
 under strict balance checks, but contains no rice calls and no matched
 observer-off repeat. Older statements that no combined run exists describe
@@ -65,7 +75,7 @@ The [R9 three-pixel strict test](experiments/r9_check_balance_3pixel_20261015/RE
 and [55 PNG plots](experiments/r9_check_balance_3pixel_20261015/plots/index.html)
 predate R11 and do not validate its combined full-model response. W0 was
 committed separately at `24ae7e214`. No new three-pixel R11 run is claimed.
-R6/L1-L6, R10, R12 and R13 remain separate review items. Earlier status
+R6/L1-L6, R10 and R13 remain separate review items; R12 is now resolved above. Earlier status
 statements below retain their dated baseline; use this update and the
 [current review index](HYDROLOGY_REVIEW_STATUS.md) for integration status.
 
@@ -105,7 +115,7 @@ R8 is resolved by the user decision on 15 October 2026: retain the code;
 the drainage description in the paper is incorrect (details below).
 R9 is resolved for this review: the rate coefficient is implemented in active
 source and the user accepts the existing porosity-based head update.
-Frozen-domain questions remain under L1-L3. R6, R10, R12 and R13 remain open. There is no blanket
+Frozen-domain questions remain under L1-L3. R6, R10 and R13 remain open; R12 is resolved above. There is no blanket
 claim that all hydrological errors are fixed.
 
 
@@ -237,8 +247,8 @@ deciding which scientific formulation to adopt.
 | R9 — resolved | [infil_perc.c:819](src/soil/infil_perc.c:819), [838](src/soil/infil_perc.c:838), [852](src/soil/infil_perc.c:852) and [856](src/soil/infil_perc.c:856): perched rate and head response. | CLM spatial coefficient converted to mm units, scaled by maxdrain/50.0; original slope factor retained. User accepts the existing porosity-based head response and layer-boundary update. Strict three-pixel test complete: active 2/3 pass (known missing-wa check); isolated check-corrected 3/3 pass. Native globalflux unchanged from prior strict runs. Frozen-domain geometry remains under L1-L3. |
 | R10 — partly resolved | [infil_perc.c:969](src/soil/infil_perc.c:969), rice/negative table limits and later `runoff_neg` repairs. | Rice decision implemented: skip perched and normal subsurface drainage; retain prescribed -200 mm level. Configured build and eight branch-selection cases passed; no rice full-model test yet. Isolated current-source three-pixel observer: all strict runs pass; deficit repairs are roundoff only (maximum 1.1731e-13 mm), absent in tropical 17726. No significant repair problem demonstrated; broader configurations remain untested. |
 | R11 — resolved | [infil_perc.c:237](src/soil/infil_perc.c:237), `dt_h=24.0/ts`, and [423](src/soil/infil_perc.c:423), MAXITER fallback with break. | User-approved implementation: preserve fractional hours and stop pulses after exporting remaining infiltration. Eleven focused source-extraction cases pass, plain and sanitized; pre-fix source fails both regressions. Configured build passes. The later three-pixel R10 observer run includes R11 and passes strict checks; no matched observer-off repeat was performed. |
-| R12 | [infil_perc.c:546](src/soil/infil_perc.c:546) and [1169](src/soil/infil_perc.c:1169): repeated rainwater-buffer/tillage updates. | With nonbinding capacity verify one-event storage fraction r, not 2r-r^2, and one tillage recovery factor f, not 2f-f^2; test management on/off. |
-| R13 | [infil_perc.c:310](src/soil/infil_perc.c:310), 707-724, 985-1005, 1073 and 1194: later transfers and companion accounting. | Audit pperc/PERC, NO3, green/blue mixing and advective heat for each actual transfer; inspect pulse-local lrunoff reset and rsub_top reporting. Do not sum seepage and cell groundwater discharge as independent losses. |
+| R12 — resolved | [infil_perc.c:546](src/soil/infil_perc.c:546): retained rainwater-buffer and tillage updates. | User decision, 16 October 2026: remove the final duplicate blocks; retain the first application of each process. Tests and build omitted at user request. |
+| R13 | [infil_perc.c:310](src/soil/infil_perc.c:310), 707-724, 985-1005, 1073 and 1175: later transfers and companion accounting. | Audit pperc/PERC, NO3, green/blue mixing and advective heat for each actual transfer; inspect pulse-local lrunoff reset and rsub_top reporting. Do not sum seepage and cell groundwater discharge as independent losses. |
 
 ## Evidence and Worktree
 
@@ -255,8 +265,8 @@ deciding which scientific formulation to adopt.
   isolated assumptions/geometry, not an implemented R6 routine.
 
 Active infil_perc SHA-256:
-`1da7490eb8a3fb3431de40112ea72daaad6de88c7c55d8c893c569f3dd38256d`.
+`e0a556afd840664a5475f352f38bd8e1b1ae0984119ffbbcd4a45a5bbb23322a`.
 R9/R11 source and focused regression are committed at `be42f5bad`.
-The rice exclusion and this review-index update accompany the current commit; other documentation and experiment artifacts may remain
+The rice exclusion is committed at `ce359740c`; this update resolves R12; other documentation and experiment artifacts may remain
 local/uncommitted. No push has been performed. Preserve outputs, failed
 attempts, logs, restarts and PNGs; do not recreate deleted PDFs or run configure.

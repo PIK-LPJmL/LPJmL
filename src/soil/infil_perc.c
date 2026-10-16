@@ -1166,25 +1166,6 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
     fail(NEGATIVE_SOIL_NO3_ERR,TRUE,TRUE,"infil_perc: Cell(%s) NO3=%g<0 in layer %d",sprintcoord(line,&stand->cell->coord),soil->NO3[l],l);
 #endif
 
-  /* Rainwater Harvesting: store part of surface runoff for supplementary irrigation */
-  if(config->rw_manage && ((stand->type->landusetype==AGRICULTURE && !data_irrig->irrigation) || stand->type->landusetype==SETASIDE_RF))
-  {
-    soil->rw_buffer+=param.frac_ro_stored*runoff_surface;
-    runoff_surface-=param.frac_ro_stored*runoff_surface;
-    if(soil->rw_buffer > param.rw_buffer_max)
-    {
-      runoff_surface+=soil->rw_buffer - param.rw_buffer_max;
-      soil->rw_buffer=param.rw_buffer_max;
-    }
-  }
-  for(l=0;l<NTILLLAYER;l++)
-  {
-    sz = 0.2*infil_layer[l]*(1.0 + 2.0*stand->soil.par->sand*100 / (stand->soil.par->sand*100 + exp(8.597 - 0.075*stand->soil.par->sand*100))) / pow(soildepth[NTILLLAYER-1]/1000,0.6);
-    f = sz / (sz + exp(3.92 - 0.0226*sz));
-    stand->soil.df_tillage[l]+=f*(1 - stand->soil.df_tillage[l]);
-  }
-
-
   qcharge_tot2=(drain_perched_out+runoff_out+lat_runoff_last);
 
   stand->cell->discharge.dmass_gw+=qcharge_tot2*stand->frac*stand->cell->coord.area;
