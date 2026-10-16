@@ -21,7 +21,7 @@ of `major.minor.patch` with
 ## [Unreleased]
 
 
-## [6.1.12] - 2026-10-15
+## [6.1.12] - 2026-10-16
 
 ### Contributors
 
