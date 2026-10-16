@@ -1197,7 +1197,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
   stand->cell->ground_st+=qcharge_tot2*stand->frac*0.95;
   /*writing output*/
   getoutput(&stand->cell->output,SEEPAGE,config)+=(qcharge_tot2)*stand->frac;
-  getoutput(&stand->cell->output,RUNOFF_LAT,config)+=(runoff+runoff_neg)*stand->frac;
+  getoutput(&stand->cell->output,RUNOFF_LAT,config)+=(runoff+runoff_neg+rsub_top)*stand->frac;
   getoutput(&stand->cell->output,RUNOFF_SURF,config)+=runoff_surface*stand->frac;
 
 #ifdef SAFE

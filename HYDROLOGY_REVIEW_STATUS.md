@@ -1,5 +1,15 @@
 # Hydrology Review Status
 
+## R13 part 5 resolved: lateral drainage output - 16 October 2026
+
+User-approved output definition: `RUNOFF_LAT` includes `rsub_top` alongside
+`runoff+runoff_neg`, weighted by `stand->frac`. The working output now
+records `(runoff+runoff_neg+rsub_top)*stand->frac`, consistent with the
+subsurface contribution already routed through returned runoff or
+`lateral_water`. This changes reporting only; water routing and stores
+are unchanged. Configured build passed; no full-model repeat was run.
+R13 parts 2-4 and aquifer attribution remain open.
+
 ## Shared wa capacity resolved and retested - 16 October 2026
 
 Committed at `041dad56b`: `WA_MAX=5000.0` mm in `include/soil.h` is used
@@ -43,8 +53,8 @@ under that branch's current convention. Water amounts and head updates are
 unchanged.
 
 Aquifer (`wa`) composition and overflow attribution remain open alongside
-R6; no persistent tracer or restart change is included. R13 parts 2-5 remain
-open. This is a partial implementation, not a resolution of all R13 issues.
+R6; no persistent tracer or restart change is included. R13 parts 2-4 remain
+open; part 5 was subsequently resolved above. This is a partial implementation, not a resolution of all R13 issues.
 
 Validation: configured build passed. A temporary source-extraction harness
 passed 2000 receiving-layer cases plus mixed donor pulses and sequential
@@ -300,7 +310,7 @@ deciding which scientific formulation to adopt.
 | R10 — partly resolved | [infil_perc.c:969](src/soil/infil_perc.c:969), rice/negative table limits and later `runoff_neg` repairs. | Rice decision implemented: skip perched and normal subsurface drainage; retain prescribed -200 mm level. Configured build and eight branch-selection cases passed; no rice full-model test yet. Isolated current-source three-pixel observer: all strict runs pass; deficit repairs are roundoff only (maximum 1.1731e-13 mm), absent in tropical 17726. No significant repair problem demonstrated; broader configurations remain untested. |
 | R11 — resolved | [infil_perc.c:237](src/soil/infil_perc.c:237), `dt_h=24.0/ts`, and [423](src/soil/infil_perc.c:423), MAXITER fallback with break. | User-approved implementation: preserve fractional hours and stop pulses after exporting remaining infiltration. Eleven focused source-extraction cases pass, plain and sanitized; pre-fix source fails both regressions. Configured build passes. The later three-pixel R10 observer run includes R11 and passes strict checks; no matched observer-off repeat was performed. |
 | R12 — resolved | [infil_perc.c:546](src/soil/infil_perc.c:546): retained rainwater-buffer and tillage updates. | User decision, 16 October 2026: remove the final duplicate blocks; retain the first application of each process. Tests and build omitted at user request. |
-| R13 — part 1 resolved | Known-source outflux mixing at [infil_perc.c:732](src/soil/infil_perc.c:732) and [778](src/soil/infil_perc.c:778). | Part 1 resolved for direct outflux-to-soil placement; aquifer attribution remains open with R6. Parts 2-5 still require the percolation/NO3/heat, pulse-runoff and output-accounting audit described in the original review. Build and focused source-extraction checks pass; no full-model repeat. |
+| R13 — parts 1 and 5 resolved | Known-source outflux mixing at [infil_perc.c:732](src/soil/infil_perc.c:732) and [778](src/soil/infil_perc.c:778). | Part 1 resolved for direct outflux-to-soil placement; aquifer attribution remains open with R6. Part 5 resolved: RUNOFF_LAT includes rsub_top. Parts 2-4 still require the percolation/NO3/heat and pulse-runoff audit described in the original review. Build and focused source-extraction checks pass; no full-model repeat. |
 
 ## Evidence and Worktree
 
@@ -317,7 +327,7 @@ deciding which scientific formulation to adopt.
   isolated assumptions/geometry, not an implemented R6 routine.
 
 Active infil_perc SHA-256:
-`1086779f9b84085462416ea5deeba00a9133cefa1e89b61c8763aa2256c47314`.
+`de8df9e449193a70829f4fdcf5b8f4aad42e1ccf9037745ecffabc5deb106e41`.
 R9/R11 source and focused regression are committed at `be42f5bad`.
 The rice exclusion is committed at `ce359740c`, R12 at `14713761a`.
 This commit resolves direct outflux mixing under R13 part 1. Other
