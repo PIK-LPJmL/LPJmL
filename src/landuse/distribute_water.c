@@ -92,7 +92,7 @@ void distribute_water(Cell *cell,            /**< pointer to LPJ cell */
       data->irrig_amount=0;
       isrice=ispftinstand(&stand->pftlist,config->rice_pft);
 
-      if((data->irrigation||isrice) && config->irrig_scenario!=NO_IRRIGATION)
+      if((data->irrigation||isrice) && !(isrice && rice_isdrainage(stand,config)) && config->irrig_scenario!=NO_IRRIGATION)
       {
         /* determine if irrigation today */
         if(isrice)

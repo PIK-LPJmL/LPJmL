@@ -27,6 +27,11 @@ void calc_nir(Stand *stand,        /**< pointer to non-natural stand */
   Real supply,demand,wr,satlevel;
   Real soildepth_irrig,nir,dist;
   nir=dist=0;
+  if(ispftinstand(&stand->pftlist,config->rice_pft) && rice_isdrainage(stand,config))
+  {
+    data->net_irrig_amount=data->dist_irrig_amount=0;
+    return;
+  }
 
   foreachpft(pft,p,&stand->pftlist)
   {
@@ -44,19 +49,11 @@ void calc_nir(Stand *stand,        /**< pointer to non-natural stand */
     }
     if(pft->par->id==config->rice_pft)
     {
-      demand=satwater(&stand->soil)-rootwater(&stand->soil);
-      soildepth_irrig=layerbound[BOTTOMLAYER-1];  // the whole water bucket needs to be filled
-      nir=demand;
+      /* Existing pond water supplies the soil deficit before irrigation. */
+      demand=max(0.0,satwater(&stand->soil)-rootwater(&stand->soil));
+      nir=max(0.0,demand+RICE_POND_TARGET-stand->soil.pond_water);
       dist=0;
-      l=0;
-      do
-      {
-        if (stand->soil.freeze_depth[l]< soildepth[l])
-        {
-          dist+=max(0,((stand->soil.wsats[l]-stand->soil.wpwps[l]-stand->soil.whcs[l])*param.sat_level[0]*1.2-stand->soil.w_fw[l])*min(1,soildepth_irrig/soildepth[l])*(1-stand->soil.freeze_depth[l]/soildepth[l]));
-        }
-         l++;
-       }while((soildepth_irrig-=soildepth[l-1])>0);
+
     }
     else if(supply<demand && pft->phen>0.0)
     {

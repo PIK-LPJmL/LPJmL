@@ -159,6 +159,7 @@ void check_fluxes(Cell *cell,          /**< cell pointer */
 */
   }
 
+  /* Water inventory includes pond_water through soilwater(), once per stand. */
   /* water balance check */
 #ifdef IMAGE
   totw=(cell->discharge.dmass_lake+cell->discharge.dmass_river+cell->discharge.dmass_gw)/cell->coord.area;            //CAREFULL HERE IT HAS CHANGED

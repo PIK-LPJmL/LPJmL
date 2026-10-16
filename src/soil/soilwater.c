@@ -24,7 +24,7 @@ Real soilwater(const Soil *soil /**< pointer to soil data */
   totw=soil->snowpack+soil->litter.agtop_moist;
   foreachsoillayer(l)
     totw+=soil->w[l]*soil->whcs[l]+soil->ice_depth[l]+soil->w_fw[l]+soil->ice_fw[l]+soil->wpwps[l];
-  totw+=soil->rw_buffer+soil->wa;
+  totw+=soil->rw_buffer+soil->wa+soil->pond_water;
   return totw;
 } /* of 'soilwater' */
 
@@ -47,3 +47,56 @@ Real satwater(const Soil *soil /**< pointer to soil data */
     totw+=soil->wsats[l];
   return totw;
 } /* of 'satwater' */
+
+/* Surface water is stored per stand area. Inputs have no dissolved N here. */
+void pond_add(Soil *soil,Real water,Real green,Real vol_enthalpy)
+{
+  soil->pond_water+=water;
+  soil->pond_green+=max(0.0,min(water,green));
+  soil->pond_energy+=water/1000*vol_enthalpy;
+}
+
+/* Evaporation leaves dissolved N behind; infiltration/runoff carries it. */
+Pondflux pond_take(Soil *soil,Real amount,Bool solutes)
+{
+  Pondflux flux={0,0,0,0,0};
+  Real fraction;
+  if(soil->pond_water<=0)
+    return flux;
+  flux.water=max(0.0,min(amount,soil->pond_water));
+  fraction=flux.water/soil->pond_water;
+  flux.green=soil->pond_green*fraction;
+  flux.energy=soil->pond_energy*fraction;
+  if(solutes)
+  {
+    flux.no3=soil->pond_no3*fraction;
+    flux.nh4=soil->pond_nh4*fraction;
+  }
+  soil->pond_water-=flux.water;
+  soil->pond_green-=flux.green;
+  soil->pond_energy-=flux.energy;
+  soil->pond_no3-=flux.no3;
+  soil->pond_nh4-=flux.nh4;
+  if(soil->pond_water==0)
+  {
+    soil->pond_green=soil->pond_energy=0;
+    /* Deposit solutes if evaporation dries the pond completely. */
+    soil->NO3[0]+=soil->pond_no3;
+    soil->NH4[0]+=soil->pond_nh4;
+    soil->pond_no3=soil->pond_nh4=0;
+  }
+  return flux;
+}
+
+/* Caller routes returned stand-mm through its normal surface-water path. */
+Real pond_runoff(Stand *stand,Real amount,const Config *config)
+{
+  Pondflux flux=pond_take(&stand->soil,amount,TRUE);
+  if(stand->soil.wtable<0)
+    stand->soil.wtable=-stand->soil.pond_water;
+  getoutput(&stand->cell->output,RUNOFF_SURF,config)+=flux.water*stand->frac;
+  getoutput(&stand->cell->output,RETURN_FLOW_B,config)+=(flux.water-flux.green)*stand->frac;
+  stand->cell->balance.n_outflux+=(flux.no3+flux.nh4)*stand->frac;
+  getoutput(&stand->cell->output,LEACHING,config)+=(flux.no3+flux.nh4)*stand->frac;
+  return flux.water;
+}

@@ -1,5 +1,39 @@
 # Hydrology Review Status
 
+## Rice pond storage and water-table management committed - 16 October 2026
+
+This commit integrates the tested rice changes on `equilibrium-fixes`.
+Rice water-table height now follows actual pond storage; a negative depth
+means water above the soil surface. Irrigation fills the soil saturation
+deficit plus a 200 mm pond target, crediting all existing pond water.
+Daily surface drainage releases 10% of pond storage above 200 mm after
+soil filling; a separate 500 mm bund limit spills any remaining excess.
+
+Rice phenology latches `isdrainage` when maturity is expected within ten
+days, using recent heat-unit increments and the season limit. This stops
+rice irrigation and enables normal soil drainage. Non-rice retains normal
+drainage. Pond water supplies soil deficits and unrestricted potential
+surface evaporation; stand death routes the remaining pond to surface runoff.
+Water/source/advected heat/N bookkeeping, balance inventories, total water
+storage output, initialization, copying, mixing, printing and restart fields
+are included. Old restarts without the new state must be regenerated.
+
+Validation already completed: configured build; strict tropical pixel 17726
+with potential irrigation, 500-year cold spinup and 1850–1879 comparison;
+1001 sanitized excess-drainage cases and 10,201 irrigation-demand cases.
+Earlier pond-state restart continuations reproduce the corresponding native
+outputs byte for byte. The final source matches the tested drainage manifest.
+Mean live-rice pond depth is 199.875 mm, maximum 263.064 mm; annual irrigation
+is 281.667 mm, crop-season runoff 279.362 mm and field methane including
+wetland fallow 29.109 g CH4/m2. Earlier drainage increases irrigation demand;
+the rule does not empty the base pond before harvest. Frozen-pond physics
+and a separate dissolved pond methane pool are outside this warm-pixel test.
+
+[Local report](experiments/rice_pond_drain10_20261016/REPORT.md) and
+[plots](experiments/rice_pond_drain10_20261016/plots/index.html) remain ignored,
+as do all diagnostic observers. Active `infil_perc.c` SHA-256:
+`fb9879c58efc9ae8d8a35399bf3457ab1b901df18d90ca9e3b5c89f5c35c87b9`. Earlier dated source anchors and integration notes are historical.
+
 Experiment scripts, diagnostics, reports and plots are retained locally under
 `experiments/` and excluded from new Git tracking. The recent WA_MAX and
 R13 pulse-comparison artifact folders are untracked; model fixes and review
@@ -374,7 +408,7 @@ deciding which scientific formulation to adopt.
 | --- | --- | --- |
 | R8 — resolved | [infil_perc.c:819](src/soil/infil_perc.c:819), 869 and 890: slope floor/linear tangent and managed `fff=0.5`. | User decision, 15 October 2026: retain the existing code. The paper incorrectly describes these choices; this is a paper-description correction, with no model change. R9 remains separate. |
 | R9 — resolved | [infil_perc.c:819](src/soil/infil_perc.c:819), [838](src/soil/infil_perc.c:838), [852](src/soil/infil_perc.c:852) and [856](src/soil/infil_perc.c:856): perched rate and head response. | CLM spatial coefficient converted to mm units, scaled by maxdrain/50.0; original slope factor retained. User accepts the existing porosity-based head response and layer-boundary update. Strict three-pixel test complete: active 2/3 pass (known missing-wa check); isolated check-corrected 3/3 pass. Native globalflux unchanged from prior strict runs. Frozen-domain geometry remains under L1-L3. |
-| R10 — partly resolved | [infil_perc.c:969](src/soil/infil_perc.c:969), rice/negative table limits and later `runoff_neg` repairs. | Rice decision implemented: skip perched and normal subsurface drainage; retain prescribed -200 mm level. Configured build and eight branch-selection cases passed; no rice full-model test yet. Isolated current-source three-pixel observer: all strict runs pass; deficit repairs are roundoff only (maximum 1.1731e-13 mm), absent in tropical 17726. No significant repair problem demonstrated; broader configurations remain untested. |
+| R10 — partly resolved | Rice pond/head and drainage gates in `src/soil/infil_perc.c`; later `runoff_neg` repairs. | Rice now uses actual pond storage and normal drainage enabled by pre-harvest phenology; the strict warm-rice full-model test passes (see committed rice section above). Earlier three-pixel observer deficit repairs were roundoff only (maximum 1.1731e-13 mm), absent in tropical 17726. Broader configurations remain untested. |
 | R11 — resolved | [infil_perc.c:237](src/soil/infil_perc.c:237), `dt_h=24.0/ts`, and [423](src/soil/infil_perc.c:423), MAXITER fallback with break. | User-approved implementation: preserve fractional hours and stop pulses after exporting remaining infiltration. Eleven focused source-extraction cases pass, plain and sanitized; pre-fix source fails both regressions. Configured build passes. The later three-pixel R10 observer run includes R11 and passes strict checks; no matched observer-off repeat was performed. |
 | R12 — resolved | [infil_perc.c:546](src/soil/infil_perc.c:546): retained rainwater-buffer and tillage updates. | User decision, 16 October 2026: remove the final duplicate blocks; retain the first application of each process. Tests and build omitted at user request. |
 | R13 — parts 1, 3, 4 and 5 resolved for their stated scope | Known-source mixing and soil-column heat transport in `infil_perc.c`; see the latest POEM heat section above. | Part 3 passes six matched strict runs, 14 focused checks and the configured build; maximum thaw depth is included in the local comparison. Part 2 is accepted as negligible for the tested configurations. Aquifer attribution/coupling remains active with R6. |
@@ -393,7 +427,7 @@ deciding which scientific formulation to adopt.
 - [Frozen geometry tests](experiments/infil_r6_frozen_geometry_20261014/README.md):
   isolated assumptions/geometry, not an implemented R6 routine.
 
-Active infil_perc SHA-256:
+Pre-rice infil_perc SHA-256 (historical):
 `ee61342f49c97a6a7e91b4840de497425418f0f0fec42678466190f779a79f8d`.
 R9/R11 source and focused regression are committed at `be42f5bad`.
 The rice exclusion is committed at `ce359740c`, R12 at `14713761a`.

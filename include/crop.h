@@ -106,6 +106,10 @@ typedef struct
 
 typedef struct
 {
+  Bool isdrainage;          /**< Normal drainage; used for rice water-table calculation
+                                and irrigation cutoff. FALSE only before rice drainage. */
+  Real hu_history[7];       /**< actual daily heat-unit increments, last seven days */
+  int hu_count,hu_index;
   Bool wtype;               /**< distinguish between winter and summer crop */
   int growingdays;          /**< counter for the days of the crop cycle */
   Real pvd;                 /**< actually required vernalization days (only if STATIC_PHU) */
@@ -132,6 +136,10 @@ typedef struct
   Separate_harvests *sh;
 } Pftcrop;
 
+#define RICE_POND_TARGET 200.0 /* irrigation target above ground, mm */
+#define RICE_POND_DRAIN_FRACTION 0.10 /* daily fraction of pond excess above target */
+#define RICE_POND_MAX 500.0    /* bund spill height, mm; matches former maxWTP */
+extern Bool rice_isdrainage(const Stand *,const Config *);
 extern char *calcmethod[];
 
 /* Declaration of functions */

@@ -238,6 +238,8 @@ Real daily_agriculture(Stand *stand,                /**< [inout] stand pointer *
         data->irrig_stor=0;
         data->irrig_amount=0;
       }
+      /* A killed stand releases only its pond to surface runoff. */
+      runoff+=pond_runoff(stand,stand->soil.pond_water,config);
       /* delete PFT from list */
       delpft(&stand->pftlist,p);
       /* adjust index */
@@ -264,6 +266,13 @@ Real daily_agriculture(Stand *stand,                /**< [inout] stand pointer *
 //      }
     }
   } /* of foreachpft() */
+
+  if(isrice && rice_isdrainage(stand,config))
+  {
+    data->irrig_stor+=data->irrig_amount;
+    data->irrig_amount=0;
+    data->net_irrig_amount=data->dist_irrig_amount=0;
+  }
 
   /* green water inflow */
   rainmelt=climate->prec+melt;
@@ -355,6 +364,17 @@ Real daily_agriculture(Stand *stand,                /**< [inout] stand pointer *
             day,year,sprintcoord(line,&stand->cell->coord),rainmelt, rw_apply, irrig_apply);
 #endif
 
+  if(ispftinstand(&stand->pftlist,config->rice_pft))
+  {
+    pond_add(&stand->soil,rainmelt+rw_apply+irrig_apply,rainmelt+rw_apply,vol_water_enth);
+    runoff+=infil_perc(stand,0,0,0,&return_flow_b,npft,ncft,config);
+    /* One daily release of 10% of excess pond storage; independent of the
+     * pre-harvest flag, which controls irrigation and soil drainage. */
+    runoff+=pond_runoff(stand,RICE_POND_DRAIN_FRACTION*
+                       max(0.0,stand->soil.pond_water-RICE_POND_TARGET),config);
+    runoff+=pond_runoff(stand,max(0.0,stand->soil.pond_water-RICE_POND_MAX),config);
+  }
+  else
   runoff+=infil_perc(stand,rainmelt+rw_apply+irrig_apply, vol_water_enth,climate->prec+rw_apply+irrig_apply,&return_flow_b,npft,ncft,config);
 
   foreachpft(pft,p,&stand->pftlist)
@@ -473,6 +493,7 @@ Real daily_agriculture(Stand *stand,                /**< [inout] stand pointer *
         data->irrig_amount=0;
         data->irrigation=FALSE;
       } /* of if(data->irrigation) */
+      runoff+=pond_runoff(stand,stand->soil.pond_water,config);
       delpft(&stand->pftlist,p);
       stand->type=&kill_stand;
       p--;

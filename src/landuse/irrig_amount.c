@@ -28,6 +28,12 @@ void irrig_amount(Stand *stand,        /**< pointer to non-natural stand */
   Real conv_loss,irrig_stand;
   Pftcrop *crop;
   isrice=ispftinstand(&stand->pftlist,config->rice_pft);
+  if(isrice && rice_isdrainage(stand,config))
+  {
+    data->net_irrig_amount=data->dist_irrig_amount=0;
+    data->irrig_event=FALSE;
+    return; /* allocated/stored water is retained, not discarded */
+  }
   /* determine if today irrigation dependent on threshold */
   data->irrig_event=FALSE;
   data->irrig_amount=0;

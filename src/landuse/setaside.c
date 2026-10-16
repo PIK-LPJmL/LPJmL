@@ -160,9 +160,16 @@ void mixsoil(Stand *stand1,const Stand *stand2,int year,int ntotpft,const Config
   mixpool(stand1->soil.snowpack,stand2->soil.snowpack,stand1->frac, stand2->frac);
   mixpool(stand1->soil.snowfraction,stand2->soil.snowfraction,stand1->frac,stand2->frac);
   mixpool(stand1->soil.snowheight,stand2->soil.snowheight,stand1->frac,stand2->frac);
+  mixpool(stand1->soil.pond_water,stand2->soil.pond_water,stand1->frac,stand2->frac);
+  mixpool(stand1->soil.pond_green,stand2->soil.pond_green,stand1->frac,stand2->frac);
+  mixpool(stand1->soil.pond_energy,stand2->soil.pond_energy,stand1->frac,stand2->frac);
+  mixpool(stand1->soil.pond_no3,stand2->soil.pond_no3,stand1->frac,stand2->frac);
+  mixpool(stand1->soil.pond_nh4,stand2->soil.pond_nh4,stand1->frac,stand2->frac);
   mixpool(stand1->soil.wa,stand2->soil.wa,stand1->frac,stand2->frac);
   mixpool(stand1->soil.snowdens,stand2->soil.snowdens,stand1->frac,stand2->frac);
   mixpool(stand1->soil.wtable,stand2->soil.wtable,stand1->frac,stand2->frac);
+  if(stand1->soil.pond_water>0)
+    stand1->soil.wtable=-stand1->soil.pond_water;
   mixpool(stand1->soil.rw_buffer,stand2->soil.rw_buffer,stand1->frac,stand2->frac);
   mixpool(stand1->soil.mean_maxthaw,stand2->soil.mean_maxthaw,stand1->frac,stand2->frac);
   mixpool(stand1->soil.maxthaw_depth,stand2->soil.maxthaw_depth,stand1->frac,stand2->frac);

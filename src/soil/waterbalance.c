@@ -35,6 +35,7 @@ void waterbalance(Stand *stand,           /**< Stand pointer */
 {
   String line;
   Real w_evap=0,w_evap_ice=0,whcs_evap=0,soildepth_evap=param.soildepth_evap,evap_ratio,green_evap=0,marginal;
+  Real evap_pond=0;
   Real evap_energy,evap_litter,evap_soil,evap_test;                    //litter_depth,
   Soil *soil;
   int l;
@@ -109,7 +110,19 @@ void waterbalance(Stand *stand,           /**< Stand pointer */
     }
   }
 #endif
-  if(evap_energy>epsilon && (eeq*PRIESTLEY_TAYLOR*(1-wet_all)-aet)>epsilon)
+  if(soil->pond_water>0)
+  {
+    Pondflux flux=pond_take(soil,min(soil->pond_water,max(0.0,eeq*PRIESTLEY_TAYLOR*(1-wet_all)-aet)),FALSE);
+    evap_pond=flux.water;
+    *evap=evap_pond;
+    *evap_blue+=flux.water-flux.green;
+    *frac_g_evap=flux.water>0 ? flux.green/flux.water : 1;
+    if(soil->pond_water>0)
+      soil->wtable=-soil->pond_water;
+    else if(soil->wtable<0)
+      soil->wtable=0;
+  }
+  else if(evap_energy>epsilon && (eeq*PRIESTLEY_TAYLOR*(1-wet_all)-aet)>epsilon)
   {
     if(soil->litter.agtop_wcap>epsilon)
     {

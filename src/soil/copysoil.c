@@ -115,6 +115,11 @@ void copysoil(Soil *dst,       /**< destination */
   for(i=0;i<NHEATGRIDP;i++)
     dst->enth[i]=src->enth[i];
   dst->rw_buffer=src->rw_buffer;
+  dst->pond_water=src->pond_water;
+  dst->pond_green=src->pond_green;
+  dst->pond_energy=src->pond_energy;
+  dst->pond_no3=src->pond_no3;
+  dst->pond_nh4=src->pond_nh4;
   dst->wa = src->wa;
   dst->wtable = src->wtable;
   dst->iswetland = src->iswetland;

@@ -137,7 +137,8 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
 #if defined SAFE || defined CHECK_BALANCE
   Real infil_start=infil;
 #endif
-  Bool isrice=FALSE;
+  Bool isrice=FALSE,isdrainage=TRUE;
+  Pondflux pond_flux;
   Real heat_influx,incoming_runoff,inflow_enthalpy;
   (void)dprec1; /* all supplied infiltration enthalpy is accounted, including melt/irrigation */
   Real qcharge_tot2=0;
@@ -176,6 +177,34 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
     }
 #endif
   isrice=ispftinstand(&stand->pftlist,config->rice_pft);
+  isdrainage=rice_isdrainage(stand,config);
+  if(isrice)
+  {
+    /* Managed rice fills its root-zone saturation deficit from real pond
+     * storage. Transfers are internal to soilwater(), including CHECK_BALANCE. */
+    if(soil->pond_water>0)
+    {
+      forrootsoillayer(l)
+      {
+        Real before=allwater(soil,l)+allice(soil,l);
+        Real deficit=max(0.0,soil->wsats[l]-before);
+        pond_flux=pond_take(soil,deficit,TRUE);
+        soil->w_fw[l]+=pond_flux.water;
+        soil->NO3[l]+=pond_flux.no3;
+        soil->NH4[l]+=pond_flux.nh4;
+        if(pond_flux.water>0)
+        {
+          stand->frac_g[l]=(before*stand->frac_g[l]+pond_flux.green)/(before+pond_flux.water);
+          reconcile_layer_energy_with_water_shift(soil,l,pond_flux.water,pond_flux.energy*1000/pond_flux.water,config);
+        }
+      }
+    }
+    /* Above-ground head is actual pond depth, never a prescribed water gift. */
+    if(soil->pond_water>0)
+      soil->wtable=-soil->pond_water;
+    else if(soil->wtable<0)
+      soil->wtable=0;
+  }
   soil_infil=param.soil_infil; /* default to draw square root for infiltration factor*/
   if(stand->type->landusetype==AGRICULTURE || stand->type->landusetype==SETASIDE_RF || stand->type->landusetype==SETASIDE_IR || stand->type->landusetype==SETASIDE_WETLAND || stand->type->landusetype==BIOMASS_GRASS ||
      stand->type->landusetype==BIOMASS_TREE || stand->type->landusetype==GRASSLAND || stand->type->landusetype==OTHERS  ||  stand->type->landusetype==AGRICULTURE_TREE || stand->type->landusetype==AGRICULTURE_GRASS)
@@ -720,7 +749,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
     {
       if(l>=icet)
         break;
-      layerbound2=(l==0) ? maxWTP : layerbound[l-1];
+      layerbound2=(l==0) ? (isrice ? 0.0 : maxWTP) : layerbound[l-1];
       if(soil->wtable!=layerbound2 && l<icet)
       {
         if (soil->wtable>0)
@@ -864,8 +893,8 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
   q_perch_max = 1e-8 * (maxdrain/50.0) * max(0.001,tan(stand->slope_mean*M_PI/180));
   frost_depth=layerbound[icet]-soil->freeze_depth[icet];
 
-  /* Rice retains a prescribed water level and has no subsurface drainage. */
-  if(!isrice && frost_depth<layerbound[BOTTOMLAYER-1])
+  /* Normal rice drainage begins only when phenology enables isdrainage. */
+  if(isdrainage && frost_depth<layerbound[BOTTOMLAYER-1])
   {
     if(soil->wtable<frost_depth)                                               //ONLY IF WATER_TABLE IS ABOVE FROST_DEPTH
     {
@@ -906,7 +935,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
       drain_perched=0;
     }
   }
-  else if(!isrice) //if not frozen
+  else if(isdrainage) //if not frozen
   {
     //==========  Topographic runoff at WATER TABLE ==================================
 
@@ -1015,7 +1044,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
     }
   }
   if(isrice)
-    soil->wtable=-200;
+    soil->wtable=soil->pond_water>0 ? -soil->pond_water : max(0.0,soil->wtable);
   if (soil->wtable<maxWTP)
     soil->wtable=maxWTP;
 

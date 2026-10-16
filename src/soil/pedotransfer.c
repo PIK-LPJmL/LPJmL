@@ -57,7 +57,7 @@ void pedotransfer(Stand *stand,  /**< pointer to stand */
     w_before=soilwater(soil);
   else
   {
-    w_before=soil->snowpack+soil->rw_buffer+soil->litter.agtop_moist+soil->wa;
+    w_before=soil->snowpack+soil->rw_buffer+soil->litter.agtop_moist+soil->wa+soil->pond_water;
     w_before+=soil->w[BOTTOMLAYER]*soil->whcs[BOTTOMLAYER]+soil->ice_depth[BOTTOMLAYER]+soil->w_fw[BOTTOMLAYER]+soil->ice_fw[BOTTOMLAYER]+soil->wpwps[BOTTOMLAYER];
     forrootsoillayer(l)
       w_before+=abswmm[l]+absimm[l];

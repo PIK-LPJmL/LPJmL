@@ -286,6 +286,11 @@ typedef struct
   Real YEDOMA;       /**< g/m2 */
   Litter litter;     /**< Litter pool */
   Real rw_buffer;    /**< available rain water amount in buffer (mm) */
+  Real pond_water; /**< surface pond water, mm */
+  Real pond_green; /**< green component of pond water, mm */
+  Real pond_energy; /**< advected pond enthalpy, J/m2 */
+  Real pond_no3; /**< pond nitrate, g N/m2 */
+  Real pond_nh4; /**< pond ammonium, g N/m2 */
   Real wa;           /**< water in the unconfined aquifer (mm) */
   Real wtable;       /**< mm below surface*/
   Real snowdens;
@@ -367,6 +372,13 @@ extern void laketemp(Cell*, const struct Dailyclimate *);
 extern Real soilcarbon(const Soil *);
 extern Real soilcarbon_slow(const Soil *);
 extern Stocks soilstocks(const Soil *);
+typedef struct
+{
+  Real water,green,energy,no3,nh4;
+} Pondflux;
+extern void pond_add(Soil *,Real,Real,Real);
+extern Pondflux pond_take(Soil *,Real,Bool);
+extern Real pond_runoff(Stand *,Real,const Config *);
 extern Real soilwater(const Soil *);
 extern Real rootwater(const Soil *);
 extern Real satwater(const Soil *);

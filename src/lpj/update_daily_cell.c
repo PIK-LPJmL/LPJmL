@@ -516,6 +516,7 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
                 stand->soil.ice_depth[3]+stand->soil.ice_fw[3])/stand->soil.wsats[3]*stand->frac/fracsum;
       getoutput(&cell->output,SWC5,config)+=(stand->soil.w[4]*stand->soil.whcs[4]+stand->soil.w_fw[4]+stand->soil.wpwps[4]+
                 stand->soil.ice_depth[4]+stand->soil.ice_fw[4])/stand->soil.wsats[4]*stand->frac/fracsum;
+      getoutput(&cell->output,TWS,config)+=stand->soil.pond_water*stand->frac;
       foreachsoillayer(l)
       {
         getoutputindex(&cell->output,SWC,l,config)+=(stand->soil.w[l]*stand->soil.whcs[l]+stand->soil.w_fw[l]+stand->soil.wpwps[l]+

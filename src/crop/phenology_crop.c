@@ -28,7 +28,8 @@ Bool phenology_crop(Pft *pft,            /**< pointer to PFT variables */
 {
   Pftcrop *crop;
   const Pftcroppar *par;
-  Real hu,k,c;
+  Real hu,k,c,husum_before,hu_mean,remaining,days_to_maturity;
+  int i;
   Real lai0,lai00;
   Real lai_inc=0;
   Real laimax;
@@ -39,6 +40,7 @@ Bool phenology_crop(Pft *pft,            /**< pointer to PFT variables */
   crop=pft->data;
   par=pft->par->data;
   harvesting=FALSE;
+  husum_before=crop->husum;
   crop->growingdays++;
 
   switch(config->crop_phu_option)
@@ -161,6 +163,27 @@ Bool phenology_crop(Pft *pft,            /**< pointer to PFT variables */
 
   if(crop->growingdays==hlimit)
     harvesting=TRUE;
+
+  if(pft->par->id!=config->rice_pft)
+    crop->isdrainage=TRUE;
+  else
+  {
+    crop->hu_history[crop->hu_index]=max(0.0,crop->husum-husum_before);
+    crop->hu_index=(crop->hu_index+1)%7;
+    crop->hu_count=min(7,crop->hu_count+1);
+    hu_mean=0;
+    for(i=0;i<crop->hu_count;i++)
+      hu_mean+=crop->hu_history[i];
+    hu_mean/=crop->hu_count;
+    remaining=max(0.0,crop->phu-crop->husum);
+    /* Use the season limit if cold weather gives no recent development.
+     * Latch once enabled: a cooling spell must not restart rice irrigation. */
+    days_to_maturity=max(0,hlimit-crop->growingdays);
+    if(hu_mean>epsilon)
+      days_to_maturity=min(days_to_maturity,remaining/hu_mean);
+    if(days_to_maturity<=10 || harvesting)
+      crop->isdrainage=TRUE;
+  }
 
   /* determination of lai */
   lai0=crop->lai;

@@ -183,6 +183,19 @@ Bool freadsoil(Bstruct file,           /**< pointer to restart file */
   soil->YEDOMA=0;
 //  soil->snowheight=soil->snowfraction=0;
   readreal(file,"wtable",&soil->wtable);
+  if(!bstruct_isdefined(file,"pond_water"))
+  {
+    fprintf(stderr,"Pond restart state missing; regenerate restart with pond support.\n");
+    return TRUE;
+  }
+  readreal(file,"pond_water",&soil->pond_water);
+  readreal(file,"pond_green",&soil->pond_green);
+  readreal(file,"pond_energy",&soil->pond_energy);
+  readreal(file,"pond_no3",&soil->pond_no3);
+  readreal(file,"pond_nh4",&soil->pond_nh4);
+  if(soil->pond_water<0 || soil->pond_green<0 || soil->pond_green>soil->pond_water+epsilon ||
+     soil->pond_no3<0 || soil->pond_nh4<0)
+    return TRUE;
   readreal(file,"wa",&soil->wa);
   readbool(file,"iswetland",&soil->iswetland);
   readreal(file,"snowdens",&soil->snowdens);

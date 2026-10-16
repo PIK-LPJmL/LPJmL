@@ -1,5 +1,39 @@
 # Next steps
 
+## Rice pond storage and water-table management committed - 16 October 2026
+
+This commit integrates the tested rice changes on `equilibrium-fixes`.
+Rice water-table height now follows actual pond storage; a negative depth
+means water above the soil surface. Irrigation fills the soil saturation
+deficit plus a 200 mm pond target, crediting all existing pond water.
+Daily surface drainage releases 10% of pond storage above 200 mm after
+soil filling; a separate 500 mm bund limit spills any remaining excess.
+
+Rice phenology latches `isdrainage` when maturity is expected within ten
+days, using recent heat-unit increments and the season limit. This stops
+rice irrigation and enables normal soil drainage. Non-rice retains normal
+drainage. Pond water supplies soil deficits and unrestricted potential
+surface evaporation; stand death routes the remaining pond to surface runoff.
+Water/source/advected heat/N bookkeeping, balance inventories, total water
+storage output, initialization, copying, mixing, printing and restart fields
+are included. Old restarts without the new state must be regenerated.
+
+Validation already completed: configured build; strict tropical pixel 17726
+with potential irrigation, 500-year cold spinup and 1850–1879 comparison;
+1001 sanitized excess-drainage cases and 10,201 irrigation-demand cases.
+Earlier pond-state restart continuations reproduce the corresponding native
+outputs byte for byte. The final source matches the tested drainage manifest.
+Mean live-rice pond depth is 199.875 mm, maximum 263.064 mm; annual irrigation
+is 281.667 mm, crop-season runoff 279.362 mm and field methane including
+wetland fallow 29.109 g CH4/m2. Earlier drainage increases irrigation demand;
+the rule does not empty the base pond before harvest. Frozen-pond physics
+and a separate dissolved pond methane pool are outside this warm-pixel test.
+
+[Local report](experiments/rice_pond_drain10_20261016/REPORT.md) and
+[plots](experiments/rice_pond_drain10_20261016/plots/index.html) remain ignored,
+as do all diagnostic observers. Active `infil_perc.c` SHA-256:
+`fb9879c58efc9ae8d8a35399bf3457ab1b901df18d90ca9e3b5c89f5c35c87b9`. Earlier dated source anchors and integration notes are historical.
+
 ## Latest: R13 pulse-runoff correction - 16 October 2026
 
 This commit removes the per-pulse `lrunoff[l]=0.0` reset, retaining its
