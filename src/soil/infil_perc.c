@@ -664,7 +664,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
     else
       soil->wtable-=qcharge_layer/S;
     qcharge_tot-=qcharge_layer;
-    tmp_water=max(0,(soil->wa-5000));                                                           // is set to be maximum 5000 mm (wa is needed to calculate the water table depth below the ROOTLAYERS
+    tmp_water=max(0,soil->wa-WA_MAX); /* excess stand aquifer water returns to soil */
     soil->w_fw[BOTTOMLAYER-1]+=tmp_water;
     soil->wa-=tmp_water;
     if(runoff_out<0)
@@ -799,7 +799,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
       S=max(S,0.02);
       soil->wtable-=qcharge_tot/S;
       soil->wa+=qcharge_tot1;
-      tmp_water=max(0,soil->wa-5000);
+      tmp_water=max(0,soil->wa-WA_MAX);
       soil->w_fw[BOTTOMLAYER-1]+=tmp_water;
       soil->wa-=tmp_water;
       qcharge_tot=qcharge_tot1=tmp_water=0;

@@ -32,6 +32,7 @@
 #define LASTLAYER (NSOILLAYER-1)
 #define FRACGLAYER NSOILLAYER
 #define BOTTOMLAYER (NSOILLAYER-1)
+#define WA_MAX 5000.0 /* Maximum stand aquifer storage (mm). */
 #define NFUELCLASS 4 /* Number of fuel classes */
 #define TOPLAYER 0
 #define NTILLLAYER 1 /* number of layers to be tilled */
