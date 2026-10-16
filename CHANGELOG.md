@@ -39,6 +39,27 @@ of `major.minor.patch` with
 - Missing `break` for `PFT_AGTOP_LITTER` case added in `createpftnames.c`.
 - Missing `managapar.h` added to tar/zipfile in `Makefile`.
 
+
+## [6.1.12] - 2026-10-16
+
+### Contributors
+
+- author: Sibyll Schaphoff (sibylls@pik-potsdam.de), Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Werner von Bloh (bloh@pik-potsdam.de), Christoph Müller (cmueller@pik-potsdam.de)
+
+### Added
+
+- Unit tests for function `getrootdist` added.
+
+### Changed
+
+- In function `getrootdist` last non-root layer has been excluded for check for freezing.
+
+### Fixed
+
+- In function `getrootdist`, rooting distribution was incorrectly rescaled if mean maximum thawing depth was within the rooting zone. This has been fixed now.
+
+
 ## [6.1.11] - 2026-09-21
 
 ### Contributors
