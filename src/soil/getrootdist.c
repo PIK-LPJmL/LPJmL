@@ -25,7 +25,7 @@ void getrootdist(Real rootdist_n[],     /**<  new rooting distribution */
   forrootsoillayer(l)
     rootdist_n[l]=rootdist[l];
   /*adjust root layer*/
-  if(layerbound[BOTTOMLAYER]>mean_maxthaw &&
+  if(layerbound[BOTTOMLAYER-1]>mean_maxthaw &&
                 mean_maxthaw>epsilon)
   {
     forrootsoillayer(l)
@@ -52,7 +52,7 @@ void getrootdist(Real rootdist_n[],     /**<  new rooting distribution */
     layer=thaw_depth;
     for(i=l-2;i>=0;--i)
       layer+=soildepth[i];
-    rootdist_n[l-1]+=rootdist_n[l-1]+(1-root_u)*thaw_depth/layer;
+    rootdist_n[l-1]+=(1-root_u)*thaw_depth/layer;
     /* rescale sum of rootdist_n to one */
     for(i=l-2;i>=0;--i)
       rootdist_n[i]+=(1-root_u)*soildepth[i]/layer;

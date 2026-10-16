@@ -18,7 +18,7 @@ of `major.minor.patch` with
   - Security
 
 
-## [Unreleased]
+## [6.2.0] - 2026-10-15
 
 
 ### Contributors
@@ -59,6 +59,26 @@ The following land use map allows 2 different type of others in the input file:
 - Arguments to `openinputfile()` in `initproductinit.c` corrected.
 - Missing help text for `-map` option added in `cdf2clm.c`.
 - Urban land-use change handling corrected in `landusechange.c`.
+
+
+## [6.1.12] - 2026-10-15
+
+### Contributors
+
+- author: Sibyll Schaphoff (sibylls@pik-potsdam.de), Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Werner von Bloh (bloh@pik-potsdam.de), Christoph Müller (cmueller@pik-potsdam.de)
+
+### Added
+
+- Unit tests for function `getrootdist` added.
+
+### Changed
+
+- In function `getrootdist` last non-root layer has been excluded for check for freezing.
+
+### Fixed
+
+- In function `getrootdist`, rooting distribution was incorrectly rescaled if mean maximum thawing depth was within the rooting zone. This has been fixed now.
 
 
 ## [6.1.11] - 2026-09-21
