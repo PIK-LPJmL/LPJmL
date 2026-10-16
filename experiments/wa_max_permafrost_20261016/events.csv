@@ -1,0 +1,13 @@
+pixel,layer,destination,branch_entries,entries_above_epsilon,entries_above_1e_6_mm,positive_transfers,negative_transfers,excess_sum_stand_mm,excess_sum_cell_mm,max_excess_stand_mm,transferred_sum_stand_mm,transferred_sum_cell_mm,max_transfer_stand_mm
+2016,0,layer1,0,0,0,0,0,0.0,0.0,0.0,0.0,0.0,0.0
+2016,1,layer2,0,0,0,0,0,0.0,0.0,0.0,0.0,0.0,0.0
+2016,2,layer3,0,0,0,0,0,0.0,0.0,0.0,0.0,0.0,0.0
+2016,3,layer4,0,0,0,0,0,0.0,0.0,0.0,0.0,0.0,0.0
+2016,4,runoff_out,0,0,0,0,0,0.0,0.0,0.0,0.0,0.0,0.0
+2016,5,runoff_out,0,0,0,0,0,0.0,0.0,0.0,0.0,0.0,0.0
+57311,0,layer1,0,0,0,0,0,0.0,0.0,0.0,0.0,0.0,0.0
+57311,1,layer2,0,0,0,0,0,0.0,0.0,0.0,0.0,0.0,0.0
+57311,2,layer3,0,0,0,0,0,0.0,0.0,0.0,0.0,0.0,0.0
+57311,3,layer4,0,0,0,0,0,0.0,0.0,0.0,0.0,0.0,0.0
+57311,4,runoff_out,0,0,0,0,0,0.0,0.0,0.0,0.0,0.0,0.0
+57311,5,runoff_out,0,0,0,0,0,0.0,0.0,0.0,0.0,0.0,0.0

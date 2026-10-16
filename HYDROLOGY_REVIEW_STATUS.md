@@ -1,5 +1,36 @@
 # Hydrology Review Status
 
+## Shared wa capacity resolved and retested - 16 October 2026
+
+Committed at `041dad56b`: `WA_MAX=5000.0` mm in `include/soil.h` is used
+for stand aquifer initialization and both overflow branches. This resolves
+the initial 6000-versus-5000 mm inconsistency. The separate cell groundwater
+stores retain their existing initialization; storage/head questions under
+R6 remain open.
+
+The [fresh permafrost repeat](experiments/wa_max_permafrost_20261016/REPORT.md)
+tests that exact scientific commit. Both pixels 2016/57311 pass all 4501
+annual records with unchanged CHECK_BALANCE/SAFE/FPE thresholds and
+fail_on_balance=true. First-call wa is 5000 mm; final overflow entries and
+routed amounts are exactly zero in both runs. The main configured build
+also passes. Changing the initial inventory changes trajectories: final-500
+gross methane emissions decrease 5.22%/4.87%; this is not an equilibrium
+result. Diagnostics remain isolated. The previous overflow observation
+below describes the pre-cap-initialization source and is historical.
+
+## R13 part 2 overflow observation - 16 October 2026
+
+The [isolated three-pixel observer test](experiments/r13_overflow_3pixel_20261016/REPORT.md)
+uses committed source `293092675` and unchanged CHECK_BALANCE/SAFE/FPE
+thresholds. All three 4500-year-spinup-plus-1850 runs pass. Final overflow
+branch entries are 613, 310 and 344226 for pixels 2016, 57311 and 17726.
+Neither frozen pixel transfers water between layers; each has one event
+above 1e-7 mm, routed from layer 4 to runoff_out. Tropical transfers are
+roundoff only (maximum 1.4211e-13 stand mm). No physically significant
+between-layer overflow is demonstrated in these configurations. Event dates
+were not recorded. This observation does not resolve broader R13 companion
+accounting. Active scientific source is unchanged; diagnostics are isolated.
+
 ## R13 part 1 resolved: known-source outflux redistribution - 16 October 2026
 
 This commit resolves the user-approved direct outflux-to-soil mixing issue.
@@ -286,7 +317,7 @@ deciding which scientific formulation to adopt.
   isolated assumptions/geometry, not an implemented R6 routine.
 
 Active infil_perc SHA-256:
-`47c60bb342315869623d27e41817ecfc4f3799626df27961ca4e0f2c1380bc71`.
+`1086779f9b84085462416ea5deeba00a9133cefa1e89b61c8763aa2256c47314`.
 R9/R11 source and focused regression are committed at `be42f5bad`.
 The rice exclusion is committed at `ce359740c`, R12 at `14713761a`.
 This commit resolves direct outflux mixing under R13 part 1. Other
