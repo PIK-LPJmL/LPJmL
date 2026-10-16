@@ -1,5 +1,26 @@
 # Hydrology Review Status
 
+## R13 part 1 resolved: known-source outflux redistribution - 16 October 2026
+
+This commit resolves the user-approved direct outflux-to-soil mixing issue.
+The source now accumulates green water in bottom outflux across pulses
+and carries its mixed fraction into both soil-placement branches. Each
+receiver mixes only the amount retained after capacity limits; the pending
+outflux keeps the same source fraction. Retained blue water is subtracted
+from the early return-flow counter. Existing drip/rice excess remains blue
+under that branch's current convention. Water amounts and head updates are
+unchanged.
+
+Aquifer (`wa`) composition and overflow attribution remain open alongside
+R6; no persistent tracer or restart change is included. R13 parts 2-5 remain
+open. This is a partial implementation, not a resolution of all R13 issues.
+
+Validation: configured build passed. A temporary source-extraction harness
+passed 2000 receiving-layer cases plus mixed donor pulses and sequential
+capacity-limited receivers with GCC 14.1.0 undefined-behavior/bounds
+sanitizers. Hydraulic states and pending outflow matched the pre-change
+blocks exactly. No full-model trajectory or strict balance run was performed.
+
 ## R12 resolved - 16 October 2026
 
 User-approved correction: remove the final duplicate rainwater-harvesting
@@ -248,7 +269,7 @@ deciding which scientific formulation to adopt.
 | R10 — partly resolved | [infil_perc.c:969](src/soil/infil_perc.c:969), rice/negative table limits and later `runoff_neg` repairs. | Rice decision implemented: skip perched and normal subsurface drainage; retain prescribed -200 mm level. Configured build and eight branch-selection cases passed; no rice full-model test yet. Isolated current-source three-pixel observer: all strict runs pass; deficit repairs are roundoff only (maximum 1.1731e-13 mm), absent in tropical 17726. No significant repair problem demonstrated; broader configurations remain untested. |
 | R11 — resolved | [infil_perc.c:237](src/soil/infil_perc.c:237), `dt_h=24.0/ts`, and [423](src/soil/infil_perc.c:423), MAXITER fallback with break. | User-approved implementation: preserve fractional hours and stop pulses after exporting remaining infiltration. Eleven focused source-extraction cases pass, plain and sanitized; pre-fix source fails both regressions. Configured build passes. The later three-pixel R10 observer run includes R11 and passes strict checks; no matched observer-off repeat was performed. |
 | R12 — resolved | [infil_perc.c:546](src/soil/infil_perc.c:546): retained rainwater-buffer and tillage updates. | User decision, 16 October 2026: remove the final duplicate blocks; retain the first application of each process. Tests and build omitted at user request. |
-| R13 | [infil_perc.c:310](src/soil/infil_perc.c:310), 707-724, 985-1005, 1073 and 1175: later transfers and companion accounting. | Audit pperc/PERC, NO3, green/blue mixing and advective heat for each actual transfer; inspect pulse-local lrunoff reset and rsub_top reporting. Do not sum seepage and cell groundwater discharge as independent losses. |
+| R13 — part 1 resolved | Known-source outflux mixing at [infil_perc.c:732](src/soil/infil_perc.c:732) and [778](src/soil/infil_perc.c:778). | Part 1 resolved for direct outflux-to-soil placement; aquifer attribution remains open with R6. Parts 2-5 still require the percolation/NO3/heat, pulse-runoff and output-accounting audit described in the original review. Build and focused source-extraction checks pass; no full-model repeat. |
 
 ## Evidence and Worktree
 
@@ -265,8 +286,10 @@ deciding which scientific formulation to adopt.
   isolated assumptions/geometry, not an implemented R6 routine.
 
 Active infil_perc SHA-256:
-`e0a556afd840664a5475f352f38bd8e1b1ae0984119ffbbcd4a45a5bbb23322a`.
+`47c60bb342315869623d27e41817ecfc4f3799626df27961ca4e0f2c1380bc71`.
 R9/R11 source and focused regression are committed at `be42f5bad`.
-The rice exclusion is committed at `ce359740c`; this update resolves R12; other documentation and experiment artifacts may remain
+The rice exclusion is committed at `ce359740c`, R12 at `14713761a`.
+This commit resolves direct outflux mixing under R13 part 1. Other
+documentation and experiment artifacts may remain
 local/uncommitted. No push has been performed. Preserve outputs, failed
 attempts, logs, restarts and PNGs; do not recreate deleted PDFs or run configure.

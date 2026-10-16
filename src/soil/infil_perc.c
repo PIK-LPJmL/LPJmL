@@ -92,6 +92,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
   Real influx,alpha;
   Real inactive_water[NSOILLAYER],frac_g_influx;
   Real outflux,grunoff,lat_runoff_last;  // outflux from last layer
+  Real outflux_green=0,outflux_frac_g=0; /* source composition across all pulses */
   Real runoff_surface,freewater,soil_infil;
   Real srunoff;
   Real lrunoff[NSOILLAYER],nrsub_top[BOTTOMLAYER],ndrain_perched_out[BOTTOMLAYER];                /* intermediate variable for leaching of lateral runoff */
@@ -291,7 +292,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
           if(updated_soil_water>previous_soil_water[l] && updated_soil_water>0)
             stand->frac_g[l]=(previous_soil_water[l]*stand->frac_g[l])/updated_soil_water;
         }
-        outflux+=influx;
+        outflux+=influx; /* excess drip/rice water is blue in this branch */
         *return_flow_b+=influx;
         influx=0.0;
       }
@@ -398,6 +399,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
             if(l==BOTTOMLAYER)
             {
               outflux+=perc;
+              outflux_green+=perc*stand->frac_g[l];
               *return_flow_b+=perc*(1-stand->frac_g[l]);
             }
             else
@@ -586,6 +588,10 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
     }
   }
 
+  /* Preserve the mixed source fraction if deficit repair reduces outflux. */
+  if(outflux>0)
+    outflux_frac_g=outflux_green/outflux;
+
   if(runoff_neg<-epsilon && outflux>=-runoff_neg)
   {
     outflux+=runoff_neg;
@@ -706,6 +712,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
         qcharge_layer=min(qcharge_tot,(S*(soil->wtable - layerbound2)));  //raise water table
         qcharge_layer=max(qcharge_layer,0);
         fill=max(0,qcharge_tot1);
+        previous_soil_water[l]=soil->w[l]*soil->whcs[l]+soil->ice_depth[l]+soil->w_fw[l]+soil->ice_fw[l];
         soil->w[l]+=fill/soil->whcs[l];
         if((soil->w[l]+soil->ice_depth[l]/soil->whcs[l])>1)
         {
@@ -716,6 +723,14 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
         {
           fill-=soil->w_fw[l]-(soil->wsats[l]-soil->whcs[l]-soil->wpwps[l]-soil->ice_fw[l]);
           soil->w_fw[l]=soil->wsats[l]-soil->whcs[l]-soil->wpwps[l]-soil->ice_fw[l];
+        }
+        /* Mix only the outflux retained after capacity limits. The remainder
+         * keeps outflux_frac_g for the next receiving layer or runoff_out.
+         */
+        if(fill>0)
+        {
+          stand->frac_g[l]=(previous_soil_water[l]*stand->frac_g[l]+fill*outflux_frac_g)/(previous_soil_water[l]+fill);
+          *return_flow_b-=fill*(1-outflux_frac_g);
         }
         qcharge_tot1-=fill;
         qcharge_tot-=qcharge_layer;
@@ -743,6 +758,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
         qcharge_layer=max(qcharge_tot,-(S*(layerbound2-soil->wtable)));  //try to lower water table to account for qcharge
         qcharge_layer=min(qcharge_layer,0);
         fill=max(0,qcharge_tot1);
+        previous_soil_water[l]=soil->w[l]*soil->whcs[l]+soil->ice_depth[l]+soil->w_fw[l]+soil->ice_fw[l];
         soil->w[l]+=fill/soil->whcs[l];
         if((soil->w[l]+soil->ice_depth[l]/soil->whcs[l])>1)
         {
@@ -753,6 +769,14 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
         {
           fill-=soil->w_fw[l]-(soil->wsats[l]-soil->whcs[l]-soil->wpwps[l]-soil->ice_fw[l]);
           soil->w_fw[l]=soil->wsats[l]-soil->whcs[l]-soil->wpwps[l]-soil->ice_fw[l];
+        }
+        /* Mix only the outflux retained after capacity limits. The remainder
+         * keeps outflux_frac_g for the next receiving layer or runoff_out.
+         */
+        if(fill>0)
+        {
+          stand->frac_g[l]=(previous_soil_water[l]*stand->frac_g[l]+fill*outflux_frac_g)/(previous_soil_water[l]+fill);
+          *return_flow_b-=fill*(1-outflux_frac_g);
         }
         qcharge_tot1-=max(0,fill);
         qcharge_tot-=qcharge_layer;
