@@ -24,8 +24,7 @@ of `major.minor.patch` with
 ### Contributors
 
 - author: Werner von Bloh (bloh@pik-potsdam.de)
-- code review: Stephen Wirth(wirth@pik-potsdam.de)
-
+- code review: Stephen Wirth (wirth@pik-potsdam.de), Lorenz Sieben (lorenzsi@pik-potsdam.de)
 
 ### Changed
 
@@ -34,10 +33,11 @@ of `major.minor.patch` with
 
 ### Fixed
 
-- Typecast to unsigend int added to call of `setseed()` in `newgrid.c` to avoid signed int overflow.
-- Misplaced `free(climate))` removed from `initclimate.c`.
+- Typecast to unsigned int added to call of `setseed()` in `newgrid.c` to avoid signed int overflow.
+- Misplaced `free(climate)` removed from `initclimate.c`.
 - Missing `break` for `PFT_AGTOP_LITTER` case added in `createpftnames.c`.
-- Missing `managapar.h` added to tar/zipfile in `Makefile`.
+- Missing `managepar.h` added to tar/zipfile in `Makefile`.
+- Missing `\0` string terminator for `newstr` added in `input_netcdf.c`.
 
 
 ## [6.1.12] - 2026-10-16

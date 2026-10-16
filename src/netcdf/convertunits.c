@@ -17,6 +17,7 @@
 #include "lpj.h"
 
 #ifdef USE_UDUNITS
+#include <stdarg.h>
 #include <udunits2.h>
 #endif
 
@@ -30,7 +31,7 @@ static int unit_error_message_handler(const char *fmt, va_list args)
   if (last_status == UT_PARSE)
     return 0;
   // Silence converter errors, because we catch them ourselves.
-  if (last_status == UT_MEANINGLESS && strncmp("ut_get_converter()", fmt, 19))
+  if (last_status == UT_MEANINGLESS)
     return 0;
 #endif
   return ut_write_to_stderr(fmt, args);
@@ -88,6 +89,7 @@ Bool convertunits(double *slope,        /**< slope */
       fprintf(stderr,"WARNING410: Invalid unit %s to convert to for variable %s, assume none.\n",tostr,var);
     *slope=1;
     *intercept=0;
+    ut_free(from);
     ut_free_system(unit_system);
     return TRUE;
   }
@@ -114,8 +116,9 @@ Bool convertunits(double *slope,        /**< slope */
   ut_free_system(unit_system);
   return FALSE;
 #else
-  fprintf(stderr,"ERROR430: lpjml compiled without udunits2, no conversion from %s to %s for variable %s in '%s' possible.\n",
-          fromstr,tostr,var,filename);
+  if(isout)
+    fprintf(stderr,"ERROR430: lpjml compiled without udunits2, no conversion from %s to %s for variable %s in '%s' possible.\n",
+            fromstr,tostr,var,filename);
   *slope=1;
   *intercept=0;
   return TRUE;
