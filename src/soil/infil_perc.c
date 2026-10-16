@@ -819,7 +819,8 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
   q_perch_max = 1e-8 * (maxdrain/50.0) * max(0.001,tan(stand->slope_mean*M_PI/180));
   frost_depth=layerbound[icet]-soil->freeze_depth[icet];
 
-  if(frost_depth<layerbound[BOTTOMLAYER-1])
+  /* Rice retains a prescribed water level and has no subsurface drainage. */
+  if(!isrice && frost_depth<layerbound[BOTTOMLAYER-1])
   {
     if(soil->wtable<frost_depth)                                               //ONLY IF WATER_TABLE IS ABOVE FROST_DEPTH
     {
@@ -859,7 +860,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
       drain_perched=0;
     }
   }
-  else //if not frozen
+  else if(!isrice) //if not frozen
   {
     //==========  Topographic runoff at WATER TABLE ==================================
 

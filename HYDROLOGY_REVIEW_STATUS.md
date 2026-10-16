@@ -1,5 +1,48 @@
 # Hydrology Review Status
 
+## Resolved-item commit - 16 October 2026
+
+W0 is committed at `24ae7e214`; R9/R11 are committed at `be42f5bad`.
+This commit records the user-approved rice subsurface-drainage exclusion.
+R1-R5/R7 and methane fixes remain committed; R8 requires no code change.
+R6/L1-L6, the broader R10 repair question, R12 and R13 remain open.
+The later R10 observer experiment below covers the combined R9/R11 source
+under strict balance checks, but contains no rice calls and no matched
+observer-off repeat. Older statements that no combined run exists describe
+the earlier R9/R11 integration stage only.
+
+Validation repeated for this commit: all 11 R11 cases and all 1011 R7
+cases pass. The prior configured build and eight rice branch-selection
+checks passed; a full-model rice test remains outstanding.
+
+## R10 runoff_neg observation - 15 October 2026
+
+The [isolated observer test](experiments/r10_runoff_neg_20261015/REPORT.md)
+repeated all three pixels for 4500 spinup years plus 1850 with current
+R9/R11, committed W0 and the working rice exclusion. All three passed
+CHECK_BALANCE/SAFE/FPE with unchanged thresholds. Across 6,204,635 infil_perc
+calls, no negative-water origin, repair or residual exceeded epsilon=1e-7.
+Frozen pixels 2016/57311 exhibited only roundoff-scale repairs (largest
+1.1730756333e-13 mm); tropical 17726 had none. Ordinary initialization overflow
+was observed separately and is not a deficit-repair failure.
+
+The repair concern is not demonstrated at a physically significant magnitude
+in these tests. No repair logic was changed. Other climates, land uses and
+initial states are not ruled out. These natural-vegetation runs contain no
+rice calls. Diagnostics exist only in the isolated build; removing observer
+lines reconstructs the scientific source. No observer-off matched repeat was
+performed. Three PNG counter plots and raw event tables accompany the report.
+
+## Rice drainage decision - 15 October 2026
+
+The user confirmed that rice should have no subsurface drainage. Working
+`infil_perc.c` now excludes rice from both perched and normal subsurface
+drainage; the prescribed `wtable=-200` remains. Vertical percolation and
+surface/overflow routing are unchanged. The configured build and eight
+production-predicate branch-selection cases passed; no rice full-model run
+has been performed. This change is included in this commit. The separate R10
+`runoff_neg` donor/repair question remains open.
+
 ## R9/R11 integration - 15 October 2026
 
 The accompanying source change integrates R9 and R11 in `infil_perc.c`.
@@ -171,11 +214,11 @@ clamped rock index is only a parameter proxy.
 | ID | Current source anchor | Open decision and minimal test |
 | --- | --- | --- |
 | L1 | Recharge traversal, `if(l>=icet)` at [696](src/soil/infil_perc.c:696) and [733](src/soil/infil_perc.c:733). | A partly frozen containing layer is treated as wholly blocked. Test head=1500, lc=icet=3, frozen thickness=100, assumed front=1900: the table lies in the upper thawed interval. Define accessible intervals before changing the gate. |
-| L2 | Perched conductivity/donors starting at lwt, [828](src/soil/infil_perc.c:828). | Define a separate perched domain/head if needed and partial saturated thickness. At head=1500, lwt=2 is the whole 500-1000 mm layer above the table; do not count it automatically as a saturated donor. |
-| L3 | Normal `icesum`, `depthsum`, `active_wa` loop, [881](src/soil/infil_perc.c:881). | Decide which whole/partial intervals actually supply mobile water; test partly saturated and disconnected domains rather than replacing all lwt occurrences. |
+| L2 | Perched conductivity/donors starting at lwt, [829](src/soil/infil_perc.c:829). | Define a separate perched domain/head if needed and partial saturated thickness. At head=1500, lwt=2 is the whole 500-1000 mm layer above the table; do not count it automatically as a saturated donor. |
+| L3 | Normal `icesum`, `depthsum`, `active_wa` loop, [882](src/soil/infil_perc.c:882). | Decide which whole/partial intervals actually supply mobile water; test partly saturated and disconnected domains rather than replacing all lwt occurrences. |
 | L4 | Pressure sample `s_node`, `vol_eq`, `smp`, `wh`, [605](src/soil/infil_perc.c:605). | At head=1700, containing midpoint 1500 is above the table, but lwt=2 samples midpoint 750. Define the pressure datum and consistent actual/equilibrium sample. |
 | L5 | R5 denominators, [629](src/soil/infil_perc.c:629). | At the 200 mm boundary the distance changes from about 201 to 100 mm. Test both one-sided limits and their sampled pressures; a geometric index fix alone is insufficient. |
-| L6 | Deep normal yield at [896](src/soil/infil_perc.c:896), versus recharge/continuation using rock parameters. | Normal drainage uses index 4; other head transitions use index 5. Define a common storage/head law and test crossing 3000 mm in both directions. Review compound `l<lwt` runoff predicates with all OR terms, not in isolation. |
+| L6 | Deep normal yield at [897](src/soil/infil_perc.c:897), versus recharge/continuation using rock parameters. | Normal drainage uses index 4; other head transitions use index 5. Define a common storage/head law and test crossing 3000 mm in both directions. Review compound `l<lwt` runoff predicates with all OR terms, not in isolation. |
 
 The early lwt-based ice factor is overwritten before effective Darcy use;
 it is not independently an effective-flux bug. Preserve the committed R7 loop
@@ -191,10 +234,10 @@ deciding which scientific formulation to adopt.
 | Item | Current code / question | Next check |
 | --- | --- | --- |
 | R8 — resolved | [infil_perc.c:819](src/soil/infil_perc.c:819), 869 and 890: slope floor/linear tangent and managed `fff=0.5`. | User decision, 15 October 2026: retain the existing code. The paper incorrectly describes these choices; this is a paper-description correction, with no model change. R9 remains separate. |
-| R9 — resolved | [infil_perc.c:819](src/soil/infil_perc.c:819), [837](src/soil/infil_perc.c:837), [851](src/soil/infil_perc.c:851) and [855](src/soil/infil_perc.c:855): perched rate and head response. | CLM spatial coefficient converted to mm units, scaled by maxdrain/50.0; original slope factor retained. User accepts the existing porosity-based head response and layer-boundary update. Strict three-pixel test complete: active 2/3 pass (known missing-wa check); isolated check-corrected 3/3 pass. Native globalflux unchanged from prior strict runs. Frozen-domain geometry remains under L1-L3. |
-| R10 | [infil_perc.c:968](src/soil/infil_perc.c:968), rice/negative table limits and later `runoff_neg` repairs. | Distinguish prescribed inundation indicators from conserved ponding; bound donor withdrawal before state change and test repairs at exhausted stores. |
-| R11 — resolved | [infil_perc.c:237](src/soil/infil_perc.c:237), `dt_h=24.0/ts`, and [423](src/soil/infil_perc.c:423), MAXITER fallback with break. | User-approved implementation: preserve fractional hours and stop pulses after exporting remaining infiltration. Eleven focused source-extraction cases pass, plain and sanitized; pre-fix source fails both regressions. Configured build passes. No combined three-pixel R11 run yet. |
-| R12 | [infil_perc.c:546](src/soil/infil_perc.c:546) and [1168](src/soil/infil_perc.c:1168): repeated rainwater-buffer/tillage updates. | With nonbinding capacity verify one-event storage fraction r, not 2r-r^2, and one tillage recovery factor f, not 2f-f^2; test management on/off. |
+| R9 — resolved | [infil_perc.c:819](src/soil/infil_perc.c:819), [838](src/soil/infil_perc.c:838), [852](src/soil/infil_perc.c:852) and [856](src/soil/infil_perc.c:856): perched rate and head response. | CLM spatial coefficient converted to mm units, scaled by maxdrain/50.0; original slope factor retained. User accepts the existing porosity-based head response and layer-boundary update. Strict three-pixel test complete: active 2/3 pass (known missing-wa check); isolated check-corrected 3/3 pass. Native globalflux unchanged from prior strict runs. Frozen-domain geometry remains under L1-L3. |
+| R10 — partly resolved | [infil_perc.c:969](src/soil/infil_perc.c:969), rice/negative table limits and later `runoff_neg` repairs. | Rice decision implemented: skip perched and normal subsurface drainage; retain prescribed -200 mm level. Configured build and eight branch-selection cases passed; no rice full-model test yet. Isolated current-source three-pixel observer: all strict runs pass; deficit repairs are roundoff only (maximum 1.1731e-13 mm), absent in tropical 17726. No significant repair problem demonstrated; broader configurations remain untested. |
+| R11 — resolved | [infil_perc.c:237](src/soil/infil_perc.c:237), `dt_h=24.0/ts`, and [423](src/soil/infil_perc.c:423), MAXITER fallback with break. | User-approved implementation: preserve fractional hours and stop pulses after exporting remaining infiltration. Eleven focused source-extraction cases pass, plain and sanitized; pre-fix source fails both regressions. Configured build passes. The later three-pixel R10 observer run includes R11 and passes strict checks; no matched observer-off repeat was performed. |
+| R12 | [infil_perc.c:546](src/soil/infil_perc.c:546) and [1169](src/soil/infil_perc.c:1169): repeated rainwater-buffer/tillage updates. | With nonbinding capacity verify one-event storage fraction r, not 2r-r^2, and one tillage recovery factor f, not 2f-f^2; test management on/off. |
 | R13 | [infil_perc.c:310](src/soil/infil_perc.c:310), 707-724, 985-1005, 1073 and 1194: later transfers and companion accounting. | Audit pperc/PERC, NO3, green/blue mixing and advective heat for each actual transfer; inspect pulse-local lrunoff reset and rsub_top reporting. Do not sum seepage and cell groundwater discharge as independent losses. |
 
 ## Evidence and Worktree
@@ -212,8 +255,8 @@ deciding which scientific formulation to adopt.
   isolated assumptions/geometry, not an implemented R6 routine.
 
 Active infil_perc SHA-256:
-`129fe7a96dd261a291d27c3248ff456b2c11df5dd70681dc8f1460335d927fc6`.
-R9/R11 source, focused regression and this review index accompany the
-integration commit; other documentation and experiment artifacts may remain
+`1da7490eb8a3fb3431de40112ea72daaad6de88c7c55d8c893c569f3dd38256d`.
+R9/R11 source and focused regression are committed at `be42f5bad`.
+The rice exclusion and this review-index update accompany the current commit; other documentation and experiment artifacts may remain
 local/uncommitted. No push has been performed. Preserve outputs, failed
 attempts, logs, restarts and PNGs; do not recreate deleted PDFs or run configure.
