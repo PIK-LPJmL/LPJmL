@@ -3,7 +3,7 @@
   "variable" : "landfrac",
   "global_attrs" :
   {
-    "title" : "LandInG v1 land input data with split others, fallow and urban area",
+    "title" : "LandInG v1 land input data with split others and fallow",
     "institution" : "Potsdam Institute for Climate Impact Research (PIK)",
     "contact" : "Sebastian Ostberg <ostberg@pik-potsdam.de>",
     "summary" : "Land use fractions, with a distinction of annual and perennial others. Also includes fallow land and urban area. With distinction of irrigation systems",

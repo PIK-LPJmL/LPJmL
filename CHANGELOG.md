@@ -18,8 +18,10 @@ of `major.minor.patch` with
   - Security
 
 
-## [6.2.0] - 2026-10-15
+## [Unreleased]
 
+
+## [6.2.0] - 2026-10-15
 
 ### Contributors
 
