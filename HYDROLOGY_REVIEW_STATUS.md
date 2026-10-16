@@ -5,6 +5,45 @@ Experiment scripts, diagnostics, reports and plots are retained locally under
 R13 pulse-comparison artifact folders are untracked; model fixes and review
 status remain committed on `equilibrium-fixes`.
 
+## R13 part 3: POEM heat adaptation implemented and tested - 16 October 2026
+
+Working `infil_perc.c` adapts the donor/receiver enthalpy handling in the
+user-supplied `infil_perc_irr_POEM.c`. This commit separates
+incoming runoff heat from resident-layer runoff heat, accounts supplied
+enthalpy for melt/irrigation as well as precipitation, carries mixed heat
+with pending bottom outflux into retained soil placements, and books later
+soil-layer drainage/overflow heat at its donor. Internal downward correction
+uses equal donor debit and receiver credit. Water/head laws and nitrate
+routing are unchanged; subsequent heat feedback changes trajectories.
+
+The upload has no aquifer/water-table redistribution section. Adaptation is
+therefore explicit for defined soil-column donors. `wa`/cell groundwater
+have no heat state and retain their existing external-boundary treatment;
+wa overflow and roundoff mass corrections retain local thermal
+reconciliation. No new aquifer temperature or public coupled-energy API is
+introduced. This addresses R13 part 3 for the modeled soil-column transfers,
+not the separate aquifer/cell coupling formulation.
+
+The [matched report](experiments/r13_heat_poem_3pixel_20261016/REPORT.md)
+and [83 PNG plots](experiments/r13_heat_poem_3pixel_20261016/plots/index.html)
+compare a fresh current-branch baseline `d11a26415` against the heat candidate.
+Both builds compile 850 units with CHECK_BALANCE/SAFE/FPE; all six matched
+4500-year-spinup-plus-1850 runs pass with unchanged tolerances and
+fail_on_balance=true. Every baseline globalflux reproduces the previous
+pulse-accumulation candidate byte for byte. Source/config/binary hashes,
+calendar, finite values and complete native monthly/annual outputs pass.
+Fourteen focused checks pass with GCC 14.1.0 undefined/bounds sanitizers.
+The main configured build passes. No model-wide energy-budget proof is claimed.
+
+Annual MAXTHAW_DEPTH is now saved in both versions. It is the native
+terrestrial stand-area mean of annual stand maxima in mm. Final-500 means
+change 986.787→987.210 mm in 2016, 1008.004→1008.026 mm in 57311, and remain
+13000 mm in tropical 17726 (the represented column limit). Full-run maximum
+annual differences reach 95.474/129.925 mm during spinup. Final-500 GPP
+changes are +0.04562%/+0.00183%/-0.02273%; gross CH4 changes are
++1.08977%/-0.02566%/-0.18556% for 2016/57311/17726. No equilibrium result is
+claimed. Experiment artifacts remain local and ignored.
+
 ## R13 part 4 resolved: runoff accumulation across pulses - 16 October 2026
 
 This commit removes only the per-pulse `lrunoff[l]=0.0` reset from `infil_perc.c`;
@@ -338,7 +377,7 @@ deciding which scientific formulation to adopt.
 | R10 — partly resolved | [infil_perc.c:969](src/soil/infil_perc.c:969), rice/negative table limits and later `runoff_neg` repairs. | Rice decision implemented: skip perched and normal subsurface drainage; retain prescribed -200 mm level. Configured build and eight branch-selection cases passed; no rice full-model test yet. Isolated current-source three-pixel observer: all strict runs pass; deficit repairs are roundoff only (maximum 1.1731e-13 mm), absent in tropical 17726. No significant repair problem demonstrated; broader configurations remain untested. |
 | R11 — resolved | [infil_perc.c:237](src/soil/infil_perc.c:237), `dt_h=24.0/ts`, and [423](src/soil/infil_perc.c:423), MAXITER fallback with break. | User-approved implementation: preserve fractional hours and stop pulses after exporting remaining infiltration. Eleven focused source-extraction cases pass, plain and sanitized; pre-fix source fails both regressions. Configured build passes. The later three-pixel R10 observer run includes R11 and passes strict checks; no matched observer-off repeat was performed. |
 | R12 — resolved | [infil_perc.c:546](src/soil/infil_perc.c:546): retained rainwater-buffer and tillage updates. | User decision, 16 October 2026: remove the final duplicate blocks; retain the first application of each process. Tests and build omitted at user request. |
-| R13 — parts 1, 4 and 5 resolved | Known-source outflux mixing at [infil_perc.c:731](src/soil/infil_perc.c:731) and [777](src/soil/infil_perc.c:777). | Part 1 resolved for direct outflux-to-soil placement; aquifer attribution remains open with R6. Part 5 resolved: RUNOFF_LAT includes rsub_top. Part 4 resolved: accumulate lrunoff across pulses; six matched strict runs and 74 PNGs complete. Parts 2-3 still require the overflow companion/heat audit described in the original review. Six matched strict runs pass for part 4; see the latest report and plots above. |
+| R13 — parts 1, 3, 4 and 5 resolved for their stated scope | Known-source mixing and soil-column heat transport in `infil_perc.c`; see the latest POEM heat section above. | Part 3 passes six matched strict runs, 14 focused checks and the configured build; maximum thaw depth is included in the local comparison. Part 2 is accepted as negligible for the tested configurations. Aquifer attribution/coupling remains active with R6. |
 
 ## Evidence and Worktree
 
@@ -355,7 +394,7 @@ deciding which scientific formulation to adopt.
   isolated assumptions/geometry, not an implemented R6 routine.
 
 Active infil_perc SHA-256:
-`56de3f2f798f4e6bcd42b41f1349aa25bf98738c31a98ab51faddf775adeacf6`.
+`ee61342f49c97a6a7e91b4840de497425418f0f0fec42678466190f779a79f8d`.
 R9/R11 source and focused regression are committed at `be42f5bad`.
 The rice exclusion is committed at `ce359740c`, R12 at `14713761a`.
 This commit resolves direct outflux mixing under R13 part 1. Other

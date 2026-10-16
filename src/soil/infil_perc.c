@@ -75,6 +75,13 @@ static Real equilibrium_layer_water(const Soil *soil,int l,Real zwt)
   return max(0.0,min(porosity,(unsat_water+sat_water)/thickness));
 }
 
+/* Volumetric enthalpy of donor water, using the existing phase convention. */
+static Real layer_water_enthalpy(const Soil *soil,int l)
+{
+  return soil->freeze_depth[l]/soildepth[l]*(c_ice*soil->temp[l])+
+         (1-soil->freeze_depth[l]/soildepth[l])*(c_water*soil->temp[l]+c_water2ice);
+}
+
 Real infil_perc(Stand *stand,        /**< Stand pointer */
                 Real infil,          /**< rainfall + melting water - interception_stand (mm) + rw_irrig */
                 Real infil_vol_enth, /**< volumetric enthalpy contained in infil (J/m^3) */
@@ -92,6 +99,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
   Real influx,alpha;
   Real inactive_water[NSOILLAYER],frac_g_influx;
   Real outflux,grunoff,lat_runoff_last;  // outflux from last layer
+  Real outflux_energy=0,outflux_vol_enth=0; /* pending water carries its donor heat */
   Real outflux_green=0,outflux_frac_g=0; /* source composition across all pulses */
   Real runoff_surface,freewater,soil_infil;
   Real srunoff;
@@ -130,8 +138,8 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
   Real infil_start=infil;
 #endif
   Bool isrice=FALSE;
-  Bool enth=TRUE;
-  Real dprec=dprec1;
+  Real heat_influx,incoming_runoff,inflow_enthalpy;
+  (void)dprec1; /* all supplied infiltration enthalpy is accounted, including melt/irrigation */
   Real qcharge_tot2=0;
   Real vol_water_enth=0; /* volumetric enthalpy of inflowing or outflowing water J/m^3 */
   int infil_loop_count=1;
@@ -261,8 +269,6 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
         srunoff=slug-influx; /*surface runoff used for leaching */
       }
       frac_g_influx=0; /* first layer has only green influx, but lower layers with percolation have mixed frac_g_influx */
-      dprec-=influx;
-      if(dprec<0) enth=FALSE;
 
       if(data_irrig!=NULL && (data_irrig->irrig_system==DRIP || isrice) && config->irrig_scenario!=NO_IRRIGATION)
       {
@@ -272,7 +278,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
         for(l=0;l<LASTLAYER && influx>epsilon;l++)
         {
           previous_soil_water[l]=soil->w[l]*soil->whcs[l]+soil->ice_depth[l]+soil->w_fw[l]+soil->ice_fw[l];
-          if(enth) reconcile_layer_energy_with_water_shift(soil,l,influx,vol_water_enth,config); /* account for enthalpy of water inflow  */
+          reconcile_layer_energy_with_water_shift(soil,l,influx,vol_water_enth,config); /* account for enthalpy of water inflow  */
           soil->w[l]+=influx/soil->whcs[l];
           influx=max((soil->w[l]-1)*soil->whcs[l]+soil->ice_depth[l],0);
           soil->w[l]-=influx/soil->whcs[l];
@@ -286,13 +292,14 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
             influx=0;
 
           vol_water_enth=(soil->temp[l]>=0?c_water:c_ice)*soil->temp[l]+(soil->temp[l]>=0?c_water2ice:0); /* set enthalpy of water flowing out of this layer and into the below layer */
-          if(enth) reconcile_layer_energy_with_water_shift(soil,l,-influx,vol_water_enth,config); /* account for enthalpy of water outflow  */
+          reconcile_layer_energy_with_water_shift(soil,l,-influx,vol_water_enth,config); /* account for enthalpy of water outflow  */
           /*update frac_g: new green fraction equals old green amount + new green amount divided by total water */
           updated_soil_water=soil->w[l]*soil->whcs[l]+soil->ice_depth[l]+soil->w_fw[l]+soil->ice_fw[l];
           if(updated_soil_water>previous_soil_water[l] && updated_soil_water>0)
             stand->frac_g[l]=(previous_soil_water[l]*stand->frac_g[l])/updated_soil_water;
         }
         outflux+=influx; /* excess drip/rice water is blue in this branch */
+        outflux_energy+=influx/1000*vol_water_enth;
         *return_flow_b+=influx;
         influx=0.0;
       }
@@ -307,7 +314,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
           previous_soil_water[l]=soil->w[l]*soil->whcs[l]+soil->ice_depth[l]+soil->w_fw[l]+soil->ice_fw[l];
           soil->w[l]+=(soil->w_fw[l]+influx)/soil->whcs[l];
           soil->w_fw[l]=0.0;
-          if(enth) reconcile_layer_energy_with_water_shift(soil,l,influx,vol_water_enth,config); /* account for enthalpy of water inflow  */
+          reconcile_layer_energy_with_water_shift(soil,l,influx,vol_water_enth,config); /* account for enthalpy of water inflow  */
           inactive_water[l]=soil->ice_depth[l]+soil->wpwps[l]+soil->ice_fw[l];
 
           /*update frac_g to influx */
@@ -324,14 +331,19 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
             stand->frac_g[l]=(previous_soil_water[l]*stand->frac_g[l] + (updated_soil_water - previous_soil_water[l])*frac_g_influx)/updated_soil_water; /* new green fraction equals old green amount + new green amount divided by total water */
           }
 
+          heat_influx=influx;
+          inflow_enthalpy=vol_water_enth;
+
           /* runoff of water above saturation which fills soil bucket and later create lateral runoff */
           if ((soil->w[l]*soil->whcs[l])>(soildepth[l]-soil->freeze_depth[l])*(soil->wsat[l]-soil->wpwp[l]))
           {
             grunoff=(soil->w[l]*soil->whcs[l])-((soildepth[l]-soil->freeze_depth[l])*(soil->wsat[l]-soil->wpwp[l]));
             soil->w[l]-=grunoff/soil->whcs[l];
-            if(enth)
-              reconcile_layer_energy_with_water_shift(soil,l,-grunoff,vol_water_enth,config); /* subtract enth of runoff until influx, assuming vol_enth of above layer  */
-            vol_water_enth=soil->freeze_depth[l]/soildepth[l]*(c_ice*soil->temp[l]) + (1-soil->freeze_depth[l]/soildepth[l])*(c_water*soil->temp[l]+c_water2ice);
+            incoming_runoff=min(grunoff,heat_influx);
+            reconcile_layer_energy_with_water_shift(soil,l,-incoming_runoff,inflow_enthalpy,config);
+            heat_influx-=incoming_runoff;
+            vol_water_enth=layer_water_enthalpy(soil,l);
+            reconcile_layer_energy_with_water_shift(soil,l,-(grunoff-incoming_runoff),vol_water_enth,config);
             *return_flow_b+=grunoff*(1-stand->frac_g[l]);
             if (l<(BOTTOMLAYER-1) || l<lwt || l<icet)
             {
@@ -348,9 +360,11 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
           {
             grunoff=(inactive_water[l]+soil->w[l]*soil->whcs[l])-soil->wsats[l];
             soil->w[l]-=grunoff/soil->whcs[l];
-            if(enth)
-              reconcile_layer_energy_with_water_shift(soil,l,-grunoff,vol_water_enth, config); /* subtract enth of runoff until influx, assuming vol_enth of above layer  */
-            vol_water_enth=soil->freeze_depth[l]/soildepth[l]*(c_ice*soil->temp[l]) + (1-soil->freeze_depth[l]/soildepth[l])*(c_water*soil->temp[l]+c_water2ice);
+            incoming_runoff=min(grunoff,heat_influx);
+            reconcile_layer_energy_with_water_shift(soil,l,-incoming_runoff,inflow_enthalpy,config);
+            heat_influx-=incoming_runoff;
+            vol_water_enth=layer_water_enthalpy(soil,l);
+            reconcile_layer_energy_with_water_shift(soil,l,-(grunoff-incoming_runoff),vol_water_enth,config);
             if (l<(BOTTOMLAYER-1) || l<lwt || l<icet)
             {
               runoff+=grunoff;
@@ -393,11 +407,12 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
               perc+=(soil->w[l])*soil->whcs[l];
               soil->w[l]=0;
             }
-            if(enth) reconcile_layer_energy_with_water_shift(soil,l,-perc,vol_water_enth,config); /* subtract enthalpy of percolating water */
+            reconcile_layer_energy_with_water_shift(soil,l,-perc,vol_water_enth,config); /* subtract enthalpy of percolating water */
             getoutputindex(&stand->cell->output,PERC,l,config)+=perc*stand->frac;
             if(l==BOTTOMLAYER)
             {
               outflux+=perc;
+              outflux_energy+=perc/1000*vol_water_enth;
               outflux_green+=perc*stand->frac_g[l];
               *return_flow_b+=perc*(1-stand->frac_g[l]);
             }
@@ -584,12 +599,16 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
       }
       *return_flow_b+=grunoff*(1-stand->frac_g[l]);
       soil->w_fw[l]-=grunoff;
+      reconcile_layer_energy_with_water_shift(soil,l,-grunoff,layer_water_enthalpy(soil,l),config);
     }
   }
 
   /* Preserve the mixed source fraction if deficit repair reduces outflux. */
   if(outflux>0)
+  {
     outflux_frac_g=outflux_green/outflux;
+    outflux_vol_enth=outflux_energy*1000/outflux;
+  }
 
   if(runoff_neg<-epsilon && outflux>=-runoff_neg)
   {
@@ -685,6 +704,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
     }
     if(soil->w_fw[BOTTOMLAYER]>soil->wsats[BOTTOMLAYER]-soil->wpwps[BOTTOMLAYER]-soil->ice_fw[BOTTOMLAYER]-soil->whcs[BOTTOMLAYER])
     {
+      reconcile_layer_energy_with_water_shift(soil,BOTTOMLAYER,-(soil->w_fw[BOTTOMLAYER]-(soil->wsats[BOTTOMLAYER]-soil->wpwps[BOTTOMLAYER]-soil->ice_fw[BOTTOMLAYER]-soil->whcs[BOTTOMLAYER])),layer_water_enthalpy(soil,BOTTOMLAYER),config);
       runoff_out+=soil->w_fw[BOTTOMLAYER]-(soil->wsats[BOTTOMLAYER]-soil->wpwps[BOTTOMLAYER]-soil->ice_fw[BOTTOMLAYER]-soil->whcs[BOTTOMLAYER]);
       soil->w_fw[BOTTOMLAYER]=(soil->wsats[BOTTOMLAYER]-soil->wpwps[BOTTOMLAYER]-soil->ice_fw[BOTTOMLAYER]-soil->whcs[BOTTOMLAYER]);
     }
@@ -730,6 +750,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
         {
           stand->frac_g[l]=(previous_soil_water[l]*stand->frac_g[l]+fill*outflux_frac_g)/(previous_soil_water[l]+fill);
           *return_flow_b-=fill*(1-outflux_frac_g);
+          reconcile_layer_energy_with_water_shift(soil,l,fill,outflux_vol_enth,config);
         }
         qcharge_tot1-=fill;
         qcharge_tot-=qcharge_layer;
@@ -776,6 +797,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
         {
           stand->frac_g[l]=(previous_soil_water[l]*stand->frac_g[l]+fill*outflux_frac_g)/(previous_soil_water[l]+fill);
           *return_flow_b-=fill*(1-outflux_frac_g);
+          reconcile_layer_energy_with_water_shift(soil,l,fill,outflux_vol_enth,config);
         }
         qcharge_tot1-=max(0,fill);
         qcharge_tot-=qcharge_layer;
@@ -868,6 +890,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
         {
           drain_perched_layer=max(-soil->w_fw[l],drain_perched);
           soil->w_fw[l]+=drain_perched_layer;
+          reconcile_layer_energy_with_water_shift(soil,l,drain_perched_layer,layer_water_enthalpy(soil,l),config);
           drain_perched-=drain_perched_layer;
           ndrain_perched_out[l]-=drain_perched_layer;
           if(drain_perched>=-epsilon)
@@ -927,6 +950,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
       rsup_top_lastl=rsub_top;
       if(soil->w_fw[BOTTOMLAYER-1]>soil->wsats[BOTTOMLAYER-1]-soil->wpwps[BOTTOMLAYER-1]-soil->ice_fw[BOTTOMLAYER-1]-soil->whcs[BOTTOMLAYER-1])
       {
+        reconcile_layer_energy_with_water_shift(soil,BOTTOMLAYER-1,-(soil->w_fw[BOTTOMLAYER-1]-(soil->wsats[BOTTOMLAYER-1]-soil->wpwps[BOTTOMLAYER-1]-soil->ice_fw[BOTTOMLAYER-1]-soil->whcs[BOTTOMLAYER-1])),layer_water_enthalpy(soil,BOTTOMLAYER-1),config);
         runoff_out+=soil->w_fw[BOTTOMLAYER-1]-(soil->wsats[BOTTOMLAYER-1]-soil->wpwps[BOTTOMLAYER-1]-soil->ice_fw[BOTTOMLAYER-1]-soil->whcs[BOTTOMLAYER-1]);
         soil->w_fw[BOTTOMLAYER-1]=(soil->wsats[BOTTOMLAYER-1]-soil->wpwps[BOTTOMLAYER-1]-soil->ice_fw[BOTTOMLAYER-1]-soil->whcs[BOTTOMLAYER-1]);
       }
@@ -956,6 +980,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
           rsub_top_layer=max(rsub_top_tot,-(S*(layerbound2-soil->wtable)));
           rsub_top_layer=max(min(0,rsub_top_layer),-soil->w_fw[l]);
           soil->w_fw[l]+=rsub_top_layer;
+          reconcile_layer_energy_with_water_shift(soil,l,rsub_top_layer,layer_water_enthalpy(soil,l),config);
           rsub_top_tot-=rsub_top_layer;
           nrsub_top[l]-=rsub_top_layer;                                              //rsub_top_layer is negative here
           if (rsub_top_tot>=-epsilon)
@@ -1010,7 +1035,9 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
     if (soil->w_fw[l]>soil->wsats[l]-soil->wpwps[l]-soil->ice_fw[l]-soil->whcs[l])
     {
       tmp_water=soil->w_fw[l]-(soil->wsats[l]-soil->wpwps[l]-soil->whcs[l]-soil->ice_fw[l]);
+      vol_water_enth=layer_water_enthalpy(soil,l);
       soil->w_fw[l]-=tmp_water;
+      reconcile_layer_energy_with_water_shift(soil,l,-tmp_water,vol_water_enth,config);
       if(runoff_neg<0)
       {
         tmp_water+=runoff_neg;
@@ -1022,7 +1049,10 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
           runoff_neg=0;
       }
       if(l<(BOTTOMLAYER-1))
+      {
         soil->w_fw[l+1]+=tmp_water;
+        reconcile_layer_energy_with_water_shift(soil,l+1,tmp_water,vol_water_enth,config);
+      }
       else
         runoff_out+=tmp_water;
       tmp_water=0;
