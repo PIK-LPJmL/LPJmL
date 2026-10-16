@@ -308,7 +308,6 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
           soil->w[l]+=(soil->w_fw[l]+influx)/soil->whcs[l];
           soil->w_fw[l]=0.0;
           if(enth) reconcile_layer_energy_with_water_shift(soil,l,influx,vol_water_enth,config); /* account for enthalpy of water inflow  */
-          lrunoff[l]=0.0;
           inactive_water[l]=soil->ice_depth[l]+soil->wpwps[l]+soil->ice_fw[l];
 
           /*update frac_g to influx */

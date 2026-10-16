@@ -1,0 +1,1701 @@
+{
+  "cumulative_nitrate_export": [
+    {
+      "pixel": 2016,
+      "baseline_gN_m2": 93.97923724875116,
+      "cumulative_gN_m2": 94.55668248468487
+    },
+    {
+      "pixel": 57311,
+      "baseline_gN_m2": 153.88266087660003,
+      "cumulative_gN_m2": 154.76218332177083
+    },
+    {
+      "pixel": 17726,
+      "baseline_gN_m2": 0.2700349370734175,
+      "cumulative_gN_m2": 0.38880818078224655
+    }
+  ],
+  "source_commit": "c886522e3ad0686e4580d67d51e950ea429c50b8",
+  "candidate_sha256": "56de3f2f798f4e6bcd42b41f1349aa25bf98738c31a98ab51faddf775adeacf6",
+  "results": [
+    {
+      "experiment": "baseline",
+      "pixel": 2016,
+      "exit_code": 0,
+      "elapsed_seconds": 123.38385388092138,
+      "balance_messages": [],
+      "completed_successfully": true,
+      "check_balance": true,
+      "fail_on_balance": true,
+      "binary_sha256": "71354d4e589b8e51f97c49ddf9b0a20c4b24f0c597b356a16dc70c3149109df5",
+      "config_sha256": "bbc6861f9c820ded1b88ddd3c540ba5ce927a39183c522fbea04add8c3df6cf1"
+    },
+    {
+      "experiment": "cumulative",
+      "pixel": 2016,
+      "exit_code": 0,
+      "elapsed_seconds": 122.62123597506434,
+      "balance_messages": [],
+      "completed_successfully": true,
+      "check_balance": true,
+      "fail_on_balance": true,
+      "binary_sha256": "94753ea2a0fc873ff815c70921f04adeac2462443a4dbf726c00467d0cefce50",
+      "config_sha256": "46b6fb1f65f8bc8aeb739502eec20aeb51a0284406aaa426c3c08562695ad43e"
+    },
+    {
+      "experiment": "baseline",
+      "pixel": 57311,
+      "exit_code": 0,
+      "elapsed_seconds": 80.30147170601413,
+      "balance_messages": [],
+      "completed_successfully": true,
+      "check_balance": true,
+      "fail_on_balance": true,
+      "binary_sha256": "71354d4e589b8e51f97c49ddf9b0a20c4b24f0c597b356a16dc70c3149109df5",
+      "config_sha256": "ef95777f08d79a3041cd9dd3c188db4eab1891f64c2b5e68a70f0c31702da1fa"
+    },
+    {
+      "experiment": "cumulative",
+      "pixel": 57311,
+      "exit_code": 0,
+      "elapsed_seconds": 79.44786844193004,
+      "balance_messages": [],
+      "completed_successfully": true,
+      "check_balance": true,
+      "fail_on_balance": true,
+      "binary_sha256": "94753ea2a0fc873ff815c70921f04adeac2462443a4dbf726c00467d0cefce50",
+      "config_sha256": "a7c662f8b8dc0d719bcce874eb64f4d1a5569d15f656f585a969cfa0b40bff99"
+    },
+    {
+      "experiment": "baseline",
+      "pixel": 17726,
+      "exit_code": 0,
+      "elapsed_seconds": 243.99787726788782,
+      "balance_messages": [],
+      "completed_successfully": true,
+      "check_balance": true,
+      "fail_on_balance": true,
+      "binary_sha256": "71354d4e589b8e51f97c49ddf9b0a20c4b24f0c597b356a16dc70c3149109df5",
+      "config_sha256": "f4491e062b5764f33cecafc898cbb2c78af1df3063b5e1be9f98e0e1e4c4a123"
+    },
+    {
+      "experiment": "cumulative",
+      "pixel": 17726,
+      "exit_code": 0,
+      "elapsed_seconds": 245.6757210958749,
+      "balance_messages": [],
+      "completed_successfully": true,
+      "check_balance": true,
+      "fail_on_balance": true,
+      "binary_sha256": "94753ea2a0fc873ff815c70921f04adeac2462443a4dbf726c00467d0cefce50",
+      "config_sha256": "9e6643e2f407b8a3ef338125014b64664ba6c6522deea9cc14dd0f26ae6f359e"
+    }
+  ],
+  "source_verification": {
+    "baseline": {
+      "files_checked": 1172,
+      "differences": [],
+      "build": {
+        "experiment": "baseline",
+        "exit_code": 0,
+        "command": [
+          "make",
+          "-j4",
+          "LPJROOT=/p/projects/open/sibyll/LPJmL6_equilibrium/experiments/r13_runoff_pulses_3pixel_20261016/builds/baseline",
+          "GIT_HASH=c886522e3ad0686e4580d67d51e950ea429c50b8",
+          "LPJFLAGS=-DUSE_RAND48 -DUSE_MPI -DSAFE -DWITH_FPE -DUSE_NETCDF -DUSE_UDUNITS -DPERMUTE -DSTRICT_JSON -DCHECK_BALANCE"
+        ],
+        "elapsed_seconds": 46.92546959314495,
+        "checked_compilations": 850,
+        "binary_sha256": "71354d4e589b8e51f97c49ddf9b0a20c4b24f0c597b356a16dc70c3149109df5"
+      }
+    },
+    "cumulative": {
+      "files_checked": 1172,
+      "differences": [
+        "src/soil/infil_perc.c"
+      ],
+      "build": {
+        "experiment": "cumulative",
+        "exit_code": 0,
+        "command": [
+          "make",
+          "-j4",
+          "LPJROOT=/p/projects/open/sibyll/LPJmL6_equilibrium/experiments/r13_runoff_pulses_3pixel_20261016/builds/cumulative",
+          "GIT_HASH=c886522e3ad0686e4580d67d51e950ea429c50b8",
+          "LPJFLAGS=-DUSE_RAND48 -DUSE_MPI -DSAFE -DWITH_FPE -DUSE_NETCDF -DUSE_UDUNITS -DPERMUTE -DSTRICT_JSON -DCHECK_BALANCE"
+        ],
+        "elapsed_seconds": 46.9294407190755,
+        "checked_compilations": 850,
+        "binary_sha256": "94753ea2a0fc873ff815c70921f04adeac2462443a4dbf726c00467d0cefce50"
+      }
+    }
+  },
+  "file_identities": [
+    {
+      "pixel": 2016,
+      "file": "globalflux.csv",
+      "identical": false
+    },
+    {
+      "pixel": 2016,
+      "file": "leaching.bin",
+      "identical": false
+    },
+    {
+      "pixel": 2016,
+      "file": "runoff.bin",
+      "identical": false
+    },
+    {
+      "pixel": 2016,
+      "file": "runoff_surf.bin",
+      "identical": false
+    },
+    {
+      "pixel": 2016,
+      "file": "runoff_lat.bin",
+      "identical": false
+    },
+    {
+      "pixel": 2016,
+      "file": "seepage.bin",
+      "identical": false
+    },
+    {
+      "pixel": 2016,
+      "file": "gw_outflux.bin",
+      "identical": false
+    },
+    {
+      "pixel": 2016,
+      "file": "perc.bin",
+      "identical": false
+    },
+    {
+      "pixel": 57311,
+      "file": "globalflux.csv",
+      "identical": false
+    },
+    {
+      "pixel": 57311,
+      "file": "leaching.bin",
+      "identical": false
+    },
+    {
+      "pixel": 57311,
+      "file": "runoff.bin",
+      "identical": false
+    },
+    {
+      "pixel": 57311,
+      "file": "runoff_surf.bin",
+      "identical": false
+    },
+    {
+      "pixel": 57311,
+      "file": "runoff_lat.bin",
+      "identical": false
+    },
+    {
+      "pixel": 57311,
+      "file": "seepage.bin",
+      "identical": false
+    },
+    {
+      "pixel": 57311,
+      "file": "gw_outflux.bin",
+      "identical": false
+    },
+    {
+      "pixel": 57311,
+      "file": "perc.bin",
+      "identical": false
+    },
+    {
+      "pixel": 17726,
+      "file": "globalflux.csv",
+      "identical": false
+    },
+    {
+      "pixel": 17726,
+      "file": "leaching.bin",
+      "identical": false
+    },
+    {
+      "pixel": 17726,
+      "file": "runoff.bin",
+      "identical": false
+    },
+    {
+      "pixel": 17726,
+      "file": "runoff_surf.bin",
+      "identical": false
+    },
+    {
+      "pixel": 17726,
+      "file": "runoff_lat.bin",
+      "identical": false
+    },
+    {
+      "pixel": 17726,
+      "file": "seepage.bin",
+      "identical": false
+    },
+    {
+      "pixel": 17726,
+      "file": "gw_outflux.bin",
+      "identical": false
+    },
+    {
+      "pixel": 17726,
+      "file": "perc.bin",
+      "identical": false
+    }
+  ],
+  "comparisons": [
+    {
+      "pixel": 2016,
+      "variable": "NEP",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": -0.2803145045036493,
+      "cumulative_final500": -0.2802975519102497,
+      "difference": 1.695259339962174e-05,
+      "relative_percent": 0.006047704677158809,
+      "max_abs_annual_difference": 2.461345801909003
+    },
+    {
+      "pixel": 2016,
+      "variable": "GPP",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": 847.8583668002461,
+      "cumulative_final500": 847.8541840102745,
+      "difference": -0.004182789971650891,
+      "relative_percent": -0.000493335931499553,
+      "max_abs_annual_difference": 4.138277173550705
+    },
+    {
+      "pixel": 2016,
+      "variable": "NPP",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": 452.14751960639154,
+      "cumulative_final500": 452.1451978753356,
+      "difference": -0.0023217310559289217,
+      "relative_percent": -0.0005134897252007621,
+      "max_abs_annual_difference": 2.2659134190843133
+    },
+    {
+      "pixel": 2016,
+      "variable": "RH",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": 452.42785273391934,
+      "cumulative_final500": 452.4254914359318,
+      "difference": -0.002361297987533817,
+      "relative_percent": -0.0005219170246184064,
+      "max_abs_annual_difference": 0.7291620357015631
+    },
+    {
+      "pixel": 2016,
+      "variable": "estabc",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": 0.0020394556579651137,
+      "cumulative_final500": 0.0020393788839856565,
+      "difference": -7.677397945724321e-08,
+      "relative_percent": -0.0037644348460042117,
+      "max_abs_annual_difference": 0.0020844707729911448
+    },
+    {
+      "pixel": 2016,
+      "variable": "negc_fluxes",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": -2.3045448759293133e-19,
+      "cumulative_final500": -1.5803250326766722e-19,
+      "difference": 7.242198432526411e-20,
+      "relative_percent": 31.425721009689504,
+      "max_abs_annual_difference": 2.287223038267239e-17
+    },
+    {
+      "pixel": 2016,
+      "variable": "firec",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": 0.0,
+      "cumulative_final500": 0.0,
+      "difference": 0.0,
+      "relative_percent": null,
+      "max_abs_annual_difference": 0.0
+    },
+    {
+      "pixel": 2016,
+      "variable": "NBP",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": -0.27827434699896286,
+      "cumulative_final500": -0.2782588079342155,
+      "difference": 1.553906474738298e-05,
+      "relative_percent": 0.005584080931269203,
+      "max_abs_annual_difference": 2.4614871123810396
+    },
+    {
+      "pixel": 2016,
+      "variable": "NBP_nat",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": -0.27827434699896286,
+      "cumulative_final500": -0.2782588079342155,
+      "difference": 1.553906474738298e-05,
+      "relative_percent": 0.005584080931269203,
+      "max_abs_annual_difference": 2.4614871123810396
+    },
+    {
+      "pixel": 2016,
+      "variable": "transp",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 129.49414264848542,
+      "cumulative_final500": 129.4947177821066,
+      "difference": 0.0005751336211687885,
+      "relative_percent": 0.0004441387150073659,
+      "max_abs_annual_difference": 1.8730703068264916
+    },
+    {
+      "pixel": 2016,
+      "variable": "evap",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 65.47695178238425,
+      "cumulative_final500": 65.47660528910674,
+      "difference": -0.00034649327750457815,
+      "relative_percent": -0.0005291835799811894,
+      "max_abs_annual_difference": 0.6116623782043433
+    },
+    {
+      "pixel": 2016,
+      "variable": "interc",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 24.83216791073118,
+      "cumulative_final500": 24.83199169657255,
+      "difference": -0.00017621415862834056,
+      "relative_percent": -0.0007096205182802018,
+      "max_abs_annual_difference": 0.9356166353450206
+    },
+    {
+      "pixel": 2016,
+      "variable": "prec",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 364.8519439402048,
+      "cumulative_final500": 364.8519439402048,
+      "difference": 0.0,
+      "relative_percent": 0.0,
+      "max_abs_annual_difference": 0.0
+    },
+    {
+      "pixel": 2016,
+      "variable": "CH4 emiss.",
+      "unit": "g CH4/m2 cell/year",
+      "baseline_final500": 1.158085827677328,
+      "cumulative_final500": 1.1580049900326264,
+      "difference": -8.08376447016812e-05,
+      "relative_percent": -0.006980280974840201,
+      "max_abs_annual_difference": 0.35017370867445174
+    },
+    {
+      "pixel": 2016,
+      "variable": "CH4 oxid",
+      "unit": "g CH4/m2 cell/year",
+      "baseline_final500": 1.517965887178936,
+      "cumulative_final500": 1.5179114784078873,
+      "difference": -5.4408771048786164e-05,
+      "relative_percent": -0.0035843210646783474,
+      "max_abs_annual_difference": 0.19298771165846418
+    },
+    {
+      "pixel": 2016,
+      "variable": "CH4 sink",
+      "unit": "g CH4/m2 cell/year",
+      "baseline_final500": -0.1606111480662032,
+      "cumulative_final500": -0.16059320587556886,
+      "difference": 1.7942190634334665e-05,
+      "relative_percent": 0.011171198793086876,
+      "max_abs_annual_difference": 0.00727113033857088
+    },
+    {
+      "pixel": 2016,
+      "variable": "CH4 fire",
+      "unit": "g CH4/m2 cell/year",
+      "baseline_final500": 0.0,
+      "cumulative_final500": 0.0,
+      "difference": 0.0,
+      "relative_percent": null,
+      "max_abs_annual_difference": 0.0
+    },
+    {
+      "pixel": 2016,
+      "variable": "Soil_CH4",
+      "unit": "g CH4/m2 cell",
+      "baseline_final500": 0.00019772052720721774,
+      "cumulative_final500": 0.00019767709402053308,
+      "difference": -4.343318668465607e-08,
+      "relative_percent": -0.021966958766570878,
+      "max_abs_annual_difference": 3.669974269226016e-05
+    },
+    {
+      "pixel": 2016,
+      "variable": "SoilC_fast",
+      "unit": "kg C/m2 cell",
+      "baseline_final500": 49.59410310375618,
+      "cumulative_final500": 49.59391417165505,
+      "difference": -0.00018893210113191117,
+      "relative_percent": -0.00038095678580303175,
+      "max_abs_annual_difference": 0.014696289091659764
+    },
+    {
+      "pixel": 2016,
+      "variable": "SoilC_slow",
+      "unit": "kg C/m2 cell",
+      "baseline_final500": 50.417042442772576,
+      "cumulative_final500": 50.41794485144703,
+      "difference": 0.0009024086744560122,
+      "relative_percent": 0.0017898881622822663,
+      "max_abs_annual_difference": 0.014908254799713916
+    },
+    {
+      "pixel": 2016,
+      "variable": "LitC",
+      "unit": "kg C/m2 cell",
+      "baseline_final500": 4.438664094096715,
+      "cumulative_final500": 4.43866525284259,
+      "difference": 1.1587458752515545e-06,
+      "relative_percent": 2.610573475908327e-05,
+      "max_abs_annual_difference": 0.008252531566855126
+    },
+    {
+      "pixel": 2016,
+      "variable": "LitC_bg",
+      "unit": "kg C/m2 cell",
+      "baseline_final500": 1.8878167611357253,
+      "cumulative_final500": 1.8878079574933184,
+      "difference": -8.803642406851608e-06,
+      "relative_percent": -0.00046633987938295813,
+      "max_abs_annual_difference": 0.0035680894188885315
+    },
+    {
+      "pixel": 2016,
+      "variable": "VegC",
+      "unit": "kg C/m2 cell",
+      "baseline_final500": 6.427305453098139,
+      "cumulative_final500": 6.427453829093773,
+      "difference": 0.00014837599563399806,
+      "relative_percent": 0.002308525660041203,
+      "max_abs_annual_difference": 0.010365123123781572
+    },
+    {
+      "pixel": 2016,
+      "variable": "nuptake",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": 7.050981906324435,
+      "cumulative_final500": 7.050846205878135,
+      "difference": -0.00013570044630029088,
+      "relative_percent": -0.0019245609775082994,
+      "max_abs_annual_difference": 0.06472726171572063
+    },
+    {
+      "pixel": 2016,
+      "variable": "ndemand",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": 0.5554340963449097,
+      "cumulative_final500": 0.5554504728155135,
+      "difference": 1.6376470603818305e-05,
+      "relative_percent": 0.0029484093093285644,
+      "max_abs_annual_difference": 0.014625633855642528
+    },
+    {
+      "pixel": 2016,
+      "variable": "nlosses",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": 0.12993898377513835,
+      "cumulative_final500": 0.1299528647028062,
+      "difference": 1.3880927667853094e-05,
+      "relative_percent": 0.010682650629217078,
+      "max_abs_annual_difference": 0.6614672540731402
+    },
+    {
+      "pixel": 2016,
+      "variable": "ninflux",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": 0.10308394253672845,
+      "cumulative_final500": 0.10310056748342739,
+      "difference": 1.662494669893433e-05,
+      "relative_percent": 0.016127581357310735,
+      "max_abs_annual_difference": 0.009295261540003
+    },
+    {
+      "pixel": 2016,
+      "variable": "estabn",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": 5.167637664021763e-05,
+      "cumulative_final500": 5.167442302294173e-05,
+      "difference": -1.953617275899733e-09,
+      "relative_percent": -0.003780484242347812,
+      "max_abs_annual_difference": 6.765521469628973e-05
+    },
+    {
+      "pixel": 2016,
+      "variable": "negn_fluxes",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": -1.9190301247512197e-20,
+      "cumulative_final500": -1.414580001679985e-20,
+      "difference": 5.044501230712348e-21,
+      "relative_percent": 26.286722473240538,
+      "max_abs_annual_difference": 2.5278253134779612e-18
+    },
+    {
+      "pixel": 2016,
+      "variable": "firen",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": 0.0,
+      "cumulative_final500": 0.0,
+      "difference": 0.0,
+      "relative_percent": null,
+      "max_abs_annual_difference": 0.0
+    },
+    {
+      "pixel": 2016,
+      "variable": "SoilN",
+      "unit": "g N/m2 cell",
+      "baseline_final500": 5980.946496534334,
+      "cumulative_final500": 5981.055305597798,
+      "difference": 0.10880906346392294,
+      "relative_percent": 0.0018192616089605963,
+      "max_abs_annual_difference": 0.8054696906006029
+    },
+    {
+      "pixel": 2016,
+      "variable": "SoilN_slow",
+      "unit": "g N/m2 cell",
+      "baseline_final500": 3043.895354271511,
+      "cumulative_final500": 3043.968397654502,
+      "difference": 0.07304338299081792,
+      "relative_percent": 0.00239966800725642,
+      "max_abs_annual_difference": 0.4098003689023244
+    },
+    {
+      "pixel": 2016,
+      "variable": "LitN",
+      "unit": "g N/m2 cell",
+      "baseline_final500": 37.92202175117575,
+      "cumulative_final500": 37.92139320219615,
+      "difference": -0.00062854897959852,
+      "relative_percent": -0.0016574775040284666,
+      "max_abs_annual_difference": 0.04620852435551015
+    },
+    {
+      "pixel": 2016,
+      "variable": "VegN",
+      "unit": "g N/m2 cell",
+      "baseline_final500": 36.12075355615787,
+      "cumulative_final500": 36.12071130432675,
+      "difference": -4.225183112538389e-05,
+      "relative_percent": -0.00011697383627308292,
+      "max_abs_annual_difference": 0.13254922276901127
+    },
+    {
+      "pixel": 2016,
+      "variable": "SoilNH4",
+      "unit": "g N/m2 cell",
+      "baseline_final500": 0.6298201478554677,
+      "cumulative_final500": 0.6298178755830768,
+      "difference": -2.2722723909129883e-06,
+      "relative_percent": -0.0003607811529450204,
+      "max_abs_annual_difference": 0.036722352367785815
+    },
+    {
+      "pixel": 2016,
+      "variable": "SoilNO3",
+      "unit": "g N/m2 cell",
+      "baseline_final500": 19.953574783300258,
+      "cumulative_final500": 19.954397068937052,
+      "difference": 0.0008222856367936515,
+      "relative_percent": 0.004120994086141631,
+      "max_abs_annual_difference": 1.4660961473651355
+    },
+    {
+      "pixel": 2016,
+      "variable": "leaching",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": 3.507713372252397e-05,
+      "cumulative_final500": 4.491673556650255e-05,
+      "difference": 9.839601843978583e-06,
+      "relative_percent": 28.05132802986212,
+      "max_abs_annual_difference": 0.6627950719339424
+    },
+    {
+      "pixel": 2016,
+      "variable": "runoff",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 141.9521099117385,
+      "cumulative_final500": 141.95210052237573,
+      "difference": -9.389362759293363e-06,
+      "relative_percent": -6.614458048655552e-06,
+      "max_abs_annual_difference": 0.8486707508563995
+    },
+    {
+      "pixel": 2016,
+      "variable": "runoff_surf",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 24.667249947951642,
+      "cumulative_final500": 24.667239013435786,
+      "difference": -1.0934515856320104e-05,
+      "relative_percent": -4.432807013101232e-05,
+      "max_abs_annual_difference": 0.1249532699584961
+    },
+    {
+      "pixel": 2016,
+      "variable": "runoff_lat",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 117.27763661781287,
+      "cumulative_final500": 117.2776374119913,
+      "difference": 7.941784190279577e-07,
+      "relative_percent": 6.771780553662119e-07,
+      "max_abs_annual_difference": 1.389250158892537
+    },
+    {
+      "pixel": 2016,
+      "variable": "seepage",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 0.0,
+      "cumulative_final500": 0.0,
+      "difference": 0.0,
+      "relative_percent": null,
+      "max_abs_annual_difference": 0.5297890901565552
+    },
+    {
+      "pixel": 2016,
+      "variable": "gw_outflux",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 0.0,
+      "cumulative_final500": 0.0,
+      "difference": 0.0,
+      "relative_percent": null,
+      "max_abs_annual_difference": 0.5066487705335021
+    },
+    {
+      "pixel": 2016,
+      "variable": "perc_l0",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 31.89318688263213,
+      "cumulative_final500": 31.89265232606417,
+      "difference": -0.0005345565679597541,
+      "relative_percent": -0.001676083891920046,
+      "max_abs_annual_difference": 0.8776624202728271
+    },
+    {
+      "pixel": 2016,
+      "variable": "perc_l1",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 0.8118644939437508,
+      "cumulative_final500": 0.8119439297392964,
+      "difference": 7.943579554559044e-05,
+      "relative_percent": 0.009784366250545016,
+      "max_abs_annual_difference": 0.6663084030151367
+    },
+    {
+      "pixel": 2016,
+      "variable": "perc_l2",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 0.0,
+      "cumulative_final500": 0.0,
+      "difference": 0.0,
+      "relative_percent": null,
+      "max_abs_annual_difference": 0.6026930212974548
+    },
+    {
+      "pixel": 2016,
+      "variable": "perc_l3",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 0.0,
+      "cumulative_final500": 0.0,
+      "difference": 0.0,
+      "relative_percent": null,
+      "max_abs_annual_difference": 0.5297890901565552
+    },
+    {
+      "pixel": 2016,
+      "variable": "perc_l4",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 0.0,
+      "cumulative_final500": 0.0,
+      "difference": 0.0,
+      "relative_percent": null,
+      "max_abs_annual_difference": 0.0
+    },
+    {
+      "pixel": 2016,
+      "variable": "perc_l5",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 0.0,
+      "cumulative_final500": 0.0,
+      "difference": 0.0,
+      "relative_percent": null,
+      "max_abs_annual_difference": 0.0
+    },
+    {
+      "pixel": 57311,
+      "variable": "NEP",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": -0.2966063921134486,
+      "cumulative_final500": -0.2956393591013012,
+      "difference": 0.0009670330121474002,
+      "relative_percent": 0.3260324247420538,
+      "max_abs_annual_difference": 4.323710997091164
+    },
+    {
+      "pixel": 57311,
+      "variable": "GPP",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": 944.6893786469212,
+      "cumulative_final500": 944.6881342522347,
+      "difference": -0.0012443946865232647,
+      "relative_percent": -0.0001317252754874424,
+      "max_abs_annual_difference": 7.169282900472581
+    },
+    {
+      "pixel": 57311,
+      "variable": "NPP",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": 453.79967150040005,
+      "cumulative_final500": 453.79309750901234,
+      "difference": -0.006573991387710976,
+      "relative_percent": -0.0014486549463500835,
+      "max_abs_annual_difference": 4.950672914540689
+    },
+    {
+      "pixel": 57311,
+      "variable": "RH",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": 454.09629147166254,
+      "cumulative_final500": 454.08874102282203,
+      "difference": -0.007550448840504487,
+      "relative_percent": -0.0016627417977879842,
+      "max_abs_annual_difference": 2.9960763958582106
+    },
+    {
+      "pixel": 57311,
+      "variable": "estabc",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": 0.0032128821475401596,
+      "cumulative_final500": 0.003211819131787374,
+      "difference": -1.0630157527857266e-06,
+      "relative_percent": -0.03308604872418338,
+      "max_abs_annual_difference": 0.00208570639127199
+    },
+    {
+      "pixel": 57311,
+      "variable": "negc_fluxes",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": -5.4319195774416e-19,
+      "cumulative_final500": -5.199538398904999e-19,
+      "difference": 2.3238117853660114e-20,
+      "relative_percent": 4.2780673613369515,
+      "max_abs_annual_difference": 2.3022534882313828e-17
+    },
+    {
+      "pixel": 57311,
+      "variable": "firec",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": 0.0,
+      "cumulative_final500": 0.0,
+      "difference": 0.0,
+      "relative_percent": null,
+      "max_abs_annual_difference": 0.0
+    },
+    {
+      "pixel": 57311,
+      "variable": "NBP",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": -0.29339120628865345,
+      "cumulative_final500": -0.29242486341107277,
+      "difference": 0.0009663428775806837,
+      "relative_percent": 0.3293700891055152,
+      "max_abs_annual_difference": 4.323991266164679
+    },
+    {
+      "pixel": 57311,
+      "variable": "NBP_nat",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": -0.29339120628865345,
+      "cumulative_final500": -0.29242486341107277,
+      "difference": 0.0009663428775806837,
+      "relative_percent": 0.3293700891055152,
+      "max_abs_annual_difference": 4.323991266164679
+    },
+    {
+      "pixel": 57311,
+      "variable": "transp",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 211.78512136451235,
+      "cumulative_final500": 211.7911919926447,
+      "difference": 0.006070628132363254,
+      "relative_percent": 0.0028664091666358556,
+      "max_abs_annual_difference": 12.487668839462884
+    },
+    {
+      "pixel": 57311,
+      "variable": "evap",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 63.746987766126175,
+      "cumulative_final500": 63.745184851229986,
+      "difference": -0.0018029148961886676,
+      "relative_percent": -0.002828235434124621,
+      "max_abs_annual_difference": 2.00280279932673
+    },
+    {
+      "pixel": 57311,
+      "variable": "interc",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 45.45974069697229,
+      "cumulative_final500": 45.4588661453553,
+      "difference": -0.0008745516169881284,
+      "relative_percent": -0.001923793676734226,
+      "max_abs_annual_difference": 4.70448456036646
+    },
+    {
+      "pixel": 57311,
+      "variable": "prec",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 378.9620205760437,
+      "cumulative_final500": 378.9620205760437,
+      "difference": 0.0,
+      "relative_percent": 0.0,
+      "max_abs_annual_difference": 0.0
+    },
+    {
+      "pixel": 57311,
+      "variable": "CH4 emiss.",
+      "unit": "g CH4/m2 cell/year",
+      "baseline_final500": 0.01950669017572317,
+      "cumulative_final500": 0.019506891074837215,
+      "difference": 2.0089911404591598e-07,
+      "relative_percent": 0.0010298985232048373,
+      "max_abs_annual_difference": 0.05631851763184972
+    },
+    {
+      "pixel": 57311,
+      "variable": "CH4 oxid",
+      "unit": "g CH4/m2 cell/year",
+      "baseline_final500": 0.34250807352948387,
+      "cumulative_final500": 0.34250201747534276,
+      "difference": -6.0560541411125435e-06,
+      "relative_percent": -0.001768149310673468,
+      "max_abs_annual_difference": 0.029627804299248106
+    },
+    {
+      "pixel": 57311,
+      "variable": "CH4 sink",
+      "unit": "g CH4/m2 cell/year",
+      "baseline_final500": -0.19801858922691312,
+      "cumulative_final500": -0.19801295021315393,
+      "difference": 5.639013759189959e-06,
+      "relative_percent": 0.0028477193889751987,
+      "max_abs_annual_difference": 0.003344170585161843
+    },
+    {
+      "pixel": 57311,
+      "variable": "CH4 fire",
+      "unit": "g CH4/m2 cell/year",
+      "baseline_final500": 0.0,
+      "cumulative_final500": 0.0,
+      "difference": 0.0,
+      "relative_percent": null,
+      "max_abs_annual_difference": 0.0
+    },
+    {
+      "pixel": 57311,
+      "variable": "Soil_CH4",
+      "unit": "g CH4/m2 cell",
+      "baseline_final500": 0.00035281307408900164,
+      "cumulative_final500": 0.00035281746646592183,
+      "difference": 4.3923769201892685e-09,
+      "relative_percent": 0.0012449586602001135,
+      "max_abs_annual_difference": 0.00010052522967334389
+    },
+    {
+      "pixel": 57311,
+      "variable": "SoilC_fast",
+      "unit": "kg C/m2 cell",
+      "baseline_final500": 44.705218234480235,
+      "cumulative_final500": 44.70529177708514,
+      "difference": 7.354260490188835e-05,
+      "relative_percent": 0.00016450563895282905,
+      "max_abs_annual_difference": 0.05392376974398161
+    },
+    {
+      "pixel": 57311,
+      "variable": "SoilC_slow",
+      "unit": "kg C/m2 cell",
+      "baseline_final500": 45.575709425241996,
+      "cumulative_final500": 45.5776474298315,
+      "difference": 0.0019380045895047715,
+      "relative_percent": 0.004252275200858228,
+      "max_abs_annual_difference": 0.05420403881749536
+    },
+    {
+      "pixel": 57311,
+      "variable": "LitC",
+      "unit": "kg C/m2 cell",
+      "baseline_final500": 4.045085365371035,
+      "cumulative_final500": 4.04523129587223,
+      "difference": 0.00014593050119504625,
+      "relative_percent": 0.0036076000384150306,
+      "max_abs_annual_difference": 0.056468612931478646
+    },
+    {
+      "pixel": 57311,
+      "variable": "LitC_bg",
+      "unit": "kg C/m2 cell",
+      "baseline_final500": 1.5712804776906037,
+      "cumulative_final500": 1.5712014978656885,
+      "difference": -7.897982491522626e-05,
+      "relative_percent": -0.0050264625594602435,
+      "max_abs_annual_difference": 0.01714125653607934
+    },
+    {
+      "pixel": 57311,
+      "variable": "VegC",
+      "unit": "kg C/m2 cell",
+      "baseline_final500": 5.470091933774289,
+      "cumulative_final500": 5.470910184939788,
+      "difference": 0.0008182511654988289,
+      "relative_percent": 0.014958636443505745,
+      "max_abs_annual_difference": 0.06419282859750819
+    },
+    {
+      "pixel": 57311,
+      "variable": "nuptake",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": 6.961467082014261,
+      "cumulative_final500": 6.96142201474724,
+      "difference": -4.5067267021359214e-05,
+      "relative_percent": -0.0006473817442561153,
+      "max_abs_annual_difference": 0.1758408167223049
+    },
+    {
+      "pixel": 57311,
+      "variable": "ndemand",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": 0.7538671833084993,
+      "cumulative_final500": 0.7537960835288544,
+      "difference": -7.109977964492309e-05,
+      "relative_percent": -0.009431340323488715,
+      "max_abs_annual_difference": 0.12067265229192814
+    },
+    {
+      "pixel": 57311,
+      "variable": "nlosses",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": 0.07498585508038524,
+      "cumulative_final500": 0.07463993219164786,
+      "difference": -0.00034592288873738775,
+      "relative_percent": -0.4613175223067824,
+      "max_abs_annual_difference": 0.3715358946122991
+    },
+    {
+      "pixel": 57311,
+      "variable": "ninflux",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": 0.04858795380291979,
+      "cumulative_final500": 0.04851909817137853,
+      "difference": -6.88556315412564e-05,
+      "relative_percent": -0.14171337986478177,
+      "max_abs_annual_difference": 0.10727803273057566
+    },
+    {
+      "pixel": 57311,
+      "variable": "estabn",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": 8.539614308956633e-05,
+      "cumulative_final500": 8.536789633915364e-05,
+      "difference": -2.8246750412685008e-08,
+      "relative_percent": -0.03307731402231934,
+      "max_abs_annual_difference": 5.543554112650873e-05
+    },
+    {
+      "pixel": 57311,
+      "variable": "negn_fluxes",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": -5.450728995503234e-20,
+      "cumulative_final500": -4.941769326613258e-20,
+      "difference": 5.089596688899757e-21,
+      "relative_percent": 9.33746053619359,
+      "max_abs_annual_difference": 3.2374217004420616e-18
+    },
+    {
+      "pixel": 57311,
+      "variable": "firen",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": 0.0,
+      "cumulative_final500": 0.0,
+      "difference": 0.0,
+      "relative_percent": null,
+      "max_abs_annual_difference": 0.0
+    },
+    {
+      "pixel": 57311,
+      "variable": "SoilN",
+      "unit": "g N/m2 cell",
+      "baseline_final500": 5403.742053490158,
+      "cumulative_final500": 5403.831975019707,
+      "difference": 0.08992152954942867,
+      "relative_percent": 0.001664060361492465,
+      "max_abs_annual_difference": 4.5123320835646155
+    },
+    {
+      "pixel": 57311,
+      "variable": "SoilN_slow",
+      "unit": "g N/m2 cell",
+      "baseline_final500": 2753.2794320027047,
+      "cumulative_final500": 2753.332290749972,
+      "difference": 0.05285874726723705,
+      "relative_percent": 0.001919846807150562,
+      "max_abs_annual_difference": 2.258968732518497
+    },
+    {
+      "pixel": 57311,
+      "variable": "LitN",
+      "unit": "g N/m2 cell",
+      "baseline_final500": 34.92281747912179,
+      "cumulative_final500": 34.923753465719685,
+      "difference": 0.0009359865978950666,
+      "relative_percent": 0.0026801577463062237,
+      "max_abs_annual_difference": 0.3272982240489384
+    },
+    {
+      "pixel": 57311,
+      "variable": "VegN",
+      "unit": "g N/m2 cell",
+      "baseline_final500": 34.42043830386263,
+      "cumulative_final500": 34.42383325920391,
+      "difference": 0.003394955341278205,
+      "relative_percent": 0.009863196137444961,
+      "max_abs_annual_difference": 0.4289798439196062
+    },
+    {
+      "pixel": 57311,
+      "variable": "SoilNH4",
+      "unit": "g N/m2 cell",
+      "baseline_final500": 1.6820792168903682,
+      "cumulative_final500": 1.6816278827851439,
+      "difference": -0.0004513341052243547,
+      "relative_percent": -0.026831917349215487,
+      "max_abs_annual_difference": 0.09764630575021427
+    },
+    {
+      "pixel": 57311,
+      "variable": "SoilNO3",
+      "unit": "g N/m2 cell",
+      "baseline_final500": 29.124526693446974,
+      "cumulative_final500": 28.57176208944312,
+      "difference": -0.5527646040038547,
+      "relative_percent": -1.8979350628493712,
+      "max_abs_annual_difference": 0.6849215618520361
+    },
+    {
+      "pixel": 57311,
+      "variable": "leaching",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": 0.039212261846615915,
+      "cumulative_final500": 0.03890265136134716,
+      "difference": -0.00030961048526875756,
+      "relative_percent": -0.7895756854828753,
+      "max_abs_annual_difference": 0.37155991905456176
+    },
+    {
+      "pixel": 57311,
+      "variable": "runoff",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 56.51713642554489,
+      "cumulative_final500": 56.51394009545171,
+      "difference": -0.003196330093182098,
+      "relative_percent": -0.005655506091312519,
+      "max_abs_annual_difference": 21.27430934086442
+    },
+    {
+      "pixel": 57311,
+      "variable": "runoff_surf",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 13.529493809307503,
+      "cumulative_final500": 13.52949917726319,
+      "difference": 5.367955687063386e-06,
+      "relative_percent": 3.967595360715229e-05,
+      "max_abs_annual_difference": 0.24088525772094727
+    },
+    {
+      "pixel": 57311,
+      "variable": "runoff_lat",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 42.65069378946705,
+      "cumulative_final500": 42.647590317042514,
+      "difference": -0.003103472424534459,
+      "relative_percent": -0.007276487552239743,
+      "max_abs_annual_difference": 31.999537105412855
+    },
+    {
+      "pixel": 57311,
+      "variable": "seepage",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 0.332941736266017,
+      "cumulative_final500": 0.3328435053834692,
+      "difference": -9.823088254778956e-05,
+      "relative_percent": -0.029503925716691796,
+      "max_abs_annual_difference": 11.083678835264436
+    },
+    {
+      "pixel": 57311,
+      "variable": "gw_outflux",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 0.33281694442781357,
+      "cumulative_final500": 0.33271872604170605,
+      "difference": -9.82183861075181e-05,
+      "relative_percent": -0.029511233653195565,
+      "max_abs_annual_difference": 10.598893914371729
+    },
+    {
+      "pixel": 57311,
+      "variable": "perc_l0",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 96.22782055441313,
+      "cumulative_final500": 96.22593902699836,
+      "difference": -0.0018815274147669925,
+      "relative_percent": -0.0019552842451659403,
+      "max_abs_annual_difference": 2.889817714691162
+    },
+    {
+      "pixel": 57311,
+      "variable": "perc_l1",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 35.41290848616976,
+      "cumulative_final500": 35.40964861006849,
+      "difference": -0.0032598761012749833,
+      "relative_percent": -0.009205332859197665,
+      "max_abs_annual_difference": 5.760267734527588
+    },
+    {
+      "pixel": 57311,
+      "variable": "perc_l2",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 18.684202060846612,
+      "cumulative_final500": 18.681794339491056,
+      "difference": -0.002407721355556447,
+      "relative_percent": -0.01288640182607482,
+      "max_abs_annual_difference": 6.654730338603258
+    },
+    {
+      "pixel": 57311,
+      "variable": "perc_l3",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 0.332941736266017,
+      "cumulative_final500": 0.3328435053834692,
+      "difference": -9.823088254778956e-05,
+      "relative_percent": -0.029503925716691796,
+      "max_abs_annual_difference": 11.083678835264436
+    },
+    {
+      "pixel": 57311,
+      "variable": "perc_l4",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 0.0,
+      "cumulative_final500": 0.0,
+      "difference": 0.0,
+      "relative_percent": null,
+      "max_abs_annual_difference": 0.0
+    },
+    {
+      "pixel": 57311,
+      "variable": "perc_l5",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 0.0,
+      "cumulative_final500": 0.0,
+      "difference": 0.0,
+      "relative_percent": null,
+      "max_abs_annual_difference": 0.0
+    },
+    {
+      "pixel": 17726,
+      "variable": "NEP",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": 1.1065354176802829,
+      "cumulative_final500": 1.1039206641124346,
+      "difference": -0.002614753567848238,
+      "relative_percent": -0.23630093768979862,
+      "max_abs_annual_difference": 93.64943906026429
+    },
+    {
+      "pixel": 17726,
+      "variable": "GPP",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": 1071.7169715184284,
+      "cumulative_final500": 1071.7088901342302,
+      "difference": -0.008081384198248998,
+      "relative_percent": -0.0007540595523834192,
+      "max_abs_annual_difference": 287.6473764002435
+    },
+    {
+      "pixel": 17726,
+      "variable": "NPP",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": 391.8114545409249,
+      "cumulative_final500": 391.7937817785261,
+      "difference": -0.017672762398774466,
+      "relative_percent": -0.004510527243130545,
+      "max_abs_annual_difference": 90.67092728967367
+    },
+    {
+      "pixel": 17726,
+      "variable": "RH",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": 390.70484280050067,
+      "cumulative_final500": 390.6898854350381,
+      "difference": -0.01495736546257831,
+      "relative_percent": -0.003828303062579582,
+      "max_abs_annual_difference": 21.117233691187323
+    },
+    {
+      "pixel": 17726,
+      "variable": "estabc",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": 0.0008617881820646936,
+      "cumulative_final500": 0.0008587817961288901,
+      "difference": -3.006385935803448e-06,
+      "relative_percent": -0.3488543935008106,
+      "max_abs_annual_difference": 0.0008980463141843356
+    },
+    {
+      "pixel": 17726,
+      "variable": "negc_fluxes",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": -1.8182886315847282e-20,
+      "cumulative_final500": -1.7216713103339567e-20,
+      "difference": 9.661732125077153e-22,
+      "relative_percent": 5.313640506379055,
+      "max_abs_annual_difference": 5.757451587362053e-19
+    },
+    {
+      "pixel": 17726,
+      "variable": "firec",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": 0.0,
+      "cumulative_final500": 0.0,
+      "difference": 0.0,
+      "relative_percent": null,
+      "max_abs_annual_difference": 0.0
+    },
+    {
+      "pixel": 17726,
+      "variable": "NBP",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": 1.1073917009303604,
+      "cumulative_final500": 1.1047797197892653,
+      "difference": -0.0026119811410951765,
+      "relative_percent": -0.23586786309674845,
+      "max_abs_annual_difference": 93.64911502721702
+    },
+    {
+      "pixel": 17726,
+      "variable": "NBP_nat",
+      "unit": "g C/m2 cell/year",
+      "baseline_final500": 1.1073917009303604,
+      "cumulative_final500": 1.1047797197892653,
+      "difference": -0.0026119811410951765,
+      "relative_percent": -0.23586786309674845,
+      "max_abs_annual_difference": 93.64911502721702
+    },
+    {
+      "pixel": 17726,
+      "variable": "transp",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 629.2135083927207,
+      "cumulative_final500": 629.2931881190467,
+      "difference": 0.0796797263260487,
+      "relative_percent": 0.01266338456871097,
+      "max_abs_annual_difference": 36.64489731680794
+    },
+    {
+      "pixel": 17726,
+      "variable": "evap",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 46.26371852311326,
+      "cumulative_final500": 46.25561704886518,
+      "difference": -0.008101474248078944,
+      "relative_percent": -0.017511506871267738,
+      "max_abs_annual_difference": 2.0252065454951733
+    },
+    {
+      "pixel": 17726,
+      "variable": "interc",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 108.79106073048,
+      "cumulative_final500": 108.7546264546439,
+      "difference": -0.03643427583610048,
+      "relative_percent": -0.03349013750896602,
+      "max_abs_annual_difference": 7.250239432872718
+    },
+    {
+      "pixel": 17726,
+      "variable": "prec",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 1672.4679484523365,
+      "cumulative_final500": 1672.4679484523365,
+      "difference": 0.0,
+      "relative_percent": 0.0,
+      "max_abs_annual_difference": 0.0
+    },
+    {
+      "pixel": 17726,
+      "variable": "CH4 emiss.",
+      "unit": "g CH4/m2 cell/year",
+      "baseline_final500": 1.019128507679156,
+      "cumulative_final500": 1.0428839769650606,
+      "difference": 0.02375546928590455,
+      "relative_percent": 2.3309591584286533,
+      "max_abs_annual_difference": 2.616625182728278
+    },
+    {
+      "pixel": 17726,
+      "variable": "CH4 oxid",
+      "unit": "g CH4/m2 cell/year",
+      "baseline_final500": 0.07192170863811917,
+      "cumulative_final500": 0.07186623780959514,
+      "difference": -5.547082852402907e-05,
+      "relative_percent": -0.0771266834095054,
+      "max_abs_annual_difference": 0.04757939249724547
+    },
+    {
+      "pixel": 17726,
+      "variable": "CH4 sink",
+      "unit": "g CH4/m2 cell/year",
+      "baseline_final500": -0.031482684392273315,
+      "cumulative_final500": -0.03146381192992047,
+      "difference": 1.887246235284662e-05,
+      "relative_percent": 0.05994553106620864,
+      "max_abs_annual_difference": 0.009043308703297063
+    },
+    {
+      "pixel": 17726,
+      "variable": "CH4 fire",
+      "unit": "g CH4/m2 cell/year",
+      "baseline_final500": 0.0,
+      "cumulative_final500": 0.0,
+      "difference": 0.0,
+      "relative_percent": null,
+      "max_abs_annual_difference": 0.0
+    },
+    {
+      "pixel": 17726,
+      "variable": "Soil_CH4",
+      "unit": "g CH4/m2 cell",
+      "baseline_final500": 0.00015322396855802,
+      "cumulative_final500": 0.00015362182346219654,
+      "difference": 3.97854904176547e-07,
+      "relative_percent": 0.259655788791226,
+      "max_abs_annual_difference": 9.355352527826966e-05
+    },
+    {
+      "pixel": 17726,
+      "variable": "SoilC_fast",
+      "unit": "kg C/m2 cell",
+      "baseline_final500": 4.159132205367209,
+      "cumulative_final500": 4.15921924064371,
+      "difference": 8.703527650055776e-05,
+      "relative_percent": 0.0020926306787805854,
+      "max_abs_annual_difference": 0.04111979369973362
+    },
+    {
+      "pixel": 17726,
+      "variable": "SoilC_slow",
+      "unit": "kg C/m2 cell",
+      "baseline_final500": 4.243116905146106,
+      "cumulative_final500": 4.242945038017829,
+      "difference": -0.00017186712827754747,
+      "relative_percent": -0.004050492412054563,
+      "max_abs_annual_difference": 0.02731598588563866
+    },
+    {
+      "pixel": 17726,
+      "variable": "LitC",
+      "unit": "kg C/m2 cell",
+      "baseline_final500": 0.8130932286823241,
+      "cumulative_final500": 0.8134021877122444,
+      "difference": 0.0003089590299202305,
+      "relative_percent": 0.03799798338265844,
+      "max_abs_annual_difference": 0.1576777211365452
+    },
+    {
+      "pixel": 17726,
+      "variable": "LitC_bg",
+      "unit": "kg C/m2 cell",
+      "baseline_final500": 0.25450121813464016,
+      "cumulative_final500": 0.2544541555748533,
+      "difference": -4.706255978687013e-05,
+      "relative_percent": -0.018492076435552608,
+      "max_abs_annual_difference": 0.025497512424307867
+    },
+    {
+      "pixel": 17726,
+      "variable": "VegC",
+      "unit": "kg C/m2 cell",
+      "baseline_final500": 8.104941596100979,
+      "cumulative_final500": 8.118483650019478,
+      "difference": 0.013542053918499164,
+      "relative_percent": 0.1670839173599203,
+      "max_abs_annual_difference": 0.23336860065050047
+    },
+    {
+      "pixel": 17726,
+      "variable": "nuptake",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": 3.9447133878353124,
+      "cumulative_final500": 3.943729046724944,
+      "difference": -0.0009843411103682698,
+      "relative_percent": -0.02495342534653534,
+      "max_abs_annual_difference": 1.164185932264811
+    },
+    {
+      "pixel": 17726,
+      "variable": "ndemand",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": 1.523905367665012,
+      "cumulative_final500": 1.5239990585803014,
+      "difference": 9.369091528932394e-05,
+      "relative_percent": 0.006148079616838732,
+      "max_abs_annual_difference": 1.8194682427861757
+    },
+    {
+      "pixel": 17726,
+      "variable": "nlosses",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": 0.5541924712902332,
+      "cumulative_final500": 0.5541437574580379,
+      "difference": -4.8713832195290685e-05,
+      "relative_percent": -0.008790056653400298,
+      "max_abs_annual_difference": 0.08515912515545387
+    },
+    {
+      "pixel": 17726,
+      "variable": "ninflux",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": 0.5544119421134857,
+      "cumulative_final500": 0.5545589157269393,
+      "difference": 0.00014697361345361593,
+      "relative_percent": 0.026509820999406086,
+      "max_abs_annual_difference": 0.7417318648843035
+    },
+    {
+      "pixel": 17726,
+      "variable": "estabn",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": 2.2203538319422503e-05,
+      "cumulative_final500": 2.212621000889528e-05,
+      "difference": -7.732831052722176e-08,
+      "relative_percent": -0.34827021448009016,
+      "max_abs_annual_difference": 2.3133341388714874e-05
+    },
+    {
+      "pixel": 17726,
+      "variable": "negn_fluxes",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": -2.9094610410881656e-23,
+      "cumulative_final500": 0.0,
+      "difference": 2.9094610410881656e-23,
+      "relative_percent": 100.0,
+      "max_abs_annual_difference": 8.57514575658804e-21
+    },
+    {
+      "pixel": 17726,
+      "variable": "firen",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": 0.0,
+      "cumulative_final500": 0.0,
+      "difference": 0.0,
+      "relative_percent": null,
+      "max_abs_annual_difference": 0.0
+    },
+    {
+      "pixel": 17726,
+      "variable": "SoilN",
+      "unit": "g N/m2 cell",
+      "baseline_final500": 424.71537736557224,
+      "cumulative_final500": 424.7205618943285,
+      "difference": 0.005184528756274176,
+      "relative_percent": 0.0012207066267373719,
+      "max_abs_annual_difference": 1.950678944620961
+    },
+    {
+      "pixel": 17726,
+      "variable": "SoilN_slow",
+      "unit": "g N/m2 cell",
+      "baseline_final500": 210.39076207310836,
+      "cumulative_final500": 210.39827315914425,
+      "difference": 0.007511086035890457,
+      "relative_percent": 0.003570064560762626,
+      "max_abs_annual_difference": 0.9821441663033568
+    },
+    {
+      "pixel": 17726,
+      "variable": "LitN",
+      "unit": "g N/m2 cell",
+      "baseline_final500": 3.5488159608167877,
+      "cumulative_final500": 3.5486836322009356,
+      "difference": -0.00013232861585210642,
+      "relative_percent": -0.003728810321898179,
+      "max_abs_annual_difference": 0.4524797472207136
+    },
+    {
+      "pixel": 17726,
+      "variable": "VegN",
+      "unit": "g N/m2 cell",
+      "baseline_final500": 26.87319096774851,
+      "cumulative_final500": 26.89884719155937,
+      "difference": 0.025656223810859302,
+      "relative_percent": 0.09547144528407611,
+      "max_abs_annual_difference": 1.26567308267267
+    },
+    {
+      "pixel": 17726,
+      "variable": "SoilNH4",
+      "unit": "g N/m2 cell",
+      "baseline_final500": 1.6663944609533048,
+      "cumulative_final500": 1.666270220202317,
+      "difference": -0.00012424075098782517,
+      "relative_percent": -0.007455662743666945,
+      "max_abs_annual_difference": 0.6872449303049877
+    },
+    {
+      "pixel": 17726,
+      "variable": "SoilNO3",
+      "unit": "g N/m2 cell",
+      "baseline_final500": 0.0053915199588766,
+      "cumulative_final500": 0.005410525903402954,
+      "difference": 1.900594452635459e-05,
+      "relative_percent": 0.3525155182828026,
+      "max_abs_annual_difference": 0.10398165401572394
+    },
+    {
+      "pixel": 17726,
+      "variable": "leaching",
+      "unit": "g N/m2 cell/year",
+      "baseline_final500": 0.00010883346290551587,
+      "cumulative_final500": 0.0001420644368114523,
+      "difference": 3.323097390593644e-05,
+      "relative_percent": 30.533783469507,
+      "max_abs_annual_difference": 0.0026152673408432747
+    },
+    {
+      "pixel": 17726,
+      "variable": "runoff",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 416.5573048863411,
+      "cumulative_final500": 416.52382414984703,
+      "difference": -0.03348073649408434,
+      "relative_percent": -0.008037486343738387,
+      "max_abs_annual_difference": 30.818394660949707
+    },
+    {
+      "pixel": 17726,
+      "variable": "runoff_surf",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 217.54457825978398,
+      "cumulative_final500": 217.54971873721593,
+      "difference": 0.005140477431950785,
+      "relative_percent": 0.0023629535946477188,
+      "max_abs_annual_difference": 3.8965102434158325
+    },
+    {
+      "pixel": 17726,
+      "variable": "runoff_lat",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 182.96918135000394,
+      "cumulative_final500": 182.93294853150098,
+      "difference": -0.03623281850295257,
+      "relative_percent": -0.019802689302982877,
+      "max_abs_annual_difference": 10.183760100975633
+    },
+    {
+      "pixel": 17726,
+      "variable": "seepage",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 216.97325467064977,
+      "cumulative_final500": 216.95748672115803,
+      "difference": -0.01576794949173177,
+      "relative_percent": -0.007267231860289147,
+      "max_abs_annual_difference": 18.46776431798935
+    },
+    {
+      "pixel": 17726,
+      "variable": "gw_outflux",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 216.91455610251427,
+      "cumulative_final500": 216.89906966614723,
+      "difference": -0.015486436367041279,
+      "relative_percent": -0.0071394177713561815,
+      "max_abs_annual_difference": 17.869920253753662
+    },
+    {
+      "pixel": 17726,
+      "variable": "perc_l0",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 539.1147812910125,
+      "cumulative_final500": 539.3186002565387,
+      "difference": 0.20381896552623857,
+      "relative_percent": 0.0378062283950285,
+      "max_abs_annual_difference": 22.74958610534668
+    },
+    {
+      "pixel": 17726,
+      "variable": "perc_l1",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 371.74207648332884,
+      "cumulative_final500": 371.808510051357,
+      "difference": 0.0664335680281738,
+      "relative_percent": 0.01787087667251277,
+      "max_abs_annual_difference": 17.061275005340576
+    },
+    {
+      "pixel": 17726,
+      "variable": "perc_l2",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 335.5028111742411,
+      "cumulative_final500": 335.49405269979906,
+      "difference": -0.008758474442061015,
+      "relative_percent": -0.002610551730224508,
+      "max_abs_annual_difference": 58.3930127620697
+    },
+    {
+      "pixel": 17726,
+      "variable": "perc_l3",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 437.4610875690691,
+      "cumulative_final500": 437.4901013043597,
+      "difference": 0.02901373529061857,
+      "relative_percent": 0.006632300818307114,
+      "max_abs_annual_difference": 60.14242613315582
+    },
+    {
+      "pixel": 17726,
+      "variable": "perc_l4",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 804.3663388595581,
+      "cumulative_final500": 804.3401987075806,
+      "difference": -0.026140151977529058,
+      "relative_percent": -0.0032497819357521765,
+      "max_abs_annual_difference": 20.37866973876953
+    },
+    {
+      "pixel": 17726,
+      "variable": "perc_l5",
+      "unit": "mm/year (whole-cell area)",
+      "baseline_final500": 589.5769744720459,
+      "cumulative_final500": 589.5752366104126,
+      "difference": -0.0017378616332734964,
+      "relative_percent": -0.0002947641628694397,
+      "max_abs_annual_difference": 1.94281005859375
+    }
+  ],
+  "all_runs_passed": true,
+  "normalization": "Whole grid-cell area. Monthly native fluxes summed over calendar years. PERC bands are interface fluxes and are not summed into profile export."
+}

@@ -1,0 +1,66 @@
+{
+  "carbon_fluxes": [
+    "NEP",
+    "GPP",
+    "NPP",
+    "RH",
+    "estabc",
+    "negc_fluxes",
+    "firec",
+    "NBP",
+    "NBP_nat"
+  ],
+  "water_fluxes": [
+    "transp",
+    "evap",
+    "interc",
+    "prec"
+  ],
+  "methane": [
+    "CH4 emiss.",
+    "CH4 oxid",
+    "CH4 sink",
+    "CH4 fire",
+    "Soil_CH4"
+  ],
+  "carbon_pools": [
+    "SoilC_fast",
+    "SoilC_slow",
+    "LitC",
+    "LitC_bg",
+    "VegC"
+  ],
+  "nitrogen_fluxes": [
+    "nuptake",
+    "ndemand",
+    "nlosses",
+    "ninflux",
+    "estabn",
+    "negn_fluxes",
+    "firen"
+  ],
+  "nitrogen_pools": [
+    "SoilN",
+    "SoilN_slow",
+    "LitN",
+    "VegN",
+    "SoilNH4",
+    "SoilNO3"
+  ],
+  "drainage_and_leaching": [
+    "leaching",
+    "runoff",
+    "runoff_surf",
+    "runoff_lat",
+    "seepage",
+    "gw_outflux"
+  ],
+  "percolation": [
+    "perc_l0",
+    "perc_l1",
+    "perc_l2",
+    "perc_l3",
+    "perc_l4",
+    "perc_l5"
+  ]
+}

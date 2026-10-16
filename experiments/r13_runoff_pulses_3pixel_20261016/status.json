@@ -1,0 +1,74 @@
+[
+  {
+    "experiment": "baseline",
+    "pixel": 17726,
+    "exit_code": 0,
+    "elapsed_seconds": 243.99787726788782,
+    "balance_messages": [],
+    "completed_successfully": true,
+    "check_balance": true,
+    "fail_on_balance": true,
+    "binary_sha256": "71354d4e589b8e51f97c49ddf9b0a20c4b24f0c597b356a16dc70c3149109df5",
+    "config_sha256": "f4491e062b5764f33cecafc898cbb2c78af1df3063b5e1be9f98e0e1e4c4a123"
+  },
+  {
+    "experiment": "cumulative",
+    "pixel": 17726,
+    "exit_code": 0,
+    "elapsed_seconds": 245.6757210958749,
+    "balance_messages": [],
+    "completed_successfully": true,
+    "check_balance": true,
+    "fail_on_balance": true,
+    "binary_sha256": "94753ea2a0fc873ff815c70921f04adeac2462443a4dbf726c00467d0cefce50",
+    "config_sha256": "9e6643e2f407b8a3ef338125014b64664ba6c6522deea9cc14dd0f26ae6f359e"
+  },
+  {
+    "experiment": "baseline",
+    "pixel": 2016,
+    "exit_code": 0,
+    "elapsed_seconds": 123.38385388092138,
+    "balance_messages": [],
+    "completed_successfully": true,
+    "check_balance": true,
+    "fail_on_balance": true,
+    "binary_sha256": "71354d4e589b8e51f97c49ddf9b0a20c4b24f0c597b356a16dc70c3149109df5",
+    "config_sha256": "bbc6861f9c820ded1b88ddd3c540ba5ce927a39183c522fbea04add8c3df6cf1"
+  },
+  {
+    "experiment": "cumulative",
+    "pixel": 2016,
+    "exit_code": 0,
+    "elapsed_seconds": 122.62123597506434,
+    "balance_messages": [],
+    "completed_successfully": true,
+    "check_balance": true,
+    "fail_on_balance": true,
+    "binary_sha256": "94753ea2a0fc873ff815c70921f04adeac2462443a4dbf726c00467d0cefce50",
+    "config_sha256": "46b6fb1f65f8bc8aeb739502eec20aeb51a0284406aaa426c3c08562695ad43e"
+  },
+  {
+    "experiment": "baseline",
+    "pixel": 57311,
+    "exit_code": 0,
+    "elapsed_seconds": 80.30147170601413,
+    "balance_messages": [],
+    "completed_successfully": true,
+    "check_balance": true,
+    "fail_on_balance": true,
+    "binary_sha256": "71354d4e589b8e51f97c49ddf9b0a20c4b24f0c597b356a16dc70c3149109df5",
+    "config_sha256": "ef95777f08d79a3041cd9dd3c188db4eab1891f64c2b5e68a70f0c31702da1fa"
+  },
+  {
+    "experiment": "cumulative",
+    "pixel": 57311,
+    "exit_code": 0,
+    "elapsed_seconds": 79.44786844193004,
+    "balance_messages": [],
+    "completed_successfully": true,
+    "check_balance": true,
+    "fail_on_balance": true,
+    "binary_sha256": "94753ea2a0fc873ff815c70921f04adeac2462443a4dbf726c00467d0cefce50",
+    "config_sha256": "a7c662f8b8dc0d719bcce874eb64f4d1a5569d15f656f585a969cfa0b40bff99"
+  }
+]

@@ -1,0 +1,51 @@
+{
+  "source_commit": "c886522e3ad0686e4580d67d51e950ea429c50b8",
+  "candidate_sha256": "56de3f2f798f4e6bcd42b41f1349aa25bf98738c31a98ab51faddf775adeacf6",
+  "pixels": [
+    2016,
+    57311,
+    17726
+  ],
+  "labels": [
+    "baseline",
+    "cumulative"
+  ],
+  "compile_flags": "-DUSE_RAND48 -DUSE_MPI -DSAFE -DWITH_FPE -DUSE_NETCDF -DUSE_UDUNITS -DPERMUTE -DSTRICT_JSON -DCHECK_BALANCE",
+  "monthly_variables": [
+    "leaching",
+    "runoff",
+    "runoff_surf",
+    "runoff_lat",
+    "seepage",
+    "gw_outflux",
+    "perc"
+  ],
+  "experiments": {
+    "baseline": {
+      "source_sha256": "de8df9e449193a70829f4fdcf5b8f4aad42e1ccf9037745ecffabc5deb106e41",
+      "configs": {
+        "2016": "bbc6861f9c820ded1b88ddd3c540ba5ce927a39183c522fbea04add8c3df6cf1",
+        "57311": "ef95777f08d79a3041cd9dd3c188db4eab1891f64c2b5e68a70f0c31702da1fa",
+        "17726": "f4491e062b5764f33cecafc898cbb2c78af1df3063b5e1be9f98e0e1e4c4a123"
+      }
+    },
+    "cumulative": {
+      "source_sha256": "56de3f2f798f4e6bcd42b41f1349aa25bf98738c31a98ab51faddf775adeacf6",
+      "configs": {
+        "2016": "46b6fb1f65f8bc8aeb739502eec20aeb51a0284406aaa426c3c08562695ad43e",
+        "57311": "a7c662f8b8dc0d719bcce874eb64f4d1a5569d15f656f585a969cfa0b40bff99",
+        "17726": "9e6643e2f407b8a3ef338125014b64664ba6c6522deea9cc14dd0f26ae6f359e"
+      }
+    }
+  },
+  "spinup": 4500,
+  "years": [
+    -2650,
+    1850
+  ],
+  "final_window": [
+    1351,
+    1850
+  ],
+  "observers_included": false
+}

@@ -1,4 +1,18 @@
-# Next Steps
+# Next steps
+
+## Latest: R13 pulse-runoff correction - 16 October 2026
+
+This commit removes the per-pulse `lrunoff[l]=0.0` reset, retaining its
+once-per-call initialization. R13 part 4 is resolved. Fresh baseline
+`c886522e3` and corrected builds pass all six matched strict 4500-year-spinup-plus-1850
+runs. [Report](experiments/r13_runoff_pulses_3pixel_20261016/REPORT.md),
+[74 PNG plots](experiments/r13_runoff_pulses_3pixel_20261016/plots/index.html),
+and [current review status](HYDROLOGY_REVIEW_STATUS.md) give the evidence.
+Final-500 nitrate export changes are +28.05%/-0.79%/+30.53% for
+2016/57311/17726. GPP changes are below 0.001%; tropical gross methane
+increases 2.33%. This is not an equilibrium result. The tested baseline
+includes committed WA_MAX initialization and R13 parts 1/5. Earlier dated
+sections below retain their historical integration states.
 
 ## R9/R11 integration - 15 October 2026
 
