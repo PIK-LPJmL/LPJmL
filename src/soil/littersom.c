@@ -267,7 +267,7 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
       if (V<=epsilon)
         V=epsilon+epsilon;
       /*methanotrophy */
-      if(soil->wtable>=layerbound[l] && soil->CH4[l]/soildepth[l]/soil->wsat[l]*1000>0.0002)
+      if(soil->wtable>=layerbound[l])
       {
         oxidation=(Vmax_CH4/timesteps*soil->CH4[l]/soildepth[l]/soil->wsat[l]*1000)/(km_CH4+soil->CH4[l]/soildepth[l]/soil->wsat[l]*1000)*Q10_oxid[l]*soildepth[l]*V/1000;   // gCH4/m3/h*24 = gCH4/m3/d ->gCH4/layer/m2
         O2_need=min(oxidation*2*WO2/WCH4,soil->O2[l]);            // g02/layer/m2
