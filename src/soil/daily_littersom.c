@@ -94,6 +94,8 @@ Stocks daily_littersom(Stand *stand,                      /**< [inout] pointer t
     Real CH4_air, ScCH4, k_600, kCH4;
     Real O2_air, ScO2, kO2;
     Real *output_save=NULL,oxidation_save;
+    /* One emission-total snapshot per crop PFT; Stocks is only a container:
+       carbon holds c_emissum and nitrogen holds n2o_nitsum, not crop stocks. */
     Stocks *crop_sum_save=NULL;
     Pft *pft;
     Pftcrop *crop;
@@ -169,10 +171,14 @@ Stocks daily_littersom(Stand *stand,                      /**< [inout] pointer t
     for(dt=0;dt<timesteps;dt++)
     {
       soil_status(&savesoil, soil, npft+ncft);
+      /* littersom() also updates accounting outside Soil. Save it before the
+         trial so a rejected step can be undone without losing earlier totals. */
       if(output_save!=NULL)
         memcpy(output_save,stand->cell->output.data,
                config->totalsize*sizeof(Real));
       oxidation_save=stand->cell->balance.aCH4_oxid;
+      /* Separate-harvest emission sums belong to crop->sh and are restored
+         neither by soil_status() nor by restoring the output array. */
       if(crop_sum_save!=NULL)
         foreachpft(pft,p,&stand->pftlist)
         {
@@ -196,12 +202,15 @@ Stocks daily_littersom(Stand *stand,                      /**< [inout] pointer t
 
       if(fast_needed )
       {
-        /* Discard all accounting contributions from the rejected trial step. */
+        /* Reject the trial and restore soil, outputs and emission totals before
+           retrying with smaller steps; otherwise trial fluxes are counted twice. */
         soil_status(soil, &savesoil, npft+ncft);
         if(output_save!=NULL)
           memcpy(stand->cell->output.data,output_save,
                  config->totalsize*sizeof(Real));
         stand->cell->balance.aCH4_oxid=oxidation_save;
+        /* Undo the trial's crop-season C emissions and nitrification N2O sums;
+           the replacement steps below will add their own contributions. */
         if(crop_sum_save!=NULL)
           foreachpft(pft,p,&stand->pftlist)
           {
