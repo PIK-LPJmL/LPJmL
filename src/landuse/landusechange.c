@@ -464,7 +464,7 @@ static void regrowth(Cell *cell, /* pointer to cell */
     }
     natstand->prescribe_landcover = NO_LANDCOVER;
 
-    flux_estab=establishmentpft(natstand,npft,PREC_MAX,year,config);
+    flux_estab=establishmentpft(natstand,npft,cell->climbuf.aprec,year,config);
     getoutput(&cell->output,FLUX_ESTABC,config)+=flux_estab.carbon*natstand->frac;
     getoutput(&cell->output,FLUX_ESTABN,config)+=flux_estab.nitrogen*natstand->frac;
     cell->balance.flux_estab.carbon+=flux_estab.carbon*natstand->frac;

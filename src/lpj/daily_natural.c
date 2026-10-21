@@ -289,9 +289,9 @@ Real daily_natural(Stand *stand,                /**< [inout] stand pointer */
 
 #ifdef DAILY_ESTABLISHMENT
   if (year==911 && day==365) /* TODO: replace the hardcoded value 911 with a more indicative flag like first_year_of_spinup */
-    flux_estab=establishmentpft(stand,config->pftpar,npft,config->ntypes,stand->cell->balance.aprec,year);
+    flux_estab=establishmentpft(stand,config->pftpar,npft,config->ntypes,stand->cell->climbuf.aprec,year);
   else if (year>911)
-    flux_estab=establishmentpft(stand,config->pftpar,npft,config->ntypes,stand->cell->balance.aprec,year);
+    flux_estab=establishmentpft(stand,config->pftpar,npft,config->ntypes,stand->cell->climbuf.aprec,year);
   getoutput(output,FLUX_ESTABC,config)+=flux_estab.carbon*stand->frac;
   getoutput(output,FLUX_ESTABN,config)+=flux_estab.nitrogen*stand->frac;
   stand->cell->balance.flux_estab.carbon+=flux_estab.carbon*stand->frac;

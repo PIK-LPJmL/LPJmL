@@ -24,7 +24,7 @@ of `major.minor.patch` with
 ### Contributors
 
 - author: Werner von Bloh (bloh@pik-potsdam.de), Sebastian Ostberg (ostberg@pik-potsdam.de)
-- code review: Sebastian Ostberg (ostberg@pik-potsdam.de)
+- code review: Sebastian Ostberg (ostberg@pik-potsdam.de), Sibyll Schaphoff (sibylls@pik-potsdam.de)
 
 ### Added
 
@@ -53,6 +53,11 @@ The following land use map allows 2 different type of others in the input file:
 - Landuse related input files updated for 2 cell test case.
 - Preciptitation on urban area is going directly to runoff, N deposition is leached.
 - New landuse dataset includig urban, fallow, annual others and perennial others areas used.
+- Use consistent precipitation threshold `climbuf.aprec` for establishment of natural PFTs in `annual_natural.c`, `daily_natural.c` and `landusechange.c` instead of dummy `PREC_MAX` in `landusechange.c` and `balance.aprec` in `annual_natural.c` and `daily_natural.c`.
+
+### Removed
+
+- Macro `PREC_MAX` removed from `pft.h` since it is no longer used.
 
 ### Fixed
 
