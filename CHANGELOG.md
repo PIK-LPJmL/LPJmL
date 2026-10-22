@@ -63,7 +63,7 @@ The following land use map allows 2 different type of others in the input file:
 - Urban land-use change handling corrected in `landusechange.c`.
 
 
-## [6.1.12] - 2026-10-15
+## [6.1.12] - 2026-10-16
 
 ### Contributors
 
