@@ -114,7 +114,7 @@ Bool convertunits(double *slope,        /**< slope */
   printf("%s -> %s= %g %g\n",fromstr,tostr,*slope,*intercept);
 #endif
   ut_free_system(unit_system);
-  return FALSE;
+  return (conv==NULL);
 #else
   if(isout)
     fprintf(stderr,"ERROR430: lpjml compiled without udunits2, no conversion from %s to %s for variable %s in '%s' possible.\n",
