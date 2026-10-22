@@ -95,8 +95,12 @@
   "fix_deposition_shuffle" : true,       /* randomly shuffle depositions in the interval */
   "fix_landuse" : false,                 /* fix landuse after fix_landuse_year; different than landuse = const - where all years are the same */
   "fix_landuse_year" : 1901,             /* year after land use is fixed */
+#ifdef FROM_RESTART
   "fix_co2" : false,                     /* fix atmospheric CO2 after specified year */
-  "fix_co2_year" : 1901,                 /* year after CO2 is fixed */
+#else
+  "fix_co2" : true,                      /* keep spinup CO2 fixed */
+#endif
+  "fix_co2_year" : 1700,                 /* year after CO2 is fixed */
   "fix_ch4" : false,                     /* fix atmospheric CH4 after specified year */
   "fix_ch4_year" : 1901,                 /* year after CH4 is fixed */
   "relative_humidity" : false,           /* humidity is in units of relative humidity (true/false) */

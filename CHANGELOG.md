@@ -20,6 +20,16 @@ of `major.minor.patch` with
 
 ## [Unreleased]
 
+### Changed
+
+- Estimate analytical SOM nitrogen equilibrium separately from carbon, using local litter and immobilization inputs, organic nitrogen losses and time-integrated donor stocks. Preserve these measurements during natural wetland transitions. Restarts now require the corresponding nitrogen accounting fields; regenerate older restart files without them.
+- Keep CO2 fixed at its 1700 value in the default natural-spinup configuration; restart runs retain variable CO2.
+
+### Fixed
+
+- Count soil decomposition days once with and without methane.
+- Allow inundation duration to exceed the stress threshold and apply grass mortality at an inundation stress ratio of three.
+
 
 ## [6.1.11] - 2026-09-21
 

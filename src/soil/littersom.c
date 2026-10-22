@@ -104,6 +104,12 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
   //Real epsilon_O2 = 0;
   Real NH4_mineral=0;
   soil=&stand->soil;
+  /* Fluxes already include dt; donor exposure needs dt exactly once. */
+  forrootsoillayer(l)
+  {
+    soil->som_n_exposure[l].fast+=max(0,soil->pool[l].fast.nitrogen)*(1.0/timesteps);
+    soil->som_n_exposure[l].slow+=max(0,soil->pool[l].slow.nitrogen)*(1.0/timesteps);
+  }
   *methaneflux_litter=*runoff=*MT_water=*ch4_sink=0;
 
 
@@ -329,6 +335,7 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
       NH4_mineral=min(soil->pool[l].fast.nitrogen,methaneflux_soil*WC/WCH4/CN_fast);
       NH4_mineral=max(0,NH4_mineral);
       soil->pool[l].fast.nitrogen-=NH4_mineral;
+      soil->som_n_loss[l].fast+=NH4_mineral;
       soil->NH4[l]+=NH4_mineral;
 
       if(soil->NH4[l]<-epsilon)
@@ -345,7 +352,9 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
       soil->pool[l].slow.carbon-=flux_soil[l].slow.carbon;
       soil->pool[l].fast.carbon-=flux_soil[l].fast.carbon;
       soil->pool[l].slow.nitrogen-=flux_soil[l].slow.nitrogen;
+      soil->som_n_loss[l].slow+=flux_soil[l].slow.nitrogen;
       soil->pool[l].fast.nitrogen-=flux_soil[l].fast.nitrogen;
+      soil->som_n_loss[l].fast+=flux_soil[l].fast.nitrogen;
       soil_cflux+=flux_soil[l].slow.carbon+flux_soil[l].fast.carbon;
       F_Nmineral=flux_soil[l].slow.nitrogen+flux_soil[l].fast.nitrogen;
       soil->NH4[l]+=F_Nmineral;
@@ -606,7 +615,9 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
         getoutputindex(&stand->cell->output,CSHIFT_SLOW_NV,l,config)+=(1-soil->fastfrac)*(1-param.atmfrac)*decom_sum.carbon*soil->c_shift[l][soil->litter.item[p].pft->id].slow;
       }
       soil->pool[l].slow.nitrogen+=(1-soil->fastfrac)*(1-param.atmfrac)*decom_sum.nitrogen*soil->c_shift[l][soil->litter.item[p].pft->id].slow;
+      soil->som_n_litter[l].slow+=(1-soil->fastfrac)*(1-param.atmfrac)*decom_sum.nitrogen*soil->c_shift[l][soil->litter.item[p].pft->id].slow;
       soil->pool[l].fast.nitrogen+=soil->fastfrac*(1-param.atmfrac)*decom_sum.nitrogen*soil->c_shift[l][soil->litter.item[p].pft->id].fast;
+      soil->som_n_litter[l].fast+=soil->fastfrac*(1-param.atmfrac)*decom_sum.nitrogen*soil->c_shift[l][soil->litter.item[p].pft->id].fast;
       /* NO3 and N2O from mineralization of organic matter */
       F_Nmineral=max(0,decom_sum.nitrogen*param.atmfrac*(soil->fastfrac*soil->c_shift[l][soil->litter.item[p].pft->id].fast+(1-soil->fastfrac)*soil->c_shift[l][soil->litter.item[p].pft->id].slow));
       F_Nmineral_all+=F_Nmineral;
@@ -637,6 +648,7 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
           if(n_immo>N_sum)
             n_immo=N_sum;
           soil->pool[l].fast.nitrogen+=n_immo;
+          soil->som_n_immo[l].fast+=n_immo;
           soil->decomp_litter_pft[soil->litter.item[p].pft->id].nitrogen+=n_immo;
           getoutput(&stand->cell->output,N_IMMO,config)+=n_immo*stand->frac;
           if(isagriculture(stand))
@@ -668,6 +680,7 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
           if(n_immo>N_sum)
             n_immo=N_sum;
           soil->pool[l].slow.nitrogen+=n_immo;
+          soil->som_n_immo[l].slow+=n_immo;
           soil->decomp_litter_pft[soil->litter.item[p].pft->id].nitrogen+=n_immo;
           getoutput(&stand->cell->output,N_IMMO,config)+=n_immo*stand->frac;
           if(isagriculture(stand))

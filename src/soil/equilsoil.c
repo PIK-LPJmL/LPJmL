@@ -28,23 +28,37 @@
 #include "lpj.h"
 #include <float.h>
 
-static Bool update_pool(Stocks *pool,Stocks input,Real rate,Real relaxation)
+static Bool update_pool(Real *pool,Real input,Real rate,Real relaxation)
 {
-  Stocks target;
+  Real target;
   if(!isfinite(rate) || rate<=EQUILSOIL_MIN_DECAY_RATE ||
-     !isfinite(input.carbon) || !isfinite(input.nitrogen) ||
-     input.carbon<0 || input.nitrogen<0 || relaxation==0)
+     !isfinite(input) || input<0 || relaxation==0)
     return FALSE;
   /* Check the quotient before division, including builds with FPE traps. */
-  if(rate<1 && (input.carbon>DBL_MAX*rate || input.nitrogen>DBL_MAX*rate))
+  if(rate<1 && input>DBL_MAX*rate)
     return FALSE;
-  target.carbon=input.carbon/rate;
-  target.nitrogen=input.nitrogen/rate;
-  if(!isfinite(target.carbon) || !isfinite(target.nitrogen))
+  target=input/rate;
+  if(!isfinite(target))
     return FALSE;
-  pool->carbon=(1-relaxation)*pool->carbon+relaxation*target.carbon;
-  pool->nitrogen=(1-relaxation)*pool->nitrogen+relaxation*target.nitrogen;
+  *pool=(1-relaxation)*(*pool)+relaxation*target;
   return TRUE;
+}
+
+static Bool update_n_pool(Real *pool,Real litter,Real immo,Real loss,
+                          Real exposure,Real days,Real relaxation)
+{
+  Real input,rate;
+  if(!isfinite(days) || days<=0 || !isfinite(exposure) || exposure<=0 ||
+     !isfinite(litter) || litter<0 || !isfinite(immo) || immo<0 ||
+     !isfinite(loss) || loss<=0 || litter>DBL_MAX-immo)
+    return FALSE;
+  /* k_N reproduces the measured loss at the time-weighted donor stock. */
+  if((exposure<1 && loss>DBL_MAX*exposure) ||
+     (days<1 && litter+immo>DBL_MAX*days))
+    return FALSE;
+  rate=loss/exposure;
+  input=(litter+immo)/days;
+  return update_pool(pool,input,rate,relaxation);
 }
 
 void equilsoil(Soil *soil,            /**< pointer to soil data */
@@ -58,7 +72,7 @@ void equilsoil(Soil *soil,            /**< pointer to soil data */
   int l,p;
   Real epsilon_gas, soilmoist, V;
   Poolpar sum;
-  Stocks input_fast,input_slow;
+  Real input_fast,input_slow;
   Bool valid_fast,valid_slow;
   if(soil->count<=0)
     return;
@@ -119,17 +133,22 @@ void equilsoil(Soil *soil,            /**< pointer to soil data */
   }
   forrootsoillayer(l)
   {
-    input_fast.carbon=input_fast.nitrogen=0;
-    input_slow.carbon=input_slow.nitrogen=0;
+    input_fast=input_slow=0;
     for(p=0;p<ntotpft;p++)
     {
-      input_fast.carbon+=param.fastfrac*soil->decomp_litter_pft[p].carbon*soil->c_shift[l][p].fast;
-      input_fast.nitrogen+=param.fastfrac*soil->decomp_litter_pft[p].nitrogen*soil->c_shift[l][p].fast;
-      input_slow.carbon+=(1-param.fastfrac)*soil->decomp_litter_pft[p].carbon*soil->c_shift[l][p].slow;
-      input_slow.nitrogen+=(1-param.fastfrac)*soil->decomp_litter_pft[p].nitrogen*soil->c_shift[l][p].slow;
+      input_fast+=param.fastfrac*soil->decomp_litter_pft[p].carbon*soil->c_shift[l][p].fast;
+      input_slow+=(1-param.fastfrac)*soil->decomp_litter_pft[p].carbon*soil->c_shift[l][p].slow;
     }
-    update_pool(&soil->pool[l].fast,input_fast,soil->decay_rate[l].fast,relaxation);
-    update_pool(&soil->pool[l].slow,input_slow,soil->decay_rate[l].slow,relaxation);
+    update_pool(&soil->pool[l].fast.carbon,input_fast,soil->decay_rate[l].fast,relaxation);
+    update_pool(&soil->pool[l].slow.carbon,input_slow,soil->decay_rate[l].slow,relaxation);
+    /* Local N inputs include immobilization without carbon-weight redistribution.
+     * New c_shift weights require remeasurement in the following window. */
+    update_n_pool(&soil->pool[l].fast.nitrogen,soil->som_n_litter[l].fast,
+                  soil->som_n_immo[l].fast,soil->som_n_loss[l].fast,
+                  soil->som_n_exposure[l].fast,soil->count,relaxation);
+    update_n_pool(&soil->pool[l].slow.nitrogen,soil->som_n_litter[l].slow,
+                  soil->som_n_immo[l].slow,soil->som_n_loss[l].slow,
+                  soil->som_n_exposure[l].slow,soil->count,relaxation);
   }
 
   if(nremove)

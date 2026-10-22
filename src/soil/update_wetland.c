@@ -53,6 +53,25 @@ static void checkbalance2(const Cell *cell,Stocks start,Real water_before,const 
 
 #endif
 
+/* Equilibrium measurements are needed when natural and wetland stands mix. */
+static void mix_som_n(Stand *stand1,const Stand *stand2)
+{
+  int l;
+  Soil *soil1=&stand1->soil;
+  const Soil *soil2=&stand2->soil;
+  forrootsoillayer(l)
+  {
+    mixpool(soil1->som_n_litter[l].fast,soil2->som_n_litter[l].fast,stand1->frac,stand2->frac);
+    mixpool(soil1->som_n_litter[l].slow,soil2->som_n_litter[l].slow,stand1->frac,stand2->frac);
+    mixpool(soil1->som_n_immo[l].fast,soil2->som_n_immo[l].fast,stand1->frac,stand2->frac);
+    mixpool(soil1->som_n_immo[l].slow,soil2->som_n_immo[l].slow,stand1->frac,stand2->frac);
+    mixpool(soil1->som_n_loss[l].fast,soil2->som_n_loss[l].fast,stand1->frac,stand2->frac);
+    mixpool(soil1->som_n_loss[l].slow,soil2->som_n_loss[l].slow,stand1->frac,stand2->frac);
+    mixpool(soil1->som_n_exposure[l].fast,soil2->som_n_exposure[l].fast,stand1->frac,stand2->frac);
+    mixpool(soil1->som_n_exposure[l].slow,soil2->som_n_exposure[l].slow,stand1->frac,stand2->frac);
+  }
+}
+
 static void updatepresent(Bool present[],int position[],const Pftlist *pftlist,int ntotpft)
 {
   const Pft *pft;
@@ -276,6 +295,8 @@ void update_wetland(Cell *cell,          /**< pointer to cell */
           //        modify soil C pools -> acrotelm C density mixture of wetland and non-wetland SOM
           natstand->frac = min(frac,delta_wetland); // make mixsoil and mix_veg_stock work correctly
           delta_wetland=natstand->frac;
+          if(config->equilsoil)
+            mix_som_n(wetstand,natstand);
           mixsoil(wetstand, natstand,year,ntotpft,config);
           updatepresent(present,position,&wetstand->pftlist,ntotpft);
           foreachpft(pft, p, &natstand->pftlist)
@@ -351,6 +372,8 @@ void update_wetland(Cell *cell,          /**< pointer to cell */
           frac = wetstand->frac;
           wetstand->frac = -delta_wetland;  // trick to make mixsoil do it
           updatepresent(present,position,&natstand->pftlist,ntotpft);
+          if(config->equilsoil)
+            mix_som_n(natstand,wetstand);
           mixsoil(natstand, wetstand,year,ntotpft,config);
 
           foreachpft(wetpft, p, &wetstand->pftlist)

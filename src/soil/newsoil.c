@@ -22,6 +22,13 @@ void newsoil(Soil *soil /**< pointer to soil data */)
   soil->litter.agtop_wcap=soil->litter.agtop_moist=soil->litter.agtop_cover=soil->litter.agtop_temp=0;
   forrootsoillayer(l)
     soil->pool[l].fast.carbon=soil->pool[l].slow.carbon=soil->pool[l].fast.nitrogen=soil->pool[l].slow.nitrogen=soil->YEDOMA=0.0;
+  forrootsoillayer(l)
+  {
+    soil->som_n_litter[l].fast=soil->som_n_litter[l].slow=0;
+    soil->som_n_immo[l].fast=soil->som_n_immo[l].slow=0;
+    soil->som_n_loss[l].fast=soil->som_n_loss[l].slow=0;
+    soil->som_n_exposure[l].fast=soil->som_n_exposure[l].slow=0;
+  }
   soil->snowheight=soil->snowfraction=0;
   for(l=0;l<NTILLLAYER;l++)
     soil->df_tillage[l]=1.0;
