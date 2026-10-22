@@ -35,6 +35,7 @@ Map *fscanmap(LPJfile *file,   /**< pointer to LPJ file */
       fprintf(stderr,"ERROR225: Name '%s' for array not found.\n",key);
     return NULL;
   }
+  json_mark_read(array);
   if(json_object_get_type(array)!=json_type_array)
   {
     if(verb)

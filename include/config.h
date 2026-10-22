@@ -158,6 +158,7 @@ struct config
   Bool nopp;              /**< no piping thru preprocessor (TRUE/FALSE) */
   Bool print_noread;      /**< print variable names not read from restart file (TRUE/FALSE) */
   Bool pedantic;          /**< enables pedantic mode, stops on some warnings (TRUE/FALSE) */
+  Bool check_json_read;   /**< print variables defined in configuration file but never read (TRUE/FALSE) */
   Bool fail_on_balance;   /**< fail on balance error (TRUE/FALSE) */
   char *sim_name;         /**< Desciption of LPJ simulation */
   char *coupled_model;    /**< name of coupled model or NULL */
@@ -406,6 +407,7 @@ extern void freeconfig_netcdf(Netcdf_config *);
 extern void createconfig(const Config *);
 extern Bool checkuniqoutput(int,int,const Config *);
 extern void closeconfig(LPJfile *);
+extern void closemetafile(LPJfile *);
 
 /* Definition of macros */
 

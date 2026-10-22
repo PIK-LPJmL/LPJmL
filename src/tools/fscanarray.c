@@ -35,6 +35,7 @@ LPJfile *fscanarray(LPJfile *file,    /**< pointer to a LPJ file             */
       fprintf(stderr,"ERROR225: Name '%s' not found.\n",name);
     return NULL;
   }
+  json_mark_read(item);
   if(json_object_get_type(item)!=json_type_array)
   {
     if(verb)

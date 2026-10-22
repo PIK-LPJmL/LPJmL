@@ -3,7 +3,7 @@
 lpjcheck \- Checks syntax of LPJmL configuration files
 .SH SYNOPSIS
 .B lpjcheck
-[\-h] [\-v] [\-q] [\-nocheck] [-vv] [\-ofiles] [\-param] [-nopp] [-pp cmd] [\-pedantic] [\-couple host[:port]] [\-outpath \fIdir\fP]
+[\-h] [\-v] [\-q] [\-nocheck] [-vv] [\-ofiles] [\-param] [-nopp] [-pp cmd] [\-pedantic] [-check_json_read] [\-couple host[:port]] [\-outpath \fIdir\fP]
 [\-inpath \fIdir\fP] [\-restartpath \fIdir\fP] [[\-Dmacro[=value]] [\-I\fIdir\fP] ...]
 \fIfilename\fP
 .SH DESCRIPTION
@@ -40,6 +40,9 @@ Set preprocessor program to cmd. Default is \fBcpp\fP.
 .TP
 \-pedantic
 Return error on warnings.
+.TP
+\-check_json_read
+Print variables defined in the configuration file but never read.
 .TP
 \-couple host[:port]
 Set host where the coupled model is running. Default is localhost. Port is the port number for ingoing and outgoing data. Default port number is 2224.

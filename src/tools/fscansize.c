@@ -43,6 +43,7 @@ Bool fscansize(LPJfile *file,    /**< pointer to LPJ file */
       return TRUE;
     }
   }
+  json_mark_read(item);
   if(json_object_get_type(item)!=json_type_int)
   {
     if(verb)

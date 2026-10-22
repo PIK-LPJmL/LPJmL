@@ -20,4 +20,5 @@
 void closeconfig(LPJfile *file)
 {
   json_object_put(file);
+  free_json_read();
 } /* of 'closeconfig' */

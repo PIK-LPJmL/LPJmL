@@ -117,6 +117,8 @@ Bool readconfig(Config *config,        /**< LPJ configuration */
     closeconfig(lpjfile);
     return TRUE;
   }
+  if(config->check_json_read && isroot(*config))
+    json_report_unread(lpjfile);
   closeconfig(lpjfile);
   return FALSE;
 } /* of 'readconfig' */

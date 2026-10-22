@@ -20,6 +20,14 @@ of `major.minor.patch` with
 
 ## [Unreleased]
 
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de)
+- code review:
+
+### Added
+
+- Command line option `-check_json_read` added to print variables that are defined in the configuration file but never read.
 
 ## [6.1.12] - 2026-10-16
 

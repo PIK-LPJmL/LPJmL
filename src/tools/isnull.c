@@ -30,5 +30,9 @@ Bool isnull(const LPJfile *file, /**< pointer to a LPJ file             */
     return json_object_get_type(file)==json_type_null;
   if(!json_object_object_get_ex(file,key,&item))
     return FALSE;
+  if(item==NULL)
+    json_mark_read_null(file,key);
+  else
+    json_mark_read(item);
   return json_object_get_type(item)==json_type_null;
 } /* of 'isnull' */
