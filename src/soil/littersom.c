@@ -711,8 +711,7 @@ Stocks littersom(Stand *stand,                      /**< [inout] pointer to stan
   }   /*end soil->litter.n*/
 
   if(soil->maxthaw_depth>0)
-    gasdiffusion(&stand->soil,airtemp,pch4,&CH4_em,runoff,&CH4_sink,bCH4,bO2,timesteps,
-                 config->frozen_oxygen_diffusion_guard,config->frozen_methane_diffusion_guard);
+    gasdiffusion(&stand->soil,airtemp,pch4,&CH4_em,runoff,&CH4_sink,bCH4,bO2,timesteps);
   *ch4_sink+=CH4_sink;
   *methaneflux_litter+=CH4_em;
 

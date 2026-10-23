@@ -118,7 +118,8 @@ Real nuptake_grass(Pft *pft,             /**< pointer to PFT data */
       }
     }
   }
-  if(config->fertilizer_input==AUTO_FERTILIZER)
+  if(config->fertilizer_input==AUTO_FERTILIZER
+    && (pft->stand->type->landusetype==GRASSLAND || pft->stand->type->landusetype==OTHERS || pft->stand->type->landusetype==BIOMASS_GRASS || pft->stand->type->landusetype==AGRICULTURE_GRASS || pft->stand->type->landusetype == SETASIDE_RF || pft->stand->type->landusetype == SETASIDE_IR))
   {
     data=pft->stand->data;
     autofert_n=*n_plant_demand-(vegn_sum_grass(pft)+pft->bm_inc.nitrogen);
@@ -182,6 +183,8 @@ Real nuptake_grass(Pft *pft,             /**< pointer to PFT data */
       else
         pft->vscal+=min(1,*ndemand_leaf/(ndemand_leaf_opt/(1+pft->par->knstore)));
     }
+    else
+      pft->vscal+=1;
   }
   switch(pft->stand->type->landusetype)
   {

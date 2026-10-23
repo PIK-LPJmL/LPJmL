@@ -265,8 +265,7 @@ void mixsoilenergy(Stand *stand1, const Stand *stand2, const Config *config)
     mixpool(stand1->soil.enth[l],stand2->soil.enth[l],stand1->frac,stand2->frac);
   /* update soil temps */
   Soil_thermal_prop therm;
-  calc_soil_thermal_props(UNKNOWN, &therm, &(stand1->soil), NULL, NULL,
-                          config->soilpar_option, config->johansen, FALSE);
+  calc_soil_thermal_props(UNKNOWN, &therm, &(stand1->soil), NULL, NULL ,config->johansen, FALSE);
   compute_mean_layer_temps_from_enth(stand1->soil.temp,stand1->soil.enth,&therm);
 } /* of 'mixsoilenergy' */
 

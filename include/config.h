@@ -292,8 +292,6 @@ struct config
   Bool extflow;        /** external flow enabled */
   Bool percolation_heattransfer; /**< water heat transfer enabled */
   Bool johansen;       /**< johansen enabled */
-  Bool frozen_oxygen_diffusion_guard; /**< block whole-column O2 diffusion for a frozen low-porosity layer */
-  Bool frozen_methane_diffusion_guard; /**< block whole-column CH4 diffusion for a frozen low-porosity layer */
   Bool gsi_phenology;	/**< GSI phenology enabled (TRUE/FALSE) */
   Bool transp_suction_fcn; /**< transpiration reduction function enabled */
   Bool equilsoil;      /**< equilsoil is called */

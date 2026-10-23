@@ -409,10 +409,6 @@ void fprintconfig(FILE *file,          /**< File pointer to text output file */
 #endif
   if(config->johansen)
     len=printsim(file,len,&count,"Johansen conductivity");
-  if(config->with_methane && !config->frozen_oxygen_diffusion_guard)
-    len=printsim(file,len,&count,"frozen whole-column O2 diffusion guard disabled");
-  if(config->with_methane && !config->frozen_methane_diffusion_guard)
-    len=printsim(file,len,&count,"frozen whole-column CH4 diffusion guard disabled");
   if(config->percolation_heattransfer)
     len=printsim(file,len,&count,"percolation heattransfer");
   if(config->prescribe_landcover)

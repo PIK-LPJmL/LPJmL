@@ -18,7 +18,6 @@
 
 #define length 1.0 /* characteristic length (m) */
 #define GWCOEFF 0.01 /**< groundwater outflow coefficient (average amount of release time in reservoir) */
-
 #define LEAF 0
 #define WOOD 1
 
@@ -261,13 +260,10 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
         if(isrice || getlandusetype(stand)==SETASIDE_WETLAND)
           cell->balance.ricefrac+=stand->frac;
 
+        getoutput(&cell->output,CH4_EMISSIONS,config)+=ebul*stand->frac;
         cell->balance.aCH4_em+=ebul*stand->frac;
-        if((getlandusetype(stand) == WETLAND)  ||
-           ( getlandusetype(stand) == NATURAL))
-        {
-          getoutput(&cell->output,CH4_EMISSIONS,config)+=ebul*stand->frac;
-          getoutput(&stand->cell->output,CH4_EMISSIONS_WET,config) += ebul*stand->frac;;
-        }
+        if((getlandusetype(stand) == WETLAND) || (getlandusetype(stand) == NATURAL))
+          getoutput(&stand->cell->output,CH4_EMISSIONS_WET,config)+=ebul;
         if(!isnatural(stand))
         {
           if(isrice || getlandusetype(stand)==SETASIDE_WETLAND)
@@ -287,9 +283,7 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
           }
         }
       }
-      /* update soil and litter properties to account for all changes since last call of littersom */
-//      if(config->soilpar_option==NO_FIXED_SOILPAR || (config->soilpar_option==FIXED_SOILPAR && year<config->soilpar_fixyear))
-//        pedotransfer(stand,NULL,NULL,stand->frac,config->fail_on_balance);
+      /* update litter properties to account for all changes since last call of littersom */
       updatelitterproperties(stand,stand->frac);
       stand->soil.litter.avg_fbd[0]*=(1-param.bioturbate);
       stand->soil.litter.avg_fbd[NFUELCLASS]*=(1-param.bioturbate);
@@ -326,17 +320,15 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
       if(config->with_methane)
       {
         rice_em+=rice_emiss;
+        getoutput(&cell->output,CH4_SINK,config)+=CH4_sink*stand->frac;
         cell->balance.aCH4_sink+=CH4_sink*stand->frac;
         getoutput(&cell->output,CH4_LITTER,config)+=CH4_em*stand->frac;
 
+        getoutput(&cell->output,CH4_EMISSIONS,config) += CH4_em*stand->frac;
         cell->balance.aCH4_em+=CH4_em*stand->frac;
-        if((getlandusetype(stand) == WETLAND) ||
-           (getlandusetype(stand) == NATURAL))
-        {
-          getoutput(&cell->output,CH4_SINK,config)+=CH4_sink*stand->frac;
-          getoutput(&cell->output,CH4_EMISSIONS,config) += (CH4_em+CH4_sink)*stand->frac;
-          getoutput(&stand->cell->output,CH4_EMISSIONS_WET,config) += CH4_em*stand->frac;
-        }        if(!isnatural(stand))
+        if((getlandusetype(stand) == WETLAND) || (getlandusetype(stand) == NATURAL))
+          getoutput(&stand->cell->output,CH4_EMISSIONS_WET,config)+=CH4_em+CH4_sink;
+        if(!isnatural(stand))
         {
           if(isrice || getlandusetype(stand)==SETASIDE_WETLAND)
           {

@@ -56,8 +56,7 @@ void test_after_one_and_two_heatconduction_days_temps_should_match_analytical_so
   }
 
   /* --- get thermal properties ---- */
-  calc_soil_thermal_props(UNKNOWN, &th, &test_soil, NULL, NULL,
-                          PRESCRIBED_SOILPAR, TRUE, TRUE);
+  calc_soil_thermal_props(UNKNOWN, &th, &test_soil, NULL, NULL, TRUE, TRUE);
 
    /* --- apply conduction and confirm solution of first day ---- */
   update_soil_thermal_state(&test_soil, 2, &test_config);
@@ -105,8 +104,7 @@ void test_after_one_heat_conduction_day_temps_should_match_analytical_solution_f
   }
 
   /* --- get thermal properties ---- */
-  calc_soil_thermal_props(UNKNOWN, &th, &test_soil, NULL, NULL,
-                          PRESCRIBED_SOILPAR, TRUE, TRUE);
+  calc_soil_thermal_props(UNKNOWN, &th, &test_soil, NULL, NULL, TRUE, TRUE);
 
   /* --- apply conduction and confirm solution of first day ---- */
   update_soil_thermal_state(&test_soil, -2, &test_config);

@@ -23,7 +23,6 @@ void calc_soil_thermal_props(Uniform_temp_sign uniform_temp_sign,       /**< fla
                              const Soil *soil,                          /**< Soil structure from which water content etc is obtained  */
                              const Real *waterc_abs,                    /**< Absolute total water content of soillayers (including ice) (mm) */
                              const Real *solc_abs,                      /**< Absolute total content of solids of soillayers (mm) */
-                             int soilpar_option,                        /**< soil parameter option */
                              Bool johansen,                             /**< Flag to activate johansen method */
                              Bool with_conductivity                     /**< Flag to activate conductivity update  */
                             )
@@ -81,7 +80,7 @@ void calc_soil_thermal_props(Uniform_temp_sign uniform_temp_sign,       /**< fla
         /* get frozen and unfrozen conductivity with johansens approach */
 
         /* saturated conductivities */
-        por = soil->wsat[layer];
+        por = soil -> wsat[layer];
         tmp = K_SOLID_LOG * (1 - por);
         if(calc_frozen_values)
           lam_sat_froz   = pow(10, tmp + K_ICE_LOG   * por); /* geometric mean  */

@@ -38,8 +38,7 @@ void test_no_nas_should_be_generated_in_thermal_props_if_soil_has_no_water_and_p
   }
   
   /* --- calc soil thermal properties --- */
-  calc_soil_thermal_props(UNKNOWN, &thermal_props, &test_soil, NULL, NULL,
-                          PRESCRIBED_SOILPAR, TRUE, TRUE);
+  calc_soil_thermal_props(UNKNOWN, &thermal_props, &test_soil, NULL, NULL, TRUE, TRUE);
 
   /* --- assert that thermal properties has no nas  --- */
   for (int i = 0; i < NSOILLAYER; i++)
@@ -60,8 +59,7 @@ void test_soil_thermal_properties_of_simple_soil_should_be_still_the_same(void)
   Soil_thermal_prop thermal_props;
   setup_simple_soil(&test_soil);
 
-  calc_soil_thermal_props(UNKNOWN, &thermal_props, &test_soil, NULL, NULL,
-                          PRESCRIBED_SOILPAR, TRUE, TRUE);
+  calc_soil_thermal_props(UNKNOWN, &thermal_props, &test_soil, NULL, NULL, TRUE, TRUE);
 
   the_thermal_prop_should_be_as_ever(thermal_props);
   teardown_soil_sub_structs(&test_soil);
@@ -76,8 +74,7 @@ void test_conductivtiy_of_waterless_soil_should_be_as_manually_calculated()
   set_soilwater_to_zero(&test_soil);
 
   /* calculate thermal properties */
-  calc_soil_thermal_props(UNKNOWN, &thermal_props, &test_soil, NULL, NULL,
-                          PRESCRIBED_SOILPAR, TRUE, TRUE);
+  calc_soil_thermal_props(UNKNOWN, &thermal_props, &test_soil, NULL, NULL, TRUE, TRUE);
 
   /* For elements (i.e. intervals betwee gridpoints) that are fully contained in a layer
    * the thermal conductivity should equal the dry conductivity of the layer. */

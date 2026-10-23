@@ -31,7 +31,7 @@ char *sprintcoord(String text,const Coord *coord)
 /* No gas exchange in reaction tests; count calls to check the retained thaw gate. */
 void gasdiffusion(Soil *soil,Real airtemp,Real pch4,Real *emission,
                   Real *runoff,Real *sink,const Real *bCH4,const Real *bO2,
-                  int timesteps,Bool oxygen_guard,Bool methane_guard)
+                  int timesteps)
 {
   (void)soil;
   (void)airtemp;
@@ -40,7 +40,6 @@ void gasdiffusion(Soil *soil,Real airtemp,Real pch4,Real *emission,
   (void)bCH4;
   (void)bO2;
   (void)timesteps;
-  assert(!oxygen_guard && !methane_guard);
   *emission=*sink=0;
   diffusion_calls++;
 }

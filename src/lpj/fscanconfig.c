@@ -384,14 +384,6 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
   config->johansen = TRUE;
   if(fscanbool(file,&config->johansen,"johansen",!config->pedantic,verbose))
     return TRUE;
-  config->frozen_oxygen_diffusion_guard=TRUE;
-  config->frozen_methane_diffusion_guard=TRUE;
-  if(iskeydefined(file,"frozen_methane_diffusion_guard") &&
-     fscanbool(file,&config->frozen_methane_diffusion_guard,"frozen_methane_diffusion_guard",FALSE,verbose))
-    return TRUE;
-  if(iskeydefined(file,"frozen_oxygen_diffusion_guard") &&
-     fscanbool(file,&config->frozen_oxygen_diffusion_guard,"frozen_oxygen_diffusion_guard",FALSE,verbose))
-    return TRUE;
   if(fscankeywords(file,&config->with_dynamic_ch4,"methane",methane,3,FALSE,verbose))
     return TRUE;
   fscanbool2(file, &config->isanomaly, "anomaly");
@@ -507,9 +499,6 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
   if(config->sim_id!=LPJ)
   {
     if(fscankeywords(file,&config->withlanduse,"landuse",landuse,5,FALSE,verbose))
-      return TRUE;
-    config->fertilizer_input=FERTILIZER;
-    if(fscankeywords(file,&config->fertilizer_input,"fertilizer_input",fertilizer,3,!config->pedantic,verbose))
       return TRUE;
     if(config->withlanduse!=NO_LANDUSE)
     {

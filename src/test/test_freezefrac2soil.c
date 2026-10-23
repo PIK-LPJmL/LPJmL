@@ -218,7 +218,6 @@ void the_waterice_ratios_should_match_the_applied_freezefracs(Soil *test_soil, R
 void calculate_freeze_fractions(Real *freezefrac, Soil *test_soil)
 {
   Soil_thermal_prop thermal_props;
-  calc_soil_thermal_props(UNKNOWN, &thermal_props, test_soil, NULL, NULL,
-                          PRESCRIBED_SOILPAR, TRUE, TRUE);
+  calc_soil_thermal_props(UNKNOWN, &thermal_props, test_soil, NULL, NULL, TRUE, TRUE);
   enth2freezefrac(freezefrac, test_soil->enth, &thermal_props);
 }

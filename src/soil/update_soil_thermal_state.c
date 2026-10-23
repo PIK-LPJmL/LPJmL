@@ -50,8 +50,7 @@ void update_soil_thermal_state(Soil *soil,           /**< pointer to soil data *
 
   /* calculate soil thermal properties and provide it for below functions */
   Soil_thermal_prop therm_prop = {}; /* initialize struct */
-  calc_soil_thermal_props(uniform_temp_sign, &therm_prop, soil, abs_waterice_cont, NULL,
-                          config->soilpar_option, config->johansen, TRUE);
+  calc_soil_thermal_props(uniform_temp_sign, &therm_prop, soil, abs_waterice_cont, NULL, config->johansen, TRUE);
 
   /* apply daily changes to soil enthalpy distribution  due to heatconvection and heatconduction */
   modify_enth_due_to_masschanges(soil, abs_waterice_cont);

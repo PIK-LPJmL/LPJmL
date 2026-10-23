@@ -1030,23 +1030,6 @@ Bool fwriteoutput(Outputfile *output,  /**< output file array */
     }
     writeoutputvar(MAXTHAW_DEPTH,1);
   }
-  /* WIEMIP balance-closure (deliberate misuse of FLUX_ESTABC): the postprocessed
-     nbp = npp + flux_estabc - rh - fFire - prod_turnover - flux_harvest cannot
-     reproduce the model NBP because several NBP carbon terms have no dedicated
-     output. Fold those terms into FLUX_ESTABC here with the SAME signs they carry
-     in the NBP sum (see NBP assembly further below): + influx (manure C),
-     - biomass_yield, - neg_fluxes, - deforest_emissions, - trad_biofuel.
-     NB: this changes FLUX_ESTABC from the pure establishment flux to an
-     establishment+residual-balance term; only valid for ANNUAL output. */
-  if(isopen(output,FLUX_ESTABC) &&
-     (iswrite2(FLUX_ESTABC,timestep,year,config) || (timestep==ANNUAL && config->outnames[FLUX_ESTABC].timestep>0)))
-  {
-    for(cell=0;cell<config->ngridcell;cell++)
-      if(!grid[cell].skip && grid[cell].lakefrac+grid[cell].ml.reservoirfrac<1)
-        getoutput(&grid[cell].output,FLUX_ESTABC,config)+=(grid[cell].balance.influx.carbon
-                  -grid[cell].balance.biomass_yield.carbon-grid[cell].balance.neg_fluxes.carbon
-                  -grid[cell].balance.deforest_emissions.carbon-grid[cell].balance.trad_biofuel.carbon);
-  }
   writeoutputvar(FLUX_ESTABC,1);
   writeoutputvar(FLUX_ESTABN,1);
   writeoutputvar(HARVESTC,1);
@@ -1290,7 +1273,7 @@ Bool fwriteoutput(Outputfile *output,  /**< output file array */
     writeoutputvar(GW_STORAGE,1);
   }
   writeoutputvar(CH4_EMISSIONS,1);
-  writeoutputvar(CH4_EMISSIONS_WET,1);
+  writeoutputvar(CH4_EMISSIONS_WET,WC/WCH4);   //needs to be converted for ILAMB comparison
   writeoutputvar(CH4_OXIDATION,1);
   writeoutputvar(CH4_LITTER,1);
   writeoutputvar(METHANOGENESIS,1);

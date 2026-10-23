@@ -28,7 +28,7 @@ Bool setupannual_grid(Outputfile *output,  /**< Output file data */
   Stand *stand;
   Pft *pft;
   Real norg_soil_agr,nmin_soil_agr,nveg_soil_agr,gdd;
-  int cell,s,landuse_year,rc,p,popdens_year;
+  int cell,s,landuse_year,rc,p;
 #ifndef COUPLED
   int wateruse_year;
 #endif
@@ -45,15 +45,6 @@ Bool setupannual_grid(Outputfile *output,  /**< Output file data */
       landuse_year=config->fix_landuse_year;
     else
       landuse_year=year;
-
-    if(config->withlanduse==CONST_LANDUSE || config->withlanduse == ONLY_CROPS) /* constant landuse? */
-      popdens_year=config->landuse_year_const;
-    else if(config->fix_landuse && year>config->fix_landuse_year)
-      popdens_year=config->fix_landuse_year;
-    else
-      popdens_year=year;
-
-
 #ifndef COUPLED
     /* under constant landuse also keep wateruse at landuse_year_const */
     if(config->withlanduse==CONST_LANDUSE)
@@ -128,7 +119,7 @@ Bool setupannual_grid(Outputfile *output,  /**< Output file data */
   }
   if(config->ispopulation)
   {
-    rc=readpopdens(input->popdens,popdens_year,grid,config);
+    rc=readpopdens(input->popdens,year,grid,config);
     if(iserror(rc,config))
     {
       if(isroot(*config))

@@ -23,12 +23,23 @@ of `major.minor.patch` with
 ### Changed
 
 - Estimate analytical SOM nitrogen equilibrium separately from carbon, using local litter and immobilization inputs, organic nitrogen losses and time-integrated donor stocks. Preserve these measurements during natural wetland transitions. Restarts now require the corresponding nitrogen accounting fields; regenerate older restart files without them.
-- Keep CO2 fixed at its 1700 value in the default natural-spinup configuration; restart runs retain variable CO2.
+- Add configurable relaxation of analytical SOM carbon and nitrogen adjustments, retaining existing stocks when a target cannot be calculated reliably.
+- Store rice pond water, source fractions, heat and dissolved nitrogen explicitly. Stop rice irrigation near maturity, enable normal soil drainage in that phase, drain 10% of daily pond excess above 200 mm and spill water above 500 mm. Preserve pond and crop-management state in restarts; regenerate older restarts without these fields.
+- Restructure `infil_perc` around daily substeps with equal infiltration pulses of at most 4 mm, replacing repeated full-day slug calculations.
+- Adapt infiltration enthalpy accounting to the POEM donor/receiver approach, preserving supplied inflow enthalpy and mixed source fractions and energy of accumulated outflux during subsequent transfers.
 
 ### Fixed
 
 - Count soil decomposition days once with and without methane.
-- Allow inundation duration to exceed the stress threshold and apply grass mortality at an inundation stress ratio of three.
+- Allow inundation duration to exceed its threshold so the associated stress response can activate.
+- Read `k_temp` from the parameter file so the configured temperature dependence of plant nitrogen demand and photosynthetic capacity is applied.
+- Keep atmospheric methane concentration and mass variables consistent by converting the current concentration to mass after the annual input update.
+- Fix accumulation of the grass nitrogen-stress factor `vscal`: count each daily contribution once, including days with sufficient nitrogen. Apply automatic fertilization only to managed vegetation.
+- Normalize vegetation-carbon (`VEGC_AVG`) and layer-3 soil-moisture (`SWC3`) diagnostics to terrestrial area in `update_daily_cell`.
+- Read and validate soil saturation (`w_sat`) for all soil parameter options, rather than only prescribed soil parameters.
+- Integrate percolation over each substep's share of 24 hours instead of applying a full day per infiltration pulse; stop at the iteration limit and route the remaining input to surface runoff. Preserve lateral-runoff totals across substeps for nitrate transport.
+- Apply Bunsen partitioning and tortuosity to aqueous oxygen and methane diffusion, and clamp negative gas-filled pore volume before calculating effective gas storage.
+- Remove whole-column oxygen and methane diffusion barriers triggered by a single frozen, low-porosity layer; retain local pore and diffusivity controls.
 
 
 ## [6.1.11] - 2026-09-21

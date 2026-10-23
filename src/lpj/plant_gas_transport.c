@@ -42,7 +42,7 @@ Real plant_gas_transport(Stand *stand,        /**< pointer to stand */
   Real O2, O2_plant;
   Real Conc_new;
   Real rice_em=0;
-  int l, p,sl;
+  int l, p;
   Bool isrice=FALSE;
 #ifdef CHECK_BALANCE
   Real start = 0;
@@ -77,7 +77,6 @@ Real plant_gas_transport(Stand *stand,        /**< pointer to stand */
 //  kCH4 = kCH4/100*24/timesteps;
 //  kO2 = kO2/100*24/timesteps;
   CH4_rice=CH4_plant=CH4_sink=0;
-  sl=findlandusetype(stand->cell->standlist,WETLAND);
   foreachpft(pft, p, &stand->pftlist)
   {
     if(pft->par->id==config->rice_pft || getlandusetype(stand)==SETASIDE_WETLAND)
@@ -120,13 +119,9 @@ Real plant_gas_transport(Stand *stand,        /**< pointer to stand */
       }
     }
   }
-  if((getlandusetype(stand) == WETLAND)  ||
-     (getlandusetype(stand) == NATURAL))
-  {
-    getoutput(&stand->cell->output,CH4_SINK,config)+=CH4_sink*stand->frac;
-    getoutput(&stand->cell->output, CH4_EMISSIONS_WET, config) += CH4_plant_all*stand->frac;
-    getoutput(&stand->cell->output,CH4_EMISSIONS,config)+=(CH4_plant_all+CH4_sink)*stand->frac;
-  }
+  getoutput(&stand->cell->output,CH4_EMISSIONS,config)+=CH4_plant_all*stand->frac;
+  if(getlandusetype(stand)==WETLAND || getlandusetype(stand)==NATURAL)
+    getoutput(&stand->cell->output,CH4_EMISSIONS_WET,config)+=CH4_plant_all;
   stand->cell->balance.aCH4_em+=CH4_plant_all*stand->frac;
   rice_em=CH4_rice;
   getoutput(&stand->cell->output,CH4_PLANT_GAS,config)+=CH4_plant_all*stand->frac;
@@ -141,6 +136,7 @@ Real plant_gas_transport(Stand *stand,        /**< pointer to stand */
     getoutput(&stand->cell->output,CH4_GRASSLAND,config)+=CH4_plant_all;
   }
 
+  getoutput(&stand->cell->output,CH4_SINK,config)+=CH4_sink*stand->frac;
   stand->cell->balance.aCH4_sink+=CH4_sink*stand->frac;
 
 #ifdef CHECK_BALANCE

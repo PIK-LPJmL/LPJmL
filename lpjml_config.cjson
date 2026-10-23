@@ -78,8 +78,6 @@
   "johansen" : true,        /* enable johansen way of temp. conductivity in soils (see src/soil/soilconduct.c) */
   "soilpar_option" : "no_fixed_soilpar", /* calculation of soil parameters, options "no_fixed_soilpar", "fixed_soilpar", "prescribed_soilpar" */
   "soilpar_fixyear" : 1900, /* year to fix soilpars for soilpar_option fixed_soilpar */
-  "frozen_oxygen_diffusion_guard" : false, /* retain transport in connected upper layers */
-  "frozen_methane_diffusion_guard" : false,
   "with_nitrogen" : "lim",  /* options: "lim", "unlim" */
   "store_climate" : true,   /* store climate data in spin-up phase */
   "landfrac_from_file" : true, /* read cell area from file (true/false) */
@@ -95,12 +93,8 @@
   "fix_deposition_shuffle" : true,       /* randomly shuffle depositions in the interval */
   "fix_landuse" : false,                 /* fix landuse after fix_landuse_year; different than landuse = const - where all years are the same */
   "fix_landuse_year" : 1901,             /* year after land use is fixed */
-#ifdef FROM_RESTART
   "fix_co2" : false,                     /* fix atmospheric CO2 after specified year */
-#else
-  "fix_co2" : true,                      /* keep spinup CO2 fixed */
-#endif
-  "fix_co2_year" : 1700,                 /* year after CO2 is fixed */
+  "fix_co2_year" : 1901,                 /* year after CO2 is fixed */
   "fix_ch4" : false,                     /* fix atmospheric CH4 after specified year */
   "fix_ch4_year" : 1901,                 /* year after CH4 is fixed */
   "relative_humidity" : false,           /* humidity is in units of relative humidity (true/false) */
@@ -325,24 +319,24 @@ ID                               Fmt                        filename
     { "id" : "fpc",              "file" : { "name" : "output/fpc"}},
     { "id" : "wpc",              "file" : { "name" : "output/wpc"}},
     { "id" : "albedo",           "file" : { "name" : "output/malbedo"}},
-    { "id" : "npp",              "file" : { "name" : "output/npp"}},
-    { "id" : "gpp",              "file" : { "name" : "output/gpp"}},
-    { "id" : "nbp",              "file" : { "name" : "output/nbp"}},
-    { "id" : "rh",               "file" : { "name" : "output/rh"}},
-    { "id" : "ra",               "file" : { "name" : "output/ra"}},
-    { "id" : "transp",           "file" : { "name" : "output/transp"}},
+    { "id" : "npp",              "file" : { "name" : "output/mnpp"}},
+    { "id" : "gpp",              "file" : { "name" : "output/mgpp"}},
+    { "id" : "nbp",              "file" : { "name" : "output/anbp"}},
+    { "id" : "rh",               "file" : { "name" : "output/mrh"}},
+    { "id" : "ra",               "file" : { "name" : "output/mra"}},
+    { "id" : "transp",           "file" : { "name" : "output/mtransp"}},
     { "id" : "temp",             "file" : { "name" : "output/tas"}},
     { "id" : "prec",             "file" : { "name" : "output/pr"}},
-    { "id" : "runoff",           "file" : { "name" : "output/runoff"}},
-    { "id" : "evap",             "file" : { "name" : "output/evap"}},
-    { "id" : "interc",           "file" : { "name" : "output/interc"}},
-    { "id" : "swc1",             "file" : { "name" : "output/swc1"}},
-    { "id" : "swc2",             "file" : { "name" : "output/swc2"}},
+    { "id" : "runoff",           "file" : { "name" : "output/mrunoff"}},
+    { "id" : "evap",             "file" : { "name" : "output/mevap"}},
+    { "id" : "interc",           "file" : { "name" : "output/minterc"}},
+    { "id" : "swc1",             "file" : { "name" : "output/mswc1"}},
+    { "id" : "swc2",             "file" : { "name" : "output/mswc2"}},
     { "id" : "vegc",             "file" : { "name" : "output/vegc"}},
     { "id" : "soilc",            "file" : { "name" : "output/soilc"}},
     { "id" : "soilc_1m",         "file" : { "name" : "output/soilc_1m"}},
     { "id" : "litc",             "file" : { "name" : "output/litc"}},
-    { "id" : "flux_estabc",      "file" : { "name" : "output/flux_estabc"}},
+    { "id" : "flux_estabc",      "file" : { "name" : "output/flux_estab"}},
     { "id" : "pft_vegc",         "file" : { "name" : "output/pft_vegc"}},
     { "id" : "pft_npp",          "file" : { "name" : "output/pft_npp"}},
     { "id" : "vegn",             "file" : { "name" : "output/vegn"}},
@@ -354,18 +348,18 @@ ID                               Fmt                        filename
     { "id" : "soiln_slow",       "file" : { "name" : "output/soiln_slow"}},
     { "id" : "soilnh4",          "file" : { "name" : "output/soilnh4"}},
     { "id" : "soilno3",          "file" : { "name" : "output/soilno3"}},
-    { "id" : "bnf",              "file" : { "name" : "output/bnf"}},
-    { "id" : "leaching",         "file" : { "name" : "output/leaching"}},
-    { "id" : "nuptake",          "file" : { "name" : "output/nuptake"}},
+    { "id" : "bnf",              "file" : { "name" : "output/mbnf"}},
+    { "id" : "leaching",         "file" : { "name" : "output/mleaching"}},
+    { "id" : "nuptake",          "file" : { "name" : "output/mnuptake"}},
     { "id" : "cftfrac",          "file" : { "name" : "output/cftfrac"}},
     { "id" : "pft_nuptake",      "file" : { "name" : "output/pft_nuptake"}},
-    { "id" : "n2o_denit",        "file" : { "name" : "output/n2o_denit"}},
-    { "id" : "n2o_nit",          "file" : { "name" : "output/n2o_nit"}},
-    { "id" : "n2_emis",          "file" : { "name" : "output/n2_emis"}},
-    { "id" : "n_immo",           "file" : { "name" : "output/n_immo"}},
+    { "id" : "n2o_denit",        "file" : { "name" : "output/mn2o_denit"}},
+    { "id" : "n2o_nit",          "file" : { "name" : "output/mn2o_nit"}},
+    { "id" : "n2_emis",          "file" : { "name" : "output/mn2_emis"}},
+    { "id" : "n_immo",           "file" : { "name" : "output/mn_immo"}},
     { "id" : "pft_ndemand",      "file" : { "name" : "output/pft_ndemand"}},
-    { "id" : "n_mineralization", "file" : { "name" : "output/n_mineralization"}},
-    { "id" : "n_volatilization", "file" : { "name" : "output/n_volatilization"}},
+    { "id" : "n_mineralization", "file" : { "name" : "output/mn_mineralization"}},
+    { "id" : "n_volatilization", "file" : { "name" : "output/mn_volatilization"}},
     { "id" : "pft_nlimit",       "file" : { "name" : "output/pft_nlimit"}},
     { "id" : "pft_vegn",         "file" : { "name" : "output/pft_vegn"}},
     { "id" : "pft_cleaf",        "file" : { "name" : "output/pft_cleaf"}},
@@ -375,19 +369,19 @@ ID                               Fmt                        filename
     { "id" : "wtab",             "file" : { "name" : "output/wtab"}},
     { "id" : "mwater",           "file" : { "name" : "output/mwater"}},
     { "id" : "wetfrac",          "file" : { "name" : "output/wetfrac"}},
-    { "id" : "seepage",          "file" : { "name" : "output/seepage"}},
-    { "id" : "runoff_surf",      "file" : { "name" : "output/runoff_surf"}},
-    { "id" : "runoff_lat",       "file" : { "name" : "output/runoff_lat"}},
-    { "id" : "firec",            "file" : { "name" : "output/firec"}},
-    { "id" : "firen",            "file" : { "name" : "output/firen"}},
-    { "id" : "nfire",            "file" : { "name" : "output/nfire"}},
-    { "id" : "fireduration",     "file" : { "name" : "output/fireduration"}},
-    { "id" : "firedurationdays", "file" : { "name" : "output/firedurationdays"}},
-    { "id" : "firedi",           "file" : { "name" : "output/firedi"}},
-    { "id" : "burntarea",        "file" : { "name" : "output/burnt_area"}},
-    { "id" : "discharge",        "file" : { "name" : "output/discharge"}},
-    { "id" : "harvestc",         "file" : { "name" : "output/flux_harvestc"}},
-    { "id" : "pft_harvestc",     "file" : { "name" : "output/pft_harvestc"}},
+    { "id" : "seepage",          "file" : { "name" : "output/mseepage"}},
+    { "id" : "runoff_surf",      "file" : { "name" : "output/mrunoff_surf"}},
+    { "id" : "runoff_lat",       "file" : { "name" : "output/mrunoff_lat"}},
+    { "id" : "firec",            "file" : { "name" : "output/mfirec"}},
+    { "id" : "firen",            "file" : { "name" : "output/mfiren"}},
+    { "id" : "nfire",            "file" : { "name" : "output/mnfire"}},
+    { "id" : "fireduration",     "file" : { "name" : "output/mfireduration"}},
+    { "id" : "firedurationdays", "file" : { "name" : "output/mfiredurationdays"}},
+    { "id" : "firedi",           "file" : { "name" : "output/mfiredi"}},
+    { "id" : "burntarea",        "file" : { "name" : "output/mburnt_area"}},
+    { "id" : "discharge",        "file" : { "name" : "output/mdischarge"}},
+    { "id" : "harvestc",         "file" : { "name" : "output/flux_harvest"}},
+    { "id" : "pft_harvestc",     "file" : { "name" : mkstr(output/pft_harvest.SUFFIX)}},
     { "id" : "pet",              "file" : { "timestep" : "monthly", "name" : "output/mpet"}},
     { "id" : "maxthaw_depth",    "file" : { "name" : "output/maxthaw_depth"}},
     { "id" : "soiltemp1",        "file" : { "name" : "output/soiltemp1"}},
@@ -441,21 +435,21 @@ ID                               Fmt                        filename
     { "id" : "nuptake_agr",      "file" : { "name" : "output/nuptake_agr"}},
     { "id" : "litfalln_agr",     "file" : { "name" : "output/litfalln_agr"}},
     { "id" : "pft_rharvestn",    "file" : { "name" : "output/pft_rharvestn"}},
-    { "id" : "tws",              "file" : { "name" : "output/mws"}},
-    { "id" : "rd",               "file" : { "name" : "output/rd"}},
-    { "id" : "firef",            "file" : { "name" : "output/firef"}},
-    { "id" : "swc",              "file" : { "name" : "output/swc"}},
-    { "id" : "swe",              "file" : { "name" : "output/swe"}},
-    { "id" : "res_storage",      "file" : { "name" : "output/res_storage"}},
-    { "id" : "irrig_stor",       "file" : { "name" : "output/irrig_stor"}},
-    { "id" : "rivervol",         "file" : { "name" : "output/rivervol"}},
-    { "id" : "lakevol",          "file" : { "name" : "output/lakevol"}},
-    { "id" : "ndepos",           "file" : { "name" : "output/ndepos"}},
+    { "id" : "tws",              "file" : { "name" : "output/mtws"}},
+    { "id" : "rd",               "file" : { "name" : "output/mrd"}},
+    { "id" : "firef",            "file" : { "name" : "output/mfiref"}},
+    { "id" : "swc",              "file" : { "name" : "output/mswc"}},
+    { "id" : "swe",              "file" : { "name" : "output/mswe"}},
+    { "id" : "res_storage",      "file" : { "name" : "output/mres_storage"}},
+    { "id" : "irrig_stor",       "file" : { "name" : "output/mirrig_stor"}},
+    { "id" : "rivervol",         "file" : { "name" : "output/mrivervol"}},
+    { "id" : "lakevol",          "file" : { "name" : "output/mlakevol"}},
+    { "id" : "ndepos",           "file" : { "name" : "output/mndepos"}},
     { "id" : "pft_rharvestc",    "file" : { "name" : "output/pft_rharvestc"}},
     { "id" : "pft_bnf",          "file" : { "name" : "output/pft_bnf"}},
     { "id" : "uptakec_mgrass",   "file" : { "name" : "output/uptakec_mgrass"}},
-    { "id" : "mgrass_litc",      "file" : { "name" : "output/grass_litc"}},
-    { "id" : "mgrass_soilc",     "file" : { "name" : "output/grass_soilc"}}
+    { "id" : "mgrass_litc",      "file" : { "name" : "output/mgrass_litc"}},
+    { "id" : "mgrass_soilc",     "file" : { "name" : "output/mgrass_soilc"}}
 
 /*------------------------------ ------------------------- ------------------------------- */
   ],
@@ -493,7 +487,7 @@ ID                               Fmt                        filename
 
 #else
   /* first spinup */
-  "nspinup" : 4500,  /* spinup years */
+  "nspinup" : 3799,  /* spinup years */
   "nspinyear" : 30,  /* cycle length during spinup (yr) */
   "firstyear": 1700, /* first year of simulation */
   "lastyear" : 1700, /* last year of simulation */
