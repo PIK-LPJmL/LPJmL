@@ -129,6 +129,24 @@ void json_read_scope_close(void)
   }
   n_null_reads=scopes[n_scopes].n_null_reads;
   n_read_items=scopes[n_scopes].n_read_items;
+  if(n_read_items==0)
+  {
+    free(read_items);
+    read_items=NULL;
+    size_read_items=0;
+  }
+  if(n_null_reads==0)
+  {
+    free(null_reads);
+    null_reads=NULL;
+    size_null_reads=0;
+  }
+  if(n_scopes==0)
+  {
+    free(scopes);
+    scopes=NULL;
+    size_scopes=0;
+  }
 } /* of 'json_read_scope_close' */
 
 static void report_unread_rec(struct json_object *item,const char *path)
