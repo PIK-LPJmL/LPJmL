@@ -25,32 +25,33 @@
 
 #define CONTAINER_INCR 16   /* allocation increment for stack of open containers */
 #define TOKEN_INCR 64       /* allocation increment for string token buffer */
+#define checkname(ptr,name) if((ptr)==NULL) fail(ALLOC_MEMORY_ERR,TRUE,FALSE,"Cannot allocate memory for '%s' in %s()",name,__FUNCTION__)
 
 enum state {ST_NORMAL, ST_SLASH, ST_LINE_COMMENT, ST_BLOCK_COMMENT, ST_BLOCK_COMMENT_STAR,
             ST_STRING, ST_STRING_ESC, ST_TOKEN};
 
 struct dupcheck
 {
-  struct json_object **set;  /* set of keys already seen for each open object */
-  char **contkey;            /* key which introduced the container at this level */
-  char **objkey;             /* last key read within the container at this level */
-  Bool *isobject;            /* container type at this level */
-  int top;                   /* index of innermost open container (-1: none) */
-  int size;                  /* allocated size of container stack */
-  int state;                 /* scanner state */
-  char *token;               /* raw text of string token (without quotes) */
-  int n_token;               /* number of chars in token */
-  int size_token;            /* allocated size of token buffer */
-  char *decoded;             /* decoded string token waiting for key/value decision */
-  Bool duplicate;            /* TRUE if duplicate key was detected */
-  String dup_path;           /* path of duplicate key */
+  struct json_object **set;  /**< set of keys already seen for each open object */
+  char **contkey;            /**< key which introduced the container at this level */
+  char **objkey;             /**< last key read within the container at this level */
+  Bool *isobject;            /**< container type at this level */
+  int top;                   /**< index of innermost open container (-1: none) */
+  int size;                  /**< allocated size of container stack */
+  int state;                 /**< scanner state */
+  char *token;               /**< raw text of string token (without quotes) */
+  int n_token;               /**< number of chars in token */
+  int size_token;            /**< allocated size of token buffer */
+  char *decoded;             /**< decoded string token waiting for key/value decision */
+  Bool duplicate;            /**< TRUE if duplicate key was detected */
+  String dup_path;           /**< path of duplicate key */
 };
 
 static void *duprealloc(void *ptr,size_t size,const char *name)
 {
   void *p;
   p=realloc(ptr,size);
-  check(p);
+  checkname(p,name);
   return p;
 } /* of 'duprealloc' */
 
@@ -58,11 +59,11 @@ static char *dupstrdup(const char *s,const char *name)
 {
   char *p;
   p=strdup(s);
-  check(p);
+  checkname(p,name);
   return p;
 } /* of 'dupstrdup' */
 
-Dupcheck *dupcheck_new(void)
+Dupcheck *dupcheck_new(void)  /** \return pointer to new duplicate-key checker or NULL on allocation error */
 {
   Dupcheck *d;
   if((d=malloc(sizeof(*d)))==NULL)
@@ -90,7 +91,8 @@ Dupcheck *dupcheck_new(void)
   return d;
 } /* of 'dupcheck_new' */
 
-void dupcheck_free(Dupcheck *d)
+void dupcheck_free(Dupcheck *d     /**< pointer to duplicate-key checker or NULL */
+                  )
 {
   int i;
   if(d==NULL)
@@ -237,7 +239,9 @@ static void handle_char(Dupcheck *d,char c)
   }
 } /* of 'handle_char' */
 
-const char *dupcheck_feed(Dupcheck *d,const char *line)
+const char *dupcheck_feed(Dupcheck *d,     /**< pointer to duplicate-key checker */
+                          const char *line /**< next line of JSON text */
+                         )                 /** \return path of duplicate key or NULL if none detected */
 {
   const char *ptr;
   if(d->duplicate)
