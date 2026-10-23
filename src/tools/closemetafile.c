@@ -6,7 +6,8 @@
 /**                                                                                \n**/
 /**     Function closes a JSON meta file                                           \n**/
 /**     The read-marking table in json_read belongs to the configuration           \n**/
-/**     file and is therefore not freed here                                       \n**/
+/**     file. Metafile reads are tracked in a separate scope that is               \n**/
+/**     discarded here                                                             \n**/
 /**                                                                                \n**/
 /** (C) Potsdam Institute for Climate Impact Research (PIK), see COPYRIGHT file    \n**/
 /** authors, and contributors see AUTHORS file                                     \n**/
@@ -21,5 +22,6 @@
 
 void closemetafile(LPJfile *file)
 {
+  json_read_scope_close();
   json_object_put(file);
 } /* of 'closemetafile' */

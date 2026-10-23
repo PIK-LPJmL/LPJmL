@@ -94,6 +94,8 @@ typedef struct
 
 typedef  struct json_object LPJfile; /* pointer to JSON object */
 
+typedef struct dupcheck Dupcheck;   /* duplicate key detection for JSON text */
+
 typedef struct
 {
   Real carbon;
@@ -132,6 +134,8 @@ extern Bool iskeydefined(const LPJfile *,const char *);
 extern void json_mark_read(LPJfile *);
 extern void json_mark_read_null(const LPJfile *,const char *);
 extern void json_report_unread(const LPJfile *);
+extern void json_read_scope_open(void);
+extern void json_read_scope_close(void);
 extern void free_json_read(void);
 extern Bool isboolean(const LPJfile *,const char *);
 extern Bool isint(const LPJfile *,const char *);
@@ -200,6 +204,9 @@ extern char *sprinttimestep(String,int);
 extern Bool fscantimestep(LPJfile *,int *,Verbosity);
 extern char *getrealfilename(const Filename *);
 extern LPJfile *parse_json(FILE *,Verbosity);
+extern Dupcheck *dupcheck_new(void);
+extern const char *dupcheck_feed(Dupcheck *,const char *);
+extern void dupcheck_free(Dupcheck *);
 extern Bool isdir(const char *);
 extern double mrun(void);
 void mergeattrs(Attr **,int *,const Attr *, int,Bool);

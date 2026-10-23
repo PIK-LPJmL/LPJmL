@@ -26,6 +26,12 @@ LPJfile *parse_json(FILE *file,         /**< pointer to JSON text file */
   char *line;
   enum json_tokener_error json_error;
   struct json_tokener *tok;
+#ifdef STRICT_JSON
+  const char *dupkey;
+  Dupcheck *dupcheck=dupcheck_new();
+  if(dupcheck==NULL)
+    return NULL;
+#endif
   tok=json_tokener_new();
 #ifdef STRICT_JSON
   json_tokener_set_flags(tok,JSON_TOKENER_STRICT);
@@ -42,11 +48,29 @@ LPJfile *parse_json(FILE *file,         /**< pointer to JSON text file */
                   getfilename(),getlinecount()-1);
         free(line);
         json_tokener_free(tok);
+#ifdef STRICT_JSON
+        dupcheck_free(dupcheck);
+#endif
         return NULL;
       }
       else
         first=FALSE;
     }
+#ifdef STRICT_JSON
+    if((dupkey=dupcheck_feed(dupcheck,line))!=NULL)
+    {
+      if(verbosity)
+      {
+        fprintf(stderr,"ERROR222: Duplicate key '%s' in JSON file '%s' in line %d:\n",
+                dupkey,getfilename(),getlinecount()-1);
+        fprintf(stderr,"%s:%d:%s",getfilename(),getlinecount()-1,line);
+      }
+      free(line);
+      json_tokener_free(tok);
+      dupcheck_free(dupcheck);
+      return NULL;
+    }
+#endif
     lpjfile=json_tokener_parse_ex(tok,line,strlen(line));
     json_error=json_tokener_get_error(tok);
     if(json_error!=json_tokener_continue)
@@ -58,6 +82,9 @@ LPJfile *parse_json(FILE *file,         /**< pointer to JSON text file */
   {
     if(verbosity)
       fprintf(stderr,"ERROR228: Unexpected end of file in '%s'.\n",getfilename());
+#ifdef STRICT_JSON
+    dupcheck_free(dupcheck);
+#endif
     return NULL;
   }
   if(json_error!=json_tokener_success)
@@ -71,8 +98,14 @@ LPJfile *parse_json(FILE *file,         /**< pointer to JSON text file */
     }
     free(line);
     json_object_put(lpjfile);
+#ifdef STRICT_JSON
+    dupcheck_free(dupcheck);
+#endif
     return NULL;
   }
   free(line);
+#ifdef STRICT_JSON
+  dupcheck_free(dupcheck);
+#endif
   return lpjfile;
 } /* of 'parse_json' */

@@ -28,6 +28,12 @@ of `major.minor.patch` with
 ### Added
 
 - Command line option `-check_json_read` added to print variables that are defined in the configuration file but never read.
+- Detection of duplicate keys in JSON files added if compiled with `-DSTRICT_JSON` flag.  Duplicate keys are now reported as an error (ERROR222).
+
+### Fixed
+
+- Duplicate entries have been removed in `pft.cjson` file.
+
 
 ## [6.1.12] - 2026-10-16
 

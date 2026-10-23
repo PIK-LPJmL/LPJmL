@@ -36,8 +36,9 @@ Bool parse_config_netcdf(Netcdf_config *nc_config, /**< NetCDF settings */
     fclose(file);
     return TRUE;
   }
+  json_read_scope_open();
   rc=fscanconfig_netcdf(lpjfile,nc_config,NULL,ERR);
-  closeconfig(lpjfile);
+  closemetafile(lpjfile);
   fclose(file);
   return rc;
 } /* of 'parse_config_netcdf' */

@@ -43,7 +43,7 @@ OBJS    = swap.$O freadheader.$O coord.$O openinputfile.$O\
           fwritetopheader.$O fscanvarintarray.$O timing.$O fprinttiming.$O\
           fprintmetadata.$O mpi_bcastmetadata.$O fscanmetadata.$O\
           fscancountrymap.$O initmetadata.$O freemetadata.$O freecountrymap.$O\
-          json_read.$O
+          json_read.$O json_dupcheck.$O
 
 INC     = ../../include
 LIBDIR  = ../../lib

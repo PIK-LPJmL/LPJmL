@@ -99,6 +99,7 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
   lpjfile=parse_json(file,verbosity);
   if(lpjfile==NULL)
     return NULL;
+  json_read_scope_open();
   if(metadata!=NULL)
   {
     if(fscanmetadata(lpjfile,metadata,verbosity))

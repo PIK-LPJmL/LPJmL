@@ -5,6 +5,7 @@
 /**     C implementation of LPJmL                                                  \n**/
 /**                                                                                \n**/
 /**     Tracking of JSON objects read from the configuration file                  \n**/
+/**     Reads from JSON metafiles are handled in separate scopes                   \n**/
 /**                                                                                \n**/
 /** (C) Potsdam Institute for Climate Impact Research (PIK), see COPYRIGHT file    \n**/
 /** authors, and contributors see AUTHORS file                                     \n**/
@@ -23,10 +24,21 @@
 
 #define READ_ITEMS_INCR 256   /* allocation increment for array of read items */
 #define NULL_READS_INCR 64    /* allocation increment for array of read null values */
+#define SCOPE_INCR 8          /* allocation increment for array of read scopes */
 
 static struct json_object **read_items=NULL;
 static int n_read_items=0;
 static int size_read_items=0;
+
+struct read_scope
+{
+  int n_read_items;
+  int n_null_reads;
+};
+
+static struct read_scope *scopes=NULL;
+static int n_scopes=0;
+static int size_scopes=0;
 
 struct null_read
 {
@@ -48,18 +60,12 @@ void json_mark_read_null(const LPJfile *parent,    /**< pointer to parent JSON o
       return;
   if(n_null_reads==size_null_reads)
   {
-    if((null_reads=realloc(null_reads,(size_null_reads+=NULL_READS_INCR)*sizeof(*null_reads)))==NULL)
-    {
-      printallocerr("null_reads");
-      exit(EXIT_FAILURE);
-    }
+    null_reads=realloc(null_reads,(size_null_reads+=NULL_READS_INCR)*sizeof(*null_reads));
+    check(null_reads);
   }
   null_reads[n_null_reads].parent=parent;
-  if((null_reads[n_null_reads].key=strdup(key))==NULL)
-  {
-    printallocerr("null_reads");
-    exit(EXIT_FAILURE);
-  }
+  null_reads[n_null_reads].key=strdup(key);
+  check(null_reads[n_null_reads].key);
   ++n_null_reads;
 } /* of 'json_mark_read_null' */
 
@@ -83,11 +89,8 @@ void json_mark_read(LPJfile *item /**< pointer to JSON object read via a key */
       return;
   if(n_read_items==size_read_items)
   {
-    if((read_items=realloc(read_items,(size_read_items+=READ_ITEMS_INCR)*sizeof(*read_items)))==NULL)
-    {
-      printallocerr("read_items");
-      exit(EXIT_FAILURE);
-    }
+    read_items=realloc(read_items,(size_read_items+=READ_ITEMS_INCR)*sizeof(*read_items));
+    check(read_items);
   }
   read_items[n_read_items++]=item;
 } /* of 'json_mark_read' */
@@ -100,6 +103,33 @@ static Bool is_read(const struct json_object *item)
       return TRUE;
   return FALSE;
 } /* of 'is_read' */
+
+void json_read_scope_open(void)
+{
+  if(n_scopes==size_scopes)
+  {
+    scopes=realloc(scopes,(size_scopes+=SCOPE_INCR)*sizeof(*scopes));
+    check(scopes);
+  }
+  scopes[n_scopes].n_read_items=n_read_items;
+  scopes[n_scopes].n_null_reads=n_null_reads;
+  ++n_scopes;
+} /* of 'json_read_scope_open' */
+
+void json_read_scope_close(void)
+{
+  int i;
+  if(n_scopes<=0)
+    return;
+  --n_scopes;
+  for(i=scopes[n_scopes].n_null_reads;i<n_null_reads;i++)
+  {
+    free(null_reads[i].key);
+    null_reads[i].key=NULL;
+  }
+  n_null_reads=scopes[n_scopes].n_null_reads;
+  n_read_items=scopes[n_scopes].n_read_items;
+} /* of 'json_read_scope_close' */
 
 static void report_unread_rec(struct json_object *item,const char *path)
 {
@@ -156,9 +186,16 @@ void free_json_read(void)
   n_read_items=0;
   size_read_items=0;
   for(i=0;i<n_null_reads;i++)
+  {
     free(null_reads[i].key);
+    null_reads[i].key=NULL;
+  }
   free(null_reads);
   null_reads=NULL;
   n_null_reads=0;
   size_null_reads=0;
+  free(scopes);
+  scopes=NULL;
+  n_scopes=0;
+  size_scopes=0;
 } /* of 'free_json_read' */
