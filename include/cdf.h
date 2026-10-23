@@ -181,6 +181,7 @@ extern Bool setlatlon(double **,double **,double **,double **,const Coord_array 
 extern Bool settimeaxis(double **,double **,int,int,int,int,int,Bool,Bool,Bool,const char *);
 extern Limit *getlimitarray_netcdf(int,int *,const char *);
 extern int *getintarray_netcdf(int,int *,const char *);
+extern Bool convertunits(double *,double *,const char *,const char *,const char *,const char *,Bool);
 
 #ifdef USE_MPI
 extern Bool mpi_write_netcdf(const Netcdf *,void *,MPI_Datatype,int,int,

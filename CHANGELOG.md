@@ -21,6 +21,27 @@ of `major.minor.patch` with
 ## [Unreleased]
 
 
+## [6.1.13] - 2026-10-23
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Stephen Wirth (wirth@pik-potsdam.de), Lorenz Sieben (lorenzsi@pik-potsdam.de)
+
+### Changed
+
+- Udunits calls changed to version 2 API, old version is no longer supported (issue #415).
+- Calls to udunits functions in `getvar_netcdf.c` and `input_netcdf.c` replaced by call to new function `convertunits`.
+
+### Fixed
+
+- Typecast to unsigned int added to call of `setseed()` in `newgrid.c` to avoid signed int overflow.
+- Misplaced `free(climate)` removed from `initclimate.c`.
+- Missing `break` for `PFT_AGTOP_LITTER` case added in `createpftnames.c`.
+- Missing `managepar.h` added to tar/zipfile in `Makefile`.
+- Missing `\0` string terminator for `newstr` added in `input_netcdf.c`.
+
+
 ## [6.1.12] - 2026-10-16
 
 ### Contributors
@@ -53,6 +74,7 @@ of `major.minor.patch` with
 - If first year in the climate data set is less than first simulation year in the lpjml configuration  the stored climate was not correctly deallocated and pointer to climate data not reset correctly. This has been fixed now.
 - Handling of large clm files (`header.nyear*header.nbands*header.nstep*header.ncell>INT_MAX`) corrected in utility `cutclm`.
 - List of files in `Makefile` corrected for `make tar` and `make zipfile`.
+
 
 ## [6.1.10] - 2026-09-10
 
@@ -126,8 +148,6 @@ of `major.minor.patch` with
 ### Added
 
 - Check and warning message for left-over `kill_stand` added at end of `landusechange()`
-
-### Changed
 
 ### Removed
 

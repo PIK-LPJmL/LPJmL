@@ -18,10 +18,9 @@
 
 #ifdef USE_NETCDF
 #include <netcdf.h>
-#ifdef USE_UDUNITS
-#include <udunits.h>
 #endif
-#endif
+
+#define checkptr(ptr) if(ptr==NULL) { printallocerr(#ptr); return TRUE; }
 
 Bool getvar_netcdf(Climatefile *file,    /**< climate data file */
                    const char *filename, /**< filename */
@@ -35,12 +34,8 @@ Bool getvar_netcdf(Climatefile *file,    /**< climate data file */
   int i,nvars,rc,ndims;
   char name[NC_MAX_NAME+1];
   nc_type type;
-#ifdef USE_UDUNITS
   char *fromstr,*newstr;
   size_t len;
-  utUnit from,to;
-  Bool isprec;
-#endif
   float f;
   double d;
   if(var==NULL)
@@ -72,7 +67,6 @@ Bool getvar_netcdf(Climatefile *file,    /**< climate data file */
       fprintf(stderr,"ERROR406: Cannot find variable '%s' in '%s'.\n",var,filename);
     return TRUE;
   }
-#ifdef USE_UDUNITS
   if(units==NULL || (nc_inq_attlen(file->ncid,file->varid,"units",&len) && var_units==NULL))
   {
     file->slope=1;
@@ -80,131 +74,61 @@ Bool getvar_netcdf(Climatefile *file,    /**< climate data file */
   }
   else
   {
-    if(utInit(""))
+    if(var_units!=NULL)
     {
-      file->slope=1;
-      file->intercept=0;
-      if(isroot(*config))
-        fputs("ERROR430: Cannot initialize udunits.\n",stderr);
+      fromstr=strdup(var_units);
+      checkptr(fromstr);
+      if(isroot(*config) && !nc_inq_attlen(file->ncid,file->varid,"units",&len))
+      {
+        newstr=malloc(len+1);
+        if(newstr==NULL)
+        {
+          free(fromstr);
+          printallocerr("newstr");
+          return TRUE;
+        }
+        nc_get_att_text(file->ncid,file->varid,"units",newstr);
+        newstr[len]='\0';
+        if(strcmp(newstr,fromstr))
+          fprintf(stderr,"WARNING408: Unit '%s' in '%s' differs from unit '%s' in configuration file.\n",
+                  newstr,filename,fromstr);
+        free(newstr);
+      }
     }
     else
     {
-      if(var_units!=NULL)
-      {
-        fromstr=strdup(var_units);
-        if(fromstr==NULL)
-        {
-          utTerm();
-          printallocerr("fromstr");
-          return TRUE;
-        }
-        if(isroot(*config) && !nc_inq_attlen(file->ncid,file->varid,"units",&len))
-        {
-          newstr=malloc(len+1);
-          if(newstr==NULL)
-          {
-            free(fromstr);
-            utTerm();
-            printallocerr("fromstr");
-            return TRUE;
-          }
-          nc_get_att_text(file->ncid,file->varid,"units",newstr);
-          if(strcmp(newstr,fromstr))
-            fprintf(stderr,"WARNING408: Unit '%s' in '%s' differs from unit '%s' in configuration file.\n",
-                    newstr,filename,fromstr);
-          free(newstr);
-        }
-      }
-      else
-      {
-        fromstr=malloc(len+1);
-        if(fromstr==NULL)
-        {
-          utTerm();
-          printallocerr("fromstr");
-          return TRUE;
-        }
-        nc_get_att_text(file->ncid,file->varid,"units",fromstr);
-        fromstr[len]='\0';
-      }
+      fromstr=malloc(len+1);
+      checkptr(fromstr);
+      nc_get_att_text(file->ncid,file->varid,"units",fromstr);
+      fromstr[len]='\0';
+    }
+    if(!strcmp(units,"kg/m2/day"))
+    {
+      if(!isdaily(*file))
+        units="kg/m2/month";
       /* if unit for precipitation is mm convert it to kg/m2/day */
-      if(!strcmp(units,"kg/m2/day"))
+      if(!strcmp(fromstr,"mm"))
       {
-        isprec=TRUE;
-        if(!isdaily(*file))
-          units="kg/m2/month";
+         free(fromstr);
+         fromstr=strdup(isdaily(*file) ? "kg/m2/day" : "kg/m2/month");
+         checkptr(fromstr);
       }
-      else
-        isprec=FALSE;
-      if(!strcmp(fromstr,"mm")|| !strcmp(fromstr,"mm/day"))
+      else if(!strcmp(fromstr,"mm/day"))
       {
          free(fromstr);
          fromstr=strdup("kg/m2/day");
-         if(fromstr==NULL)
-         {
-           printallocerr("fromstr");
-           return TRUE;
-         }
+         checkptr(fromstr);
       }
-      if(!strcmp(fromstr,"-") || !strcmp(fromstr,units))
+      else if(!strcmp(fromstr,"mm/month"))
       {
-        file->slope=1;
-        file->intercept=0;
+         free(fromstr);
+         fromstr=strdup("kg/m2/month");
+         checkptr(fromstr);
       }
-      else
-      {
-        utIni(&from);
-        if(utScan(fromstr,&from))
-        {
-          if(isroot(*config))
-            fprintf(stderr,"WARNING404: Invalid unit %s for variable %s in '%s', assume none.\n",fromstr,(var==NULL) ? name : var,filename);
-          file->slope=1;
-          file->intercept=0;
-        }
-        else
-        {
-          if(isprec && strstr(units,"day")!=NULL && !isdaily(*file))
-          {
-            newstr=malloc(strlen(units)+3);
-            if(newstr==NULL)
-            {
-              utTerm();
-              printallocerr("newstr");
-              return TRUE;
-            }
-            strncpy(newstr,units,strlen(units)-3);
-            newstr[strlen(units)-3]='\0';
-            strcat(newstr,"month");
-            utIni(&to);
-            utScan(newstr,&to);
-            free(newstr);
-          }
-          else
-          {
-            utIni(&to);
-            utScan(units,&to);
-          }
-          if(utConvert(&from,&to,&file->slope,&file->intercept))
-          {
-            if(isroot(*config))
-              fprintf(stderr,"WARNING401: Invalid conversion for %s from %s to %s in '%s', assume none.\n",
-                      (var==NULL) ? name : var,fromstr,units,filename);
-            file->slope=1;
-            file->intercept=0;
-          }
-        }
-#ifdef DEBUG
-        printf("%s -> %s= %g %g\n",fromstr,units,file->slope,file->intercept);
-#endif
-      }
-      free(fromstr);
-      utTerm();
     }
+    convertunits(&file->slope,&file->intercept,fromstr,units,(var==NULL) ? name : var,filename,isroot(*config));
+    free(fromstr);
   }
-#else
-  file->slope=1;
-  file->intercept=0;
-#endif
   nc_inq_vartype(file->ncid,file->varid,&type);
   switch(type)
   {

@@ -29,12 +29,12 @@ static Cell *newgrid2(Config *config,          /* Pointer to LPJ configuration *
 {
   Cell *grid;
   Stand *stand;
-  int i,n,l,j,data;
+  int n,l,j,data;
   int cft;
   Celldata celldata;
   Bool missing;
   Infile grassharvest_file;
-  unsigned int soilcode;
+  unsigned int i,soilcode;
   int soil_id;
   int miss,miss_total;
   int skipped,skipped_total;
@@ -392,7 +392,7 @@ static Cell *newgrid2(Config *config,          /* Pointer to LPJ configuration *
       }
       else
       {
-        setseed(grid[i].seed,config->seed_start+((unsigned int)i+config->startgrid)*36363);
+        setseed(grid[i].seed,config->seed_start+(i+config->startgrid)*36363);
         grid[i].skip=FALSE;
         grid[i].standlist=newlist(0);
         checkptr(grid[i].standlist);
