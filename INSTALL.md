@@ -293,6 +293,7 @@ The following runtime options are defined:
 | `-vv`                | verbosely print the actual values during reading of the configuration files          |
 | `-pedantic`          | stop on warnings                                                                     |
 | `-print_noread`      | print variable names not read from restart file                                      |
+| `-check_json_read`   | print variables defined in configuration file but never read                         |
 | `-ofiles`            | list only all available output variables                                             |
 | `-param`             | print LPJmL parameter for soils and PFTs                                             |
 | `-nopp`              | disable preprocessing                                                                |
