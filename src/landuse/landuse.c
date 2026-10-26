@@ -204,7 +204,7 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
       if(isroot(*config))
         fprintf(stderr,"WARNING044: No climate source defined in crop PHU file.\n");
     }
-    if(getmap(metadata.map,config->crop_phu_filename.name,"crop_phumap",TRUE,FALSE,
+    if(getmap(metadata.map,config->crop_phu_filename.name,"cropphumap",TRUE,FALSE,
               &config->crop_phumap,&config->crop_phumap_size,npft,ncft,config))
     {
       freemetadata(&metadata);
@@ -212,7 +212,7 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
       return NULL;
     }
     if(config->crop_phumap==NULL)
-      config->crop_phumap=defaultcftmap(&config->crop_phumap_size,"crop_phumap",TRUE,FALSE,npft,ncft,config);
+      config->crop_phumap=defaultcftmap(&config->crop_phumap_size,"cropphumap",TRUE,FALSE,npft,ncft,config);
     if(landuse->crop_phu.var_len!=2*config->crop_phumap_size)
     {
       if(isroot(*config))

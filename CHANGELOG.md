@@ -33,6 +33,8 @@ of `major.minor.patch` with
 ### Fixed
 
 - Duplicate entries have been removed in `pft.cjson` file.
+- Keyword for reading the crop PHU map corrected to `cropphumap` in `landuse.c` and `fscanconfig.c` so that the map defined in the configuration file is actually read.
+- Undefined crops in the crop PHU map are now reported as ERROR270 in `checkbasetemp.c` and `checkhlimit.c` instead of accessing invalid crop parameters.
 
 
 ## [6.1.13] - 2026-10-23
