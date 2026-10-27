@@ -37,11 +37,7 @@ Bool checkhlimit(const int hlimit[],  /**< array of hlimit to check */
   for(cft=0;cft<size;cft++)
   {
     if(config->crop_phumap[cft]==NOT_FOUND)
-    {
-      fprintf(stderr,"ERROR270: Undefined crop in crop PHU file '%s'.\n",
-               config->crop_phu_filename.name);
-      return TRUE;
-    }
+      continue;
     croppar=config->pftpar[npft+config->crop_phumap[cft]].data;
     if(hlimit[cft]!=croppar->hlimit)
     {
