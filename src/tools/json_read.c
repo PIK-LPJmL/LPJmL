@@ -168,11 +168,11 @@ static void report_unread_rec(struct json_object *item,const char *path)
         if(json_object_get_type(val)==json_type_null)
         {
           if(!is_read_null(item,key))
-            fprintf(stderr,"WARNING052: Variable '%s' is defined in configuration file but never read.\n",newpath);
+            fprintf(stderr,"REMARK005: Variable '%s' is defined in configuration file but never read.\n",newpath);
           continue;  /* null values have no address and thus cannot be marked as read */
         }
         if(!is_read(val))
-          fprintf(stderr,"WARNING052: Variable '%s' is defined in configuration file but never read.\n",newpath);
+          fprintf(stderr,"REMARK005: Variable '%s' is defined in configuration file but never read.\n",newpath);
         else
           report_unread_rec(val,newpath);
       }
