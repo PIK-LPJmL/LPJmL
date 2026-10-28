@@ -42,7 +42,7 @@ Real plant_gas_transport(Stand *stand,        /**< pointer to stand */
   Real O2, O2_plant;
   Real Conc_new;
   Real rice_em=0;
-  int l, p;
+  int l, p,sl;
   Bool isrice=FALSE;
 #ifdef CHECK_BALANCE
   Real start = 0;
@@ -54,6 +54,7 @@ Real plant_gas_transport(Stand *stand,        /**< pointer to stand */
    */
   start = standstocks(stand).carbon + soilmethane(&stand->soil)*WC/WCH4;
 #endif
+  sl=findlandusetype(stand->cell->standlist,WETLAND);
   CH4_plant_all=0;
 //  CH4_air=p_s/R_gas/degCtoK(airtemp)*pch4*1e-6*WCH4; /*g/m3 methane concentration*/
 //  O2_air=p_s/R_gas/degCtoK(airtemp)*O2s*WO2;         /*g/m3 oxygen concentration*/
@@ -120,7 +121,8 @@ Real plant_gas_transport(Stand *stand,        /**< pointer to stand */
     }
   }
   getoutput(&stand->cell->output,CH4_EMISSIONS,config)+=CH4_plant_all*stand->frac;
-  if(getlandusetype(stand)==WETLAND)
+  if((sl != NOT_FOUND && getlandusetype(stand) == WETLAND) ||
+     (sl == NOT_FOUND && getlandusetype(stand) == NATURAL))
     getoutput(&stand->cell->output,CH4_EMISSIONS_WET,config)+=CH4_plant_all+CH4_sink;
   stand->cell->balance.aCH4_em+=CH4_plant_all*stand->frac;
   rice_em=CH4_rice;
