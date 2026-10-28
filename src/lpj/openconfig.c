@@ -81,6 +81,9 @@ FILE *openconfig(Config *config,      /**< configuration struct */
   pos=getenv(LPJPEDANTIC);
   if(pos!=NULL && !strcmp(pos,"true"))
     config->pedantic=TRUE;
+  pos=getenv(LPJCHECK_JSON_READ);
+  if(pos!=NULL && !strcmp(pos,"true"))
+    config->check_json_read=TRUE;
   pos=getenv(LPJWAIT);
   if(pos!=NULL)
   {

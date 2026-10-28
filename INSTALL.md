@@ -384,6 +384,7 @@ The following environment variables are used by LPJmL:
 |------------------|-------------------------------------------------------------------------------------------------------------|
 | `LPPJNOPP`       | disables preprocessor if set to "true", same as -nopp option                                                |
 | `LPJPEDANTIC`    | enables pedantic mode if set to "true", same as -pedantic option                                            |
+| `LPJCHECK_JSON_READ` | enables reporting of configuration variables never read if set to "true", same as -check_json_read option |
 | `LPJPREP`        | defines preprocessor command for LPJmL configuration  file, default is "cpp"                                |
 | `LPJROOT`        | defines the root directory for LPJmL. This directory is added to the include directories of the preprocessor|
 | `LPJIMAGE`       | sets host where IMAGE is running                                                                            |

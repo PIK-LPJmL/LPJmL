@@ -28,6 +28,7 @@ of `major.minor.patch` with
 ### Added
 
 - Command line option `-check_json_read` added to print variables that are defined in the configuration file but never read. Such variables are reported as REMARK005.
+- Environment variable `LPJCHECK_JSON_READ` added. If set to `true`, unread configuration variables are reported, same as the `-check_json_read` option.
 - Detection of duplicate keys in JSON files added if compiled with `-DSTRICT_JSON` flag.  Duplicate keys are now reported as an error (ERROR222).
 
 ### Fixed
