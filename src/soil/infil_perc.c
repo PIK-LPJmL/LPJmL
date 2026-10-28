@@ -747,7 +747,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
     {
       if(l>=icet)
         break;
-      layerbound2=(l==0) ? (isrice ? 0.0 : maxWTP) : layerbound[l-1];
+      layerbound2=(l==0) ? maxWTP : layerbound[l-1];
       if(soil->wtable!=layerbound2 && l<icet)
       {
         if (soil->wtable>0)

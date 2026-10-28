@@ -32,6 +32,7 @@ of `major.minor.patch` with
 
 - Count soil decomposition days once with and without methane.
 - Allow inundation duration to exceed its threshold so the associated stress response can activate.
+- Update wetland area during restart-based runs without repeating the initial 1000-year waiting period; retain that period for runs started without a restart.
 - Read `k_temp` from the parameter file so the configured temperature dependence of plant nitrogen demand and photosynthetic capacity is applied.
 - Keep atmospheric methane concentration and mass variables consistent by converting the current concentration to mass after the annual input update.
 - Fix accumulation of the grass nitrogen-stress factor `vscal`: count each daily contribution once, including days with sufficient nitrogen. Apply automatic fertilization only to managed vegetation.

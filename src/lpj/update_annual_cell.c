@@ -155,7 +155,7 @@ void update_annual_cell(Cell *cell,          /**< Pointer to cell */
   getoutputindex(&cell->output,WPC,0,config) += wetlandfrac;
   cell->hydrotopes.wetland_wtable_mean /= NMONTH;
   cell->hydrotopes.wtable_mean /= NMONTH;
-  if(cell->lakefrac<1 && year>(config->firstyear-config->nspinup+1000))
+  if(cell->lakefrac<1 && (year>(config->firstyear-config->nspinup+1000) || config->from_restart))
     update_wetland(cell, npft + ncft,year,config);
 #ifdef CHECK_BALANCE
   end.carbon=end.nitrogen = end_w=0;
