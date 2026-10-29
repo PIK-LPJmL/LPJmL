@@ -46,6 +46,7 @@ Real npp_grass(Pft *pft,               /**< PFT variables */
 #endif
   npp=assim-mresp-gresp;
   pft->bm_inc.carbon+=npp;
+  pft->ra+=mresp+gresp+pft->npp_bnf;
   getoutput(&pft->stand->cell->output,RA,config)+=(mresp+gresp+pft->npp_bnf)*pft->stand->frac;
   if(config->with_methane)
     forrootsoillayer(l)
