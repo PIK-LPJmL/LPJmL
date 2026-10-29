@@ -51,7 +51,7 @@ Real npp_tree(Pft *pft,         /**< PFT variables */
   npp=(assim<mresp) ? assim-mresp : (assim-mresp)*(1-param.r_growth);
   pft->bm_inc.carbon+=npp;
   resp=(assim<mresp) ? mresp : mresp*(1-param.r_growth);
-  getoutput(&pft->stand->cell->output,RA,config)+=resp*pft->stand->frac;
+  getoutput(&pft->stand->cell->output,RA,config)+=(resp+pft->npp_bnf)*pft->stand->frac;
   if(config->with_methane)
     forrootsoillayer(l)
       pft->stand->soil.O2[l]-=min(pft->stand->soil.O2[l],rootresp*pft->par->rootdist[l]*WO2/WC);

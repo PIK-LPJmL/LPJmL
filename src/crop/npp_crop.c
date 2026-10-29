@@ -91,7 +91,7 @@ Real npp_crop(Pft *pft,           /**< [inout] PFT variables */
   }
   else
     allocation_daily_crop(pft,npp,wdf,config);
-  getoutput(&pft->stand->cell->output,RA,config)+=(soresp+roresp+presp+gresp)*pft->stand->frac;
+  getoutput(&pft->stand->cell->output,RA,config)+=(soresp+roresp+presp+gresp+pft->npp_bnf)*pft->stand->frac;
 
   return npp;
 } /* of 'npp_crop' */
