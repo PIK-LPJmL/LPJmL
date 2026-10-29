@@ -36,7 +36,7 @@ void equilsom(Cell *cell,           /**< pointer to cell */
   foreachstand(stand,s,cell->standlist)
   {
     equilsoil(&stand->soil,ntotpft,pftpar,stand->type->landusetype == WETLAND,
-              nremove,config->equilsoil_relaxation);
+              nremove);
     if(config->soilpar_option==NO_FIXED_SOILPAR ||
        (config->soilpar_option==FIXED_SOILPAR &&
         year<config->soilpar_fixyear))

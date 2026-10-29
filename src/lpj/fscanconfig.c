@@ -1294,17 +1294,6 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
     config->restart_filename=NULL;
   }
   fscanbool2(file,&config->equilsoil,"equilsoil");
-  config->equilsoil_relaxation=param.equilsoil_relaxation;
-  if(iskeydefined(file,"equilsoil_relaxation"))
-  {
-    fscanreal2(file,&config->equilsoil_relaxation,"equilsoil_relaxation");
-    if(!isfinite(config->equilsoil_relaxation) ||
-       config->equilsoil_relaxation<0 || config->equilsoil_relaxation>1)
-    {
-      fprintf(stderr,"ERROR: equilsoil_relaxation must be finite and between 0 and 1.\n");
-      return TRUE;
-    }
-  }
   if(iskeydefined(file,"checkpoint_filename") && !isnull(file,"checkpoint_filename"))
   {
     fscanname(file,name,"checkpoint_filename");

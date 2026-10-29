@@ -359,11 +359,7 @@ void fprintconfig(FILE *file,          /**< File pointer to text output file */
   if(config->extflow)
     len=printsim(file,len,&count,"external flow");
   if(config->equilsoil)
-  {
     len=printsim(file,len,&count,"equilsoil is called");
-    snprintf(s,STRING_LEN,"SOM equilibrium relaxation %g",config->equilsoil_relaxation);
-    len=printsim(file,len,&count,s);
-  }
   if(config->with_methane)
   {
     if (config->with_dynamic_ch4==PRESCRIBED_CH4)

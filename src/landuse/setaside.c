@@ -204,7 +204,6 @@ void mixsoil(Stand *stand1,const Stand *stand2,int year,int ntotpft,const Config
     mixpool(stand1->soil.Ks[l], stand2->soil.Ks[l], stand1->frac, stand2->frac);
     mixpool(stand1->soil.wi_abs_enth_adj[l],stand2->soil.wi_abs_enth_adj[l],stand1->frac,stand2->frac);
     mixpool(stand1->soil.sol_abs_enth_adj[l],stand2->soil.sol_abs_enth_adj[l],stand1->frac,stand2->frac);
-    mixpool(stand1->soil.organic_frac[l],stand2->soil.organic_frac[l],stand1->frac,stand2->frac);
   } /* of forrootsoillayer(l) */
 
   for(l=0;l<NTILLLAYER;l++)
@@ -212,9 +211,7 @@ void mixsoil(Stand *stand1,const Stand *stand2,int year,int ntotpft,const Config
 
   updatelitterproperties(stand1,stand1->frac+stand2->frac);
 
-  if(config->soilpar_option==NO_FIXED_SOILPAR ||
-     (config->soilpar_option==FIXED_SOILPAR &&
-      year<config->soilpar_fixyear))
+  if(config->soilpar_option==NO_FIXED_SOILPAR || (config->soilpar_option==FIXED_SOILPAR && year<config->soilpar_fixyear))
     pedotransfer(stand1,abswmm,absimm,frac,config->fail_on_balance);
 
   /* bedrock needs to be mixed seperately */

@@ -233,7 +233,6 @@ typedef struct
 typedef struct
 {
   const Soilpar *par;            /**< pointer to soil parameters */
-  Real organic_frac[NSOILLAYER]; /**< normalized soil organic carbon fraction */
   Pool pool[LASTLAYER];          /**< fast and slow carbon pool for all layers*/
   Poolpar k_mean[LASTLAYER];     /**< fast and slow decay constant */
   Poolpar decay_rate[LASTLAYER]; /**< fast and slow carbon decay rate */
@@ -419,7 +418,7 @@ extern Real f_wfps(const Soil *,int);
 
 #define getsoilpar(soil,var) (soil)->par->var
 #define foreachsoillayer(l) for(l=0;l<NSOILLAYER;l++)
-#define forrootmoist(l) for(l=0;l<5;l++)                   /* here defined for the first 3 m*/
+#define forrootmoist(l) for(l=0;l<3;l++)                   /* here defined for the first 1 m*/
 #define forrootsoillayer(l) for(l=0;l<LASTLAYER;l++)
 #define allice(soil,l) (soil->ice_depth[l]+soil->wpwps[l]*soil->ice_pwp[l]+soil->ice_fw[l])
 #define allwater(soil,l) (soil->w[l]*soil->whcs[l]+soil->wpwps[l]*(1-soil->ice_pwp[l])+soil->w_fw[l])

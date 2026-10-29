@@ -51,7 +51,6 @@ typedef struct
   Real atmfrac;      /**< fraction of decomposed litter emitted as CO2 to the atmosphere */
   Real fastfrac;     /**< fraction of soil-bound decomposed litter entering the intermediate soil carbon pool */
   Real bioturbate;   /**< bioturbation [0..1) */
-  Real equilsoil_relaxation; /**< default fraction of analytical SOM adjustment (0..1) */
   int veg_equil_year; /**< number of years to get vegetation into equilibrium (before forst call of equisoil) */
   Bool veg_equil_unlim; /**< enable vegetation spinup without nitrogen limitation */
   int nequilsoil;         /**< number of equisoil calls */

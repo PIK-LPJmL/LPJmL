@@ -81,7 +81,6 @@ Bool initsoil(Stand *stand,           /**< Pointer to stand data */
   soil->iswetland = FALSE;
   for (l=0;l<NSOILLAYER;l++)
   {
-    soil->organic_frac[l]=0.0;
     soil->w[l]=0.8;
     soil->w_fw[l]=0.0;
     soil->ice_fw[l]=0.0;

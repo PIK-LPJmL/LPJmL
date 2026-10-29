@@ -38,7 +38,6 @@ void copysoil(Soil *dst,       /**< destination */
     dst->O2[l] = src->O2[l];
     dst->decay_rate[l].slow=src->decay_rate[l].slow;
     dst->decay_rate[l].fast=src->decay_rate[l].fast;
-    dst->organic_frac[l]=src->organic_frac[l];
     for(p=0;p<ntotpft;p++)
     {
       dst->c_shift[l][p]=src->c_shift[l][p];

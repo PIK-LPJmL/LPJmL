@@ -98,14 +98,6 @@ Bool fscansoilpar(LPJfile *file, /**< pointer to LPJ file */
     soil->type=id;
     fscanreal2(verb,item,&soil->Sf,soil->name,"Sf");
     fscanreal2(verb,item,&soil->Ks,soil->name,"Ks");
-    fscanreal2(verb,item,&soil->wsat,soil->name,"w_sat");
-    if(soil->wsat<=0 || soil->wsat>1)
-    {
-      if(verb)
-        fprintf(stderr,"ERROR220: wsat=%g not in (0,1] for soil type '%s'.\n",
-                soil->wsat,soil->name);
-      return TRUE;
-    }
     if(config->soilpar_option==PRESCRIBED_SOILPAR)
     {
       fscanreal2(verb,item,&soil->wpwp,soil->name,"w_pwp");
@@ -122,6 +114,14 @@ Bool fscansoilpar(LPJfile *file, /**< pointer to LPJ file */
         if(verb)
           fprintf(stderr,"ERROR213: whc=%g<0 for soil type '%s', wfc=%g, wpwp=%g\n",
                   soil->wfc-soil->wpwp,soil->name,soil->wfc,soil->wpwp);
+        return TRUE;
+      }
+      fscanreal2(verb,item,&soil->wsat,soil->name,"w_sat");
+      if(soil->wsat<=0 || soil->wsat>1)
+      {
+        if(verb)
+          fprintf(stderr,"ERROR220: wsat=%g not in (0,1] for soil type '%s'.\n",
+                  soil->wsat,soil->name);
         return TRUE;
       }
       if(soil->wsat<=soil->wfc)

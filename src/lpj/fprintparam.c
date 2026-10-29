@@ -63,7 +63,6 @@ void fprintparam(FILE *file,    /**< pointer to text file */
     fprintf(file,"minlandfrac:\t%g\n",param.minlandfrac);
   if(config->equilsoil)
   {
-    fprintf(file,"equilsoil_relaxation:\t%g\n",param.equilsoil_relaxation);
     fprintf(file,"veg_equil_year:\t%d\n",param.veg_equil_year);
     fprintf(file,"veg_equil_unlim:\t%s\n",bool2str(param.veg_equil_unlim));
     fprintf(file,"nequilsoil:\t%d\n",param.nequilsoil);

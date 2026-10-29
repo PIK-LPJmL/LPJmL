@@ -74,11 +74,6 @@ Bool freadsoil(Bstruct file,           /**< pointer to restart file */
   }
   if(bstruct_readendarray(file,"pool"))
     return TRUE;
-  forrootsoillayer(l)
-    soil->organic_frac[l]=min(1,max(0,
-      ((soil->pool[l].fast.carbon+soil->pool[l].slow.carbon)/
-       (soildepth[l]/1000))/MAX_SOM_C_DENSITY));
-  soil->organic_frac[BOTTOMLAYER]=0;
   if(bstruct_readbeginarray(file,"c_shift",&size))
     return TRUE;
   if(size!=LASTLAYER)

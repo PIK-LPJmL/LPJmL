@@ -295,7 +295,6 @@ struct config
   Bool gsi_phenology;	/**< GSI phenology enabled (TRUE/FALSE) */
   Bool transp_suction_fcn; /**< transpiration reduction function enabled */
   Bool equilsoil;      /**< equilsoil is called */
-  Real equilsoil_relaxation; /**< fraction of a valid SOM equilibrium adjustment (0..1) */
   Bool from_restart;   /**< reading from restart */
   int soilpar_option;  /**< soil parameter option (NO_FIXED_SOILPAR, FIXED_SOILPAR, PRESCRIBED_SOILPAR) */
   int soilpar_fixyear; /**< year soil parameter should be fixed */
