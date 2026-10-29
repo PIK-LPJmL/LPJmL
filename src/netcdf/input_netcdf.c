@@ -18,9 +18,6 @@
 
 #ifdef USE_NETCDF
 #include <netcdf.h>
-#ifdef USE_UDUNITS
-#include <udunits.h>
-#endif
 
 #endif
 #define checkptr(ptr) if(ptr==NULL) {printallocerr(#ptr); return TRUE; }
@@ -109,12 +106,9 @@ static Bool setvarinput_netcdf(Input_netcdf input,const Filename *filename,
   int *dimids;
   nc_type type;
   char name[NC_MAX_NAME+1];
-#ifdef USE_UDUNITS
   char *newstr;
   size_t len;
   char *fromstr;
-  utUnit from,to;
-#endif
   if(input==NULL)
   {
     fputs("ERROR424: Invalid data pointer in setvarinput_netcdf().\n",stderr);
@@ -248,7 +242,6 @@ static Bool setvarinput_netcdf(Input_netcdf input,const Filename *filename,
       fprintf(stderr,"ERROR402: Cannot read missing value of %s in '%s': %s.\n",
               (filename->var==NULL) ? name : filename->var,filename->name,nc_strerror(rc));
   }
-#ifdef USE_UDUNITS
   if(units==NULL || (nc_inq_attlen(input->ncid,input->varid,"units",&len) && filename->unit==NULL))
   {
     input->slope=1;
@@ -256,82 +249,45 @@ static Bool setvarinput_netcdf(Input_netcdf input,const Filename *filename,
   }
   else
   {
-    if(utInit(""))
+    if(filename->unit!=NULL)
     {
-      input->slope=1;
-      input->intercept=0;
-      if(isroot(*config))
-        fputs("ERROR430: Cannot initialize udunits.\n",stderr);
+      fromstr=strdup(filename->unit);
+      if(fromstr==NULL)
+      {
+        printallocerr("fromstr");
+        return TRUE;
+      }
+      if(isroot(*config) && !nc_inq_attlen(input->ncid,input->varid,"units",&len))
+      {
+        newstr=malloc(len+1);
+        if(newstr==NULL)
+        {
+          free(fromstr);
+          printallocerr("newstr");
+          return TRUE;
+        }
+        nc_get_att_text(input->ncid,input->varid,"units",newstr);
+        newstr[len]='\0';
+        if(strcmp(newstr,fromstr))
+          fprintf(stderr,"WARNING408: Unit '%s' for '%s' in '%s' differs from unit '%s' in configuration file.\n",
+                  newstr,(filename->var==NULL) ? name : filename->var,filename->name,fromstr);
+        free(newstr);
+      }
     }
     else
     {
-      if(filename->unit!=NULL)
+      fromstr=malloc(len+1);
+      if(fromstr==NULL)
       {
-        fromstr=strdup(filename->unit);
-        if(fromstr==NULL)
-        {
-          utTerm();
-          printallocerr("fromstr");
-          return TRUE;
-        }
-        if(isroot(*config) && !nc_inq_attlen(input->ncid,input->varid,"units",&len))
-        {
-          newstr=malloc(len+1);
-          if(newstr==NULL)
-          {
-            free(fromstr);
-            utTerm();
-            printallocerr("newstr");
-            return TRUE;
-          }
-          nc_get_att_text(input->ncid,input->varid,"units",newstr);
-          if(strcmp(newstr,fromstr))
-            fprintf(stderr,"WARNING408: Unit '%s' for '%s' in '%s' differs from unit '%s' in configuration file.\n",
-                    newstr,(filename->var==NULL) ? name : filename->var,filename->name,fromstr);
-          free(newstr);
-        }
+        printallocerr("fromstr");
+        return TRUE;
       }
-      else
-      {
-        fromstr=malloc(len+1);
-        if(fromstr==NULL)
-        {
-          printallocerr("fromstr");
-          utTerm();
-          return TRUE;
-        }
-        nc_get_att_text(input->ncid,input->varid,"units",fromstr);
-        fromstr[len]='\0';
-      }
-      if(!strcmp(fromstr,"-") || !strcmp(fromstr,units))
-      {
-        input->slope=1;
-        input->intercept=0;
-      }
-      else
-      {
-        utIni(&to);
-        utScan(units,&to);
-        utIni(&from);
-        utScan(fromstr,&from);
-        if(utConvert(&from,&to,&input->slope,&input->intercept))
-        {
-          if(isroot(*config))
-            fprintf(stderr,"ERROR414: Invalid conversion of %s from %s to %s in '%s'.\n",
-                    (filename->var==NULL) ? name : filename->var,fromstr,units,filename->name);
-          free(fromstr);
-          utTerm();
-          return TRUE;
-        }
-      }
-      free(fromstr);
-      utTerm();
+      nc_get_att_text(input->ncid,input->varid,"units",fromstr);
+      fromstr[len]='\0';
     }
+    convertunits(&input->slope,&input->intercept,fromstr,units,(filename->var==NULL) ? name : filename->var,filename->name,isroot(*config));
+    free(fromstr);
   }
-#else
-  input->slope=1;
-  input->intercept=0;
-#endif
   return FALSE;
 } /* of 'setvarinput_netcdf' */
 #endif

@@ -17,7 +17,6 @@ of `major.minor.patch` with
   - Fixed
   - Security
 
-
 ## [Unreleased]
 
 ### Added
@@ -48,6 +47,66 @@ of `major.minor.patch` with
 - Remove whole-column oxygen and methane diffusion barriers triggered by a single frozen, low-porosity layer; retain local pore and diffusivity controls.
 
 
+## [6.1.14] - 2026-10-28
+
+### Contributors
+
+- author: David Hötten (davidho@pik-potsdam.de), Sibyll Schaphoff (sibylls@pik-potsdam.de), Christoph Mueller (cmueller@pik-potdam.de)
+
+- code review: Werner von Bloh (bloh@pik-potsdam.de), Maik Billing (billing@pik-potsdam.de), Jens Heinke (heinke@pik-potsdam.de), Stephen Wirth (wirth@pik-potsdam.de)
+
+### Added
+
+- Script `benchmark/run_ilamb_default.sh` added to evaluate benchmark runs against reference data with ILAMB. By default `transient_methane_lu` is evaluated; `runs_subset=all` evaluates all common `transient_*` simulations and `single_report=true` puts them into one report. Reports are created in parallel.
+- Helper scripts added in `benchmark/ilamb_utils/`: `ilamb_report.sh` creates one ILAMB report, `convert/convert_outputs.sh` converts the outputs, found by the `"name"` field in their `*.bin.json` metadata, to NetCDF with `bin2cdf` in parallel via `srun`, `download_ilamb.sh` packs a report for downloading and viewing it locally, and `lpjml.cfg` is the ILAMB configuration. Outputs missing in a run and daily outputs are skipped; every run needs the output `terr_area`, which gives ILAMB's land fraction. Outputs that need more than a conversion are converted by the R scripts `ilamb_utils/convert/convert_<output>.R` (lpjmlkit) instead of `bin2cdf`. `ilamb_utils/README.md` explains the directory.
+- The ILAMB configuration compares LPJmL with reference data for biomass, GPP, ecosystem respiration, evapotranspiration and runoff (with relationships to temperature and precipitation), net ecosystem exchange, nitrogen fixation (Davies-Barnard), wetland methane fluxes (FLUXNET-CH4), burned area (GFED4.1s), albedo (CERESed4.2, GEWEX.SRB), land cover (tree cover by type, with shrubs counted as trees, from the ESA CCI Land Cover PFT maps; tree cover of Hansen et al. 2013), active layer thickness (CALM), permafrost extent (Brown2002, Obu2018, from the active layer thickness with the plugin `ConfPermafrostLPJmL` of the shared ILAMB install) and wheat, rice, maize and soybean yields (Monfreda et al. 2008, Cao et al. 2025; CY-Bench and FAOSTAT as yield time series per country, added to the report by `ilamb_utils/site_series.R`). The soil carbon comparison (HWSD, NCSCDv2.2) is included but commented out until the `soilc_1m` output covers the top metre (issue 442). The reference data not in ILAMB format is prepared by the scripts in `ilamb_utils/reference_data/`. `ilamb_utils/documentation.md` documents all conversions and non-standard choices with justifications and references.
+
+### Changed
+
+- Output `CH4_EMISSIONS_WET` (`ch4_emissions_wet`) is now the net CH4 flux of the wetland stand in cells with a wetland stand and of the natural stand in cells without one; before, cells without a wetland stand had 0. Changed in `plant_gas_transport.c` (plant-mediated flux and plant sink) and `update_daily_cell.c` (ebullition, diffusion and soil sink). Values are per m² of the respective stand, in g C of CH4 (g C m-2), not in CH4 mass. Purpose: comparison with the FLUXNET-CH4 wetland sites in ILAMB, some of which lie in cells without an LPJmL wetland stand.
+
+
+## [6.1.13] - 2026-10-23
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Stephen Wirth (wirth@pik-potsdam.de), Lorenz Sieben (lorenzsi@pik-potsdam.de)
+
+### Changed
+
+- Udunits calls changed to version 2 API, old version is no longer supported (issue #415).
+- Calls to udunits functions in `getvar_netcdf.c` and `input_netcdf.c` replaced by call to new function `convertunits`.
+
+### Fixed
+
+- Typecast to unsigned int added to call of `setseed()` in `newgrid.c` to avoid signed int overflow.
+- Misplaced `free(climate)` removed from `initclimate.c`.
+- Missing `break` for `PFT_AGTOP_LITTER` case added in `createpftnames.c`.
+- Missing `managepar.h` added to tar/zipfile in `Makefile`.
+- Missing `\0` string terminator for `newstr` added in `input_netcdf.c`.
+
+
+## [6.1.12] - 2026-10-16
+
+### Contributors
+
+- author: Sibyll Schaphoff (sibylls@pik-potsdam.de), Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Werner von Bloh (bloh@pik-potsdam.de), Christoph Müller (cmueller@pik-potsdam.de)
+
+### Added
+
+- Unit tests for function `getrootdist` added.
+
+### Changed
+
+- In function `getrootdist` last non-root layer has been excluded for check for freezing.
+
+### Fixed
+
+- In function `getrootdist`, rooting distribution was incorrectly rescaled if mean maximum thawing depth was within the rooting zone. This has been fixed now.
+
+
 ## [6.1.11] - 2026-09-21
 
 ### Contributors
@@ -60,6 +119,7 @@ of `major.minor.patch` with
 - If first year in the climate data set is less than first simulation year in the lpjml configuration  the stored climate was not correctly deallocated and pointer to climate data not reset correctly. This has been fixed now.
 - Handling of large clm files (`header.nyear*header.nbands*header.nstep*header.ncell>INT_MAX`) corrected in utility `cutclm`.
 - List of files in `Makefile` corrected for `make tar` and `make zipfile`.
+
 
 ## [6.1.10] - 2026-09-10
 
@@ -133,8 +193,6 @@ of `major.minor.patch` with
 ### Added
 
 - Check and warning message for left-over `kill_stand` added at end of `landusechange()`
-
-### Changed
 
 ### Removed
 
