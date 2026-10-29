@@ -18,7 +18,7 @@
 
   # optional features. If you don't need them, keep them turned off for performance
   :use_mocks: FALSE
-  :use_test_preprocessor: FALSE
+  :use_test_preprocessor: :none
   :use_backtrace: :none
 
   # tweak the way ceedling handles automatic tasks
@@ -74,6 +74,8 @@
        - -D"${6}"                      # Expands to all -D defined symbols from `:defines` section
        - -c ${1}                       # Source code input file
        - -o ${2}                       # Object file output
+       - -MMD
+       - -MF "${4}"                    # Header dependencies for incremental builds
   :test_linker:
      :executable: icx  
      :name: 'icx linker'
@@ -119,6 +121,11 @@
     - TEST # Simple list option to add symbol 'TEST' to compilation of all files in all test executables
     - U_TEST
     - GPLHEAT=5
+    :methane_reaction_controls:
+      - SAFE
+      - CHECK_BALANCE
+      - DEBUG_N
+      - MICRO_HEATING
     :update_soil_thermal_state_high_resolution:
       - GPLHEAT=140
     :apply_heatconduction_of_a_day:

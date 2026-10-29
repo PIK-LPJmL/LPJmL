@@ -22,6 +22,7 @@
 #include "updatelitterproperties.h"
 #include "update_soil_thermal_state.h"
 #include "infil_perc.h"
+#include "soilwater.h"
 
 /* support for tests */
 #include "support_global_variables.h"

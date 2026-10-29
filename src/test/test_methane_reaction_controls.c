@@ -1,6 +1,13 @@
 /* Exercise the complete production littersom routine with diffusion isolated. */
 #include "lpj.h"
-#include <assert.h>
+#include "unity.h"
+#include "littersom.h"
+#include "getrootdist.h"
+#include "temp_response.h"
+#include "soilstocks.h"
+#include "litterstocks.h"
+#include "soilmethane.h"
+#include "soilwater.h"
 #include <stdarg.h>
 
 Param param;
@@ -18,7 +25,7 @@ void fail(int code,Bool stop,Bool flush,const char *format,...)
   va_start(args,format);
   vfprintf(stderr,format,args);
   va_end(args);
-  abort();
+  TEST_FAIL_MESSAGE("Production balance check failed");
 }
 
 char *sprintcoord(String text,const Coord *coord)
@@ -138,16 +145,16 @@ static Real run_case(int process,int control,int layer,Real frozen_fraction,
                         1,0,&config,q10,factors,factors,bunsen,bunsen,0,
                         wood,wood,7);
   end=soilstocks(soil);
-  assert(fabs(start.carbon+start_ch4*WC/WCH4-end.carbon-
+  TEST_ASSERT_TRUE(fabs(start.carbon+start_ch4*WC/WCH4-end.carbon-
               soilmethane(soil)*WC/WCH4-respiration.carbon)<1e-8);
-  assert(fabs(start.nitrogen-end.nitrogen-respiration.nitrogen)<1e-8);
-  assert(fabs(soilwater(soil)-start_water-water+runoff)<1e-8);
-  assert(fabs(cell.balance.aCH4_oxid-
+  TEST_ASSERT_TRUE(fabs(start.nitrogen-end.nitrogen-respiration.nitrogen)<1e-8);
+  TEST_ASSERT_TRUE(fabs(soilwater(soil)-start_water-water+runoff)<1e-8);
+  TEST_ASSERT_TRUE(fabs(cell.balance.aCH4_oxid-
               output[config.outputmap[CH4_OXIDATION]])<1e-15);
   return output[config.outputmap[process==OXIDATION ? CH4_OXIDATION : METHANOGENESIS]];
 }
 
-int main(void)
+void test_methane_reactions_retain_process_controls_without_column_freeze_gates(void)
 {
   int l,process,control,f,cases=0;
   Real baseline,value;
@@ -160,20 +167,19 @@ int main(void)
         if(process!=OXIDATION && (control==NO_OXYGEN || control==NO_CH4)) continue;
         if(process==SOM && control==WRONG_TABLE) continue;
         baseline=run_case(process,control,l,0,0);
-        if(control==ACTIVE || control==HIGH_OXYGEN) assert(baseline>0);
-        else assert(baseline==0);
+        if(control==ACTIVE || control==HIGH_OXYGEN) TEST_ASSERT_TRUE(baseline>0);
+        else TEST_ASSERT_TRUE(baseline==0);
         if(control==HIGH_OXYGEN)
-          assert(baseline<run_case(process,ACTIVE,l,0,0));
+          TEST_ASSERT_TRUE(baseline<run_case(process,ACTIVE,l,0,0));
         for(f=0;f<3;f++)
         {
           value=run_case(process,control,l,frozen[f],0);
-          assert(value==baseline);
+          TEST_ASSERT_TRUE(value==baseline);
           cases++;
         }
       }
-  assert(diffusion_calls==0);
+  TEST_ASSERT_TRUE(diffusion_calls==0);
   (void)run_case(SOM,ACTIVE,0,1,1);
-  assert(diffusion_calls==1);
+  TEST_ASSERT_TRUE(diffusion_calls==1);
   printf("%d reaction cases passed; C/N/water balances and retained controls passed.\n",cases);
-  return 0;
 }
