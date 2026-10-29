@@ -419,7 +419,6 @@ Climate *initclimate(Config *config /**< pointer to LPJ configuration */
         {
           printallocerr("tamp");
           freeclimate(climate,isroot(*config));
-          free(climate);
           return NULL;
       }
     }
