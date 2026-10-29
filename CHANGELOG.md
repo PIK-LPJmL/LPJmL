@@ -20,6 +20,10 @@ of `major.minor.patch` with
 
 ## [Unreleased]
 
+### Added
+
+- Integrate regression tests into the Ceedling/Unity suite in `src/test` for analytical SOM carbon and nitrogen equilibrium, rejected adaptive decomposition steps, methane reaction controls, and water-table drainage with water and nitrate accounting.
+
 ### Changed
 
 - Estimate analytical SOM nitrogen equilibrium separately from carbon, using local litter and immobilization inputs, organic nitrogen losses and time-integrated donor stocks. Preserve these measurements during natural wetland transitions. Restarts now require the corresponding nitrogen accounting fields; regenerate older restart files without them.
