@@ -59,6 +59,7 @@ Real daily_natural(Stand *stand,                /**< [inout] stand pointer */
   Real transp;
   Real vol_water_enth; /* volumetric enthalpy of water (J/m^3) */
   Real water_in;       /* rain and melt water entering the soil (mm) */
+  Real lateral_avail;  /* lateral water offered to the wetland stand (mm of stand area) */
   Real lateral_in=0;
 
 #ifdef DAILY_ESTABLISHMENT
@@ -175,10 +176,12 @@ Real daily_natural(Stand *stand,                /**< [inout] stand pointer */
   }
   else if(stand->type->landusetype==WETLAND)
   {
-    if(stand->cell->lateral_water/stand->frac>300)
-      lateral_in=300;
-    else
-      lateral_in=stand->cell->lateral_water/stand->frac;
+    /* the wetland takes lateral water up to its capacity and at most LATERAL_IN_MAX per day;
+     * the remainder leaves as surface runoff to the discharge */
+    lateral_avail=stand->cell->lateral_water/stand->frac;
+    water_in=max(0.0,climate->prec+melt-intercep_stand);
+    lateral_in=min(min(lateral_avail,LATERAL_IN_MAX),max(0.0,lateral_capacity(&stand->soil)-water_in));
+    runoff+=lateral_avail-lateral_in;
 #ifdef DEBUG
     if(climate->prec+melt < 0)
       fprintf(stderr,"WARNING044: Negative water input to infiltration on day %d of year %d in cell (%s): rain=%g, melt=%g\n",
@@ -186,11 +189,10 @@ Real daily_natural(Stand *stand,                /**< [inout] stand pointer */
 #endif
 
     /* lateral water is liquid at air temperature; mix its enthalpy with that of rain and melt water */
-    water_in=max(0.0,climate->prec+melt-intercep_stand);
     if(water_in+lateral_in>0)
       vol_water_enth=(water_in*vol_water_enth+lateral_in*(c_water*climate->temp+c_water2ice))/(water_in+lateral_in);
     runoff+= infil_perc(stand,climate->prec+lateral_in+melt-intercep_stand,vol_water_enth,climate->prec,&return_flow_b,npft,ncft,config);
-    stand->cell->lateral_water-=lateral_in*stand->frac;
+    stand->cell->lateral_water=0; /* taken by the stand or released as runoff */
   }
 
   #ifdef PERMUTE

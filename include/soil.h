@@ -128,6 +128,8 @@
 #define MOIST  0.71890122
 #define K10_YEDOMA 0.025/NDAYYEAR
 #define EQUILSOIL_MIN_DECAY_RATE 1e-12 /* day-1; minimum reliable rate for analytical SOM targets */
+#define LATERAL_IN_MAX 300 /* maximum lateral inflow into a wetland stand per day (mm of stand area) */
+#define LATERAL_FLOOD_MAX 500 /* maximum height of standing water for lateral inflow (mm), as maxWTP in infil_perc() */
 #define k_N 5e-3 /* Michaelis-Menten parameter k_S,1/2 (gN/m3) */
 #define MAX_SOM_C_DENSITY 130000.0 /* g C m-3 */
 #define K_ORGANIC_SOLID   0.25     /* W m-1 K-1 */
@@ -382,6 +384,7 @@ extern Real pond_runoff(Stand *,Real,const Config *);
 extern Real soilwater(const Soil *);
 extern Real rootwater(const Soil *);
 extern Real satwater(const Soil *);
+extern Real lateral_capacity(const Soil *);
 extern void apply_heatconduction_of_a_day(Uniform_temp_sign, Real *, const Real *, Real, const Soil_thermal_prop *);
 extern void calc_soil_thermal_props(Uniform_temp_sign, Soil_thermal_prop *, const Soil *, const Real *, const Real * , Bool, Bool);
 extern void compute_mean_layer_temps_from_enth(Real *, const Real *,const  Soil_thermal_prop *);

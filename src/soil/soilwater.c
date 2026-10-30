@@ -100,3 +100,14 @@ Real pond_runoff(Stand *stand,Real amount,const Config *config)
   getoutput(&stand->cell->output,LEACHING,config)+=(flux.no3+flux.nh4)*stand->frac;
   return flux.water;
 }
+
+/* Capacity of a stand to take up lateral water (mm of stand area): saturation
+ * deficit of the root layers plus the remaining height of standing water */
+Real lateral_capacity(const Soil *soil)
+{
+  Real cap=0;
+  int l;
+  forrootsoillayer(l)
+    cap+=max(0.0,soil->wsats[l]-(soil->w[l]*soil->whcs[l]+soil->ice_depth[l]+soil->w_fw[l]+soil->ice_fw[l]+soil->wpwps[l]));
+  return cap+max(0.0,LATERAL_FLOOD_MAX+min(0.0,soil->wtable));
+} /* of 'lateral_capacity' */
