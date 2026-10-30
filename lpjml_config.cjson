@@ -492,7 +492,11 @@ ID                               Fmt                        filename
 
 #else
   /* first spinup */
+#ifdef TESTCASE_2CELL
+  "nspinup" : 3799,  /* match the master two-cell reference */
+#else
   "nspinup" : 4500,  /* spinup years */
+#endif
   "nspinyear" : 30,  /* cycle length during spinup (yr) */
   "firstyear": 1700, /* first year of simulation */
   "lastyear" : 1700, /* last year of simulation */

@@ -72,6 +72,7 @@ Real daily_grassland(Stand *stand,                /**< stand pointer */
   Real wdf; /* water deficit fraction */
   Real transp;
   Real vol_water_enth; /* volumetric enthalpy of water (J/m3) */
+  Real water_in;       /* water entering the soil (mm) */
   Bool isphen;
   Grassland *data;
   Pftgrass *grass;
@@ -285,7 +286,7 @@ Real daily_grassland(Stand *stand,                /**< stand pointer */
   }
 
   if((climate->prec+melt+rw_apply+irrig_apply)>0) /* enthalpy of soil infiltration */
-    vol_water_enth = climate->temp*c_water*(climate->prec+rw_apply+irrig_apply)/(climate->prec+irrig_apply+irrig_apply+melt)+c_water2ice;
+    vol_water_enth = climate->temp*c_water*(climate->prec+rw_apply+irrig_apply)/(climate->prec+rw_apply+irrig_apply+melt)+c_water2ice;
   else
     vol_water_enth=0;
 
@@ -302,7 +303,11 @@ Real daily_grassland(Stand *stand,                /**< stand pointer */
               day,year,sprintcoord(line,&stand->cell->coord),rainmelt, rw_apply, irrig_apply);
 #endif
 
-    runoff+=infil_perc(stand,rainmelt+rw_apply+irrig_apply+lateral_in, vol_water_enth,climate->prec+rw_apply+irrig_apply,&return_flow_b,npft,ncft,config);     //enthalpy of lateral influx?? should be the same T as in the local stand
+    /* lateral water is liquid at air temperature; mix its enthalpy with that of rain, melt and irrigation water */
+    water_in=max(0.0,rainmelt+rw_apply+irrig_apply);
+    if(water_in+lateral_in>0)
+      vol_water_enth=(water_in*vol_water_enth+lateral_in*(c_water*climate->temp+c_water2ice))/(water_in+lateral_in);
+    runoff+=infil_perc(stand,rainmelt+rw_apply+irrig_apply+lateral_in, vol_water_enth,climate->prec+rw_apply+irrig_apply,&return_flow_b,npft,ncft,config);
     stand->cell->lateral_water-=lateral_in*stand->frac;
   }
   else

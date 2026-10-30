@@ -58,6 +58,7 @@ Real daily_natural(Stand *stand,                /**< [inout] stand pointer */
   Real gc_pft;
   Real transp;
   Real vol_water_enth; /* volumetric enthalpy of water (J/m^3) */
+  Real water_in;       /* rain and melt water entering the soil (mm) */
   Real lateral_in=0;
 
 #ifdef DAILY_ESTABLISHMENT
@@ -184,6 +185,10 @@ Real daily_natural(Stand *stand,                /**< [inout] stand pointer */
               day,year,sprintcoord(line,&stand->cell->coord), climate->prec, melt);
 #endif
 
+    /* lateral water is liquid at air temperature; mix its enthalpy with that of rain and melt water */
+    water_in=max(0.0,climate->prec+melt-intercep_stand);
+    if(water_in+lateral_in>0)
+      vol_water_enth=(water_in*vol_water_enth+lateral_in*(c_water*climate->temp+c_water2ice))/(water_in+lateral_in);
     runoff+= infil_perc(stand,climate->prec+lateral_in+melt-intercep_stand,vol_water_enth,climate->prec,&return_flow_b,npft,ncft,config);
     stand->cell->lateral_water-=lateral_in*stand->frac;
   }
