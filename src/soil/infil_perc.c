@@ -885,6 +885,648 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
   else
     maxdrain=100;                               // increasing due to managed drainage on agricultural land
 
+  /* Lateral drainage of the perched water table as in CLM (CTSM tech note eq. 2.7.107 and 2.7.108):
+   *   q_drai,perch = k_drai,perch*(z_frost - z_perch),  k_drai,perch = 1e-5*sin(slope)*mean(Theta_ice*k_sat)
+   * k_sat is in mm/s and the head z_frost-z_perch in m in CLM, so 1e-5 is a coefficient per metre of head.
+   * Here depths are in mm, hence 1e-5 m^-1 = 1e-8 mm^-1; k_perch is in mm/day, so q_perch_max*k_perch*head is in mm/day.
+   * It means that the perched water drains laterally at only about 1e-8*sin(slope) of the saturated conductivity per mm of
+   * saturated head, e.g. 1e-6 of k_sat per metre of head for a 5 degree slope. It is a weak drainage, not a tile drainage rate.
+   * maxdrain is not used here; it only scales the topographic runoff below.
+   */
+  q_perch_max = 1e-8 * sin(stand->slope_mean*M_PI/180);
+  frost_depth=layerbound[icet]-soil->freeze_depth[icet];
+  foreachsoillayer(l)
+    icefrac[l]=(soil->ice_depth[l]+soil->ice_fw[l]+soil->wpwps[l]*soil->ice_pwp[l])/soil->wsats[l];
+  Theta_ice=pow(10,-OMEGA*icefrac[lwt]);
+
+  for(l=0;l<NSOILLAYER;l++)
+  {
+    previous_soil_water[l]=soil->w[l]*soil->whcs[l]+soil->ice_depth[l]+soil->w_fw[l]+soil->ice_fw[l];
+    freewater+=soil->w_fw[l];
+    if (soil->w[l]+soil->ice_depth[l]/soil->whcs[l]>1)
+      freewater+=(soil->w[l]+soil->ice_depth[l]/soil->whcs[l]-1)*soil->whcs[l];
+  }
+
+  soil_infil *= (1 + soil->litter.agtop_cover*param.soil_infil_litter);         /*soil_infil is scaled between 2 and 6, based on Jaegermeyr et al. 2016*/
+  maxit=0;
+  ts=ceil(infil/SLUG_A);
+  if(ts>0)
+   slug=infil/ts;
+  else
+   ts=1;         // for freewater percolation we need to pass the loop at least once
+  dt_h = 24.0/ts;  // timestep in hours
+
+  if(freewater > epsilon || infil>0)
+    for(t = 0; t < ts; t++)
+    {
+      NO3perc_ly=0;
+      maxit++;
+      freewater=0.0;
+      //slug=min(4,infil);
+      infil=infil-slug;
+      if(data_irrig!=NULL  && ((data_irrig->irrig_system==SPRINK || data_irrig->irrig_system==DRIP) ||
+          (stand->type->landusetype==AGRICULTURE &&  isrice==TRUE)))
+        influx=slug;        /*no surface runoff for DRIP and Sprinkler*/
+      else
+      {
+        if(1-(soil->w[0]*soil->whcs[0]+soil->w_fw[0]+soil->ice_depth[0]+soil->ice_fw[0])/(soil->wsats[0]-soil->wpwps[0])>=0)
+        {
+          alpha=pow(1-max(0,(soil->w[0]*soil->whcs[0]+soil->w_fw[0]+soil->ice_depth[0]+soil->ice_fw[0])/(soil->wsats[0]-soil->wpwps[0])),(1/soil_infil));
+          influx=slug*(1-stand->Hag_Beta+alpha*stand->Hag_Beta);
+        }
+        else
+          influx=0;
+        runoff_surface+=slug-influx;
+        srunoff=slug-influx; /*surface runoff used for leaching */
+      }
+      frac_g_influx=0; /* first layer has only green influx, but lower layers with percolation have mixed frac_g_influx */
+
+      if(data_irrig!=NULL && (data_irrig->irrig_system==DRIP || isrice) && config->irrig_scenario!=NO_IRRIGATION)
+      {
+        /* in case of Drip: directly fill up field cap of first two soil layers, no surface runoff, lateral runoff or percolation */
+        /* -> this allows simulating perfect irrigation: drip + irrg_threshold = 1 (keep in mind: plant can still be somewhat stressed, if roots go deeper than 2. layer) */
+        vol_water_enth=infil_vol_enth; /* set enthalpy of water flowing into top layer to the infil enthalpy */
+        for(l=0;l<LASTLAYER && influx>epsilon;l++)
+        {
+          previous_soil_water[l]=soil->w[l]*soil->whcs[l]+soil->ice_depth[l]+soil->w_fw[l]+soil->ice_fw[l];
+          reconcile_layer_energy_with_water_shift(soil,l,influx,vol_water_enth,config); /* account for enthalpy of water inflow  */
+          soil->w[l]+=influx/soil->whcs[l];
+          influx=max((soil->w[l]-1)*soil->whcs[l]+soil->ice_depth[l],0);
+          soil->w[l]-=influx/soil->whcs[l];
+          soil->w_fw[l]+=influx;
+          if(soil->w_fw[l]>(soil->wsats[l]-soil->whcs[l]-soil->wpwps[l]-soil->ice_fw[l]))
+          {
+            influx=soil->w_fw[l]-(soil->wsats[l]-soil->whcs[l]-soil->wpwps[l]-soil->ice_fw[l]);
+            soil->w_fw[l]-=influx;
+          }
+          else
+            influx=0;
+
+          vol_water_enth=(soil->temp[l]>=0?c_water:c_ice)*soil->temp[l]+(soil->temp[l]>=0?c_water2ice:0); /* set enthalpy of water flowing out of this layer and into the below layer */
+          reconcile_layer_energy_with_water_shift(soil,l,-influx,vol_water_enth,config); /* account for enthalpy of water outflow  */
+          /*update frac_g: new green fraction equals old green amount + new green amount divided by total water */
+          updated_soil_water=soil->w[l]*soil->whcs[l]+soil->ice_depth[l]+soil->w_fw[l]+soil->ice_fw[l];
+          if(updated_soil_water>previous_soil_water[l] && updated_soil_water>0)
+            stand->frac_g[l]=(previous_soil_water[l]*stand->frac_g[l])/updated_soil_water;
+        }
+        outflux+=influx; /* excess drip/rice water is blue in this branch */
+        outflux_energy+=influx/1000*vol_water_enth;
+        *return_flow_b+=influx;
+        influx=0.0;
+      }
+      else
+      {
+        /* Sprinkler and Surface water infiltration */
+        vol_water_enth=infil_vol_enth; /* set toplayer vol enth to the infil enthalpy */
+        for(l=0;l<NSOILLAYER;l++)
+        {
+          if(l<NTILLLAYER)
+            infil_layer[l]+=influx;
+          previous_soil_water[l]=soil->w[l]*soil->whcs[l]+soil->ice_depth[l]+soil->w_fw[l]+soil->ice_fw[l];
+          soil->w[l]+=(soil->w_fw[l]+influx)/soil->whcs[l];
+          soil->w_fw[l]=0.0;
+          reconcile_layer_energy_with_water_shift(soil,l,influx,vol_water_enth,config); /* account for enthalpy of water inflow  */
+          inactive_water[l]=soil->ice_depth[l]+soil->wpwps[l]+soil->ice_fw[l];
+
+          /*update frac_g to influx */
+          updated_soil_water=soil->w[l]*soil->whcs[l]+soil->ice_depth[l]+soil->w_fw[l]+soil->ice_fw[l];
+          /*
+        if(previous_soil_water[l]-updated_soil_water>epsilon)
+        {
+          fprintf(stderr,"Cell (%s) infil_perc.c error updated smaller then previous --- updated=  %3.12f --- previous=  %3.12f --- diff=  %3.12f\n",sprintcoord(line,&stand->cell->coord),updated_soil_water,previous_soil_water[l],updated_soil_water-previous_soil_water[l]);
+          fflush(stderr);
+        }
+           */
+          if(updated_soil_water>previous_soil_water[l] && updated_soil_water>0)
+          {
+            stand->frac_g[l]=(previous_soil_water[l]*stand->frac_g[l] + (updated_soil_water - previous_soil_water[l])*frac_g_influx)/updated_soil_water; /* new green fraction equals old green amount + new green amount divided by total water */
+          }
+
+          heat_influx=influx;
+          inflow_enthalpy=vol_water_enth;
+
+          /* runoff of water above saturation which fills soil bucket and later create lateral runoff */
+          if ((soil->w[l]*soil->whcs[l])>(soildepth[l]-soil->freeze_depth[l])*(soil->wsat[l]-soil->wpwp[l]))
+          {
+            grunoff=(soil->w[l]*soil->whcs[l])-((soildepth[l]-soil->freeze_depth[l])*(soil->wsat[l]-soil->wpwp[l]));
+            soil->w[l]-=grunoff/soil->whcs[l];
+            incoming_runoff=min(grunoff,heat_influx);
+            reconcile_layer_energy_with_water_shift(soil,l,-incoming_runoff,inflow_enthalpy,config);
+            heat_influx-=incoming_runoff;
+            vol_water_enth=layer_water_enthalpy(soil,l);
+            reconcile_layer_energy_with_water_shift(soil,l,-(grunoff-incoming_runoff),vol_water_enth,config);
+            *return_flow_b+=grunoff*(1-stand->frac_g[l]);
+            if (l<(BOTTOMLAYER-1) || l<lwt || l<icet)
+            {
+              runoff+=grunoff;
+              lrunoff[l]+=grunoff;
+            }
+            else
+            {
+              lat_runoff_last+=grunoff;
+            }
+          }
+          /*needed here??? -> Only if (soildepth[l]-soil->freeze_depth[l])*(soil->wsat[l]-soil->wpwp[l])!=(soil->ice_depth[l]+soil->ice_fw[l])*/
+          if((inactive_water[l]+soil->w[l]*soil->whcs[l])>soil->wsats[l])
+          {
+            grunoff=(inactive_water[l]+soil->w[l]*soil->whcs[l])-soil->wsats[l];
+            soil->w[l]-=grunoff/soil->whcs[l];
+            incoming_runoff=min(grunoff,heat_influx);
+            reconcile_layer_energy_with_water_shift(soil,l,-incoming_runoff,inflow_enthalpy,config);
+            heat_influx-=incoming_runoff;
+            vol_water_enth=layer_water_enthalpy(soil,l);
+            reconcile_layer_energy_with_water_shift(soil,l,-(grunoff-incoming_runoff),vol_water_enth,config);
+            if (l<(BOTTOMLAYER-1) || l<lwt || l<icet)
+            {
+              runoff+=grunoff;
+              lrunoff[l]+=grunoff;
+            }
+            else
+            {
+              lat_runoff_last+=grunoff;
+            }
+            *return_flow_b+=grunoff*(1-stand->frac_g[l]);
+          }
+          influx=0.0;
+          vol_water_enth=soil->freeze_depth[l]/soildepth[l]*(c_ice*soil->temp[l]) + (1-soil->freeze_depth[l]/soildepth[l])*(c_water*soil->temp[l]+c_water2ice);
+
+          /*percolation*/
+          if((soil->w[l]+soil->ice_depth[l]/soil->whcs[l]-1)>epsilon/soil->whcs[l])
+          {
+            HC=soil->Ks[l]*pow(((soil->w[l]*soil->whcs[l]+inactive_water[l])/soil->wsats[l]),soil->beta_soil[l]);
+            TT=((soil->w[l]-1)*soil->whcs[l]+soil->ice_depth[l])/HC;
+            perc=((soil->w[l]-1)*soil->whcs[l]+soil->ice_depth[l])*(1-exp(-dt_h/TT));
+            /*correction of percolation for water content of the following layer*/
+            if (l<BOTTOMLAYER)
+            {
+              if(1-(soil->w[l+1]*soil->whcs[l+1]+soil->w_fw[l+1]+soil->ice_depth[l+1]+soil->ice_fw[l+1])/(soil->wsats[l+1]-soil->wpwps[l+1])<0)
+                perc=0;
+              else
+                perc*=sqrt(1-(soil->w[l+1]*soil->whcs[l+1]+soil->w_fw[l+1]+soil->ice_depth[l+1]+soil->ice_fw[l+1])/(soil->wsats[l+1]-soil->wpwps[l+1]));
+            }
+#ifdef SAFE
+            if (perc<0)
+              fprintf(stderr,"WARNING043: perc<0 in infil_perc() for cell (%s); perc: %g TT %3.3f HC %3.3f perc  %3.3f w[%d]  %3.7f\n",sprintcoord(line,&stand->cell->coord),perc,TT,HC,perc/soil->whcs[l],l,soil->w[l]);
+            if (maxit>MAXITER-1)
+              fprintf(stderr,"WARNING042: Maximum number of iterations=%d reached in infil_perc(), cell (%s); prec: %g soil->wtable %3.3f perc %3.3f  runoff: %3.3f lat_runoff: %3.3f lateral_water: %3.3f\n",MAXITER,sprintcoord(line,&stand->cell->coord),infil_start,soil->wtable,perc,runoff,lat_runoff_last,stand->cell->lateral_water);
+#endif
+
+            soil->w[l]-=perc/soil->whcs[l];
+
+            if (fabs(soil->w[l])< epsilon/soil->whcs[l])
+            {
+              perc+=(soil->w[l])*soil->whcs[l];
+              soil->w[l]=0;
+            }
+            reconcile_layer_energy_with_water_shift(soil,l,-perc,vol_water_enth,config); /* subtract enthalpy of percolating water */
+            getoutputindex(&stand->cell->output,PERC,l,config)+=perc*stand->frac;
+            if(l==BOTTOMLAYER)
+            {
+              outflux+=perc;
+              outflux_energy+=perc/1000*vol_water_enth;
+              outflux_green+=perc*stand->frac_g[l];
+              *return_flow_b+=perc*(1-stand->frac_g[l]);
+            }
+            else
+            {
+              influx=perc;
+              frac_g_influx=stand->frac_g[l];
+              pperc[l]+=perc;
+            }
+          } /*end percolation*/
+        } /* soil layer loop */
+      }
+      /* recompute the soil temperature every two iterations, to allow temperature changes to affect following percolation energy transfer */
+      if (infil_loop_count%2==0 && config->percolation_heattransfer)
+      {
+        apply_perc_enthalpy(soil);
+        Soil_thermal_prop th;
+        calc_soil_thermal_props(UNKNOWN,&th,soil,soil->wi_abs_enth_adj,soil->sol_abs_enth_adj,config->johansen,FALSE);
+        compute_mean_layer_temps_from_enth(soil->temp,soil->enth,&th);
+      }
+      infil_loop_count+=1;
+      if(maxit==MAXITER)
+      {
+        runoff_surface+=infil;
+        infil=0;
+        break;
+      }
+    } /* end timesteps */
+
+#ifdef CHECK_BALANCE
+  n_after=soilstocks(soil);
+  n_after.nitrogen=n_after.nitrogen*stand->frac+stand->cell->balance.n_outflux+stand->cell->NO3_lateral;
+  if(fabs(n_after.nitrogen-n_before.nitrogen)>param.error_limit.stocks_fcn.nitrogen)
+    fail(INVALID_NITROGEN_BALANCE_ERR,config->fail_on_balance,FALSE,"Invalid nitrogen balance in %s, cell (%s), N balance:%g",
+         __FUNCTION__,sprintcoord(line,&stand->cell->coord),n_after.nitrogen-n_before.nitrogen);
+
+  water_after=soilwater(&stand->soil);
+  balancew=water_after-water_before-infil_start+runoff_surface+runoff_out+drain_perched_out+rsub_top+runoff+lat_runoff_last+outflux;
+  if(fabs(balancew)>param.error_limit.w_fcn)
+  {
+    fail(INVALID_WATER_BALANCE_ERR,config->fail_on_balance,FALSE,
+        "Invalid water balance in %s at cell (%s): balanceW: %g water_before: %.6f water_after: %.6f standtype: %s standfrac: %g runoff_surface: %g\n"
+        "=====001: drain_perched_out: %g runoff_out: %g rsup_top_lastl: %g runoff: %g rsub_top: %g rw_buff: %g wa: %g infil: %g lat_runoff_last: %g outflux: %g",
+        __FUNCTION__,sprintcoord(line,&stand->cell->coord),balancew,water_before,water_after,stand->type->name,stand->frac,runoff_surface,drain_perched_out,runoff_out,rsup_top_lastl,runoff,rsub_top,soil->rw_buffer,soil->wa,infil_start,lat_runoff_last,outflux);
+  }
+#endif
+
+#ifdef SAFE
+  forrootsoillayer(l)
+   if (soil->w[l]< -epsilon || soil->w_fw[l]< -epsilon )
+    {
+      fprintf(stderr,"3 infil_perc Cell (%s) soilwater=%.6f soilice=%.6f wsats=%.6f\n",
+              sprintcoord(line,&stand->cell->coord),allwater(soil,l),allice(soil,l),soil->wsats[l]);
+      fflush(stderr);
+      fprintf(stderr,"Cell (%s) 2 Soil-moisture %d negative: w:%g, fw:%g,lutype %s soil_type %s lateral_water:%g in infil_perc()\n",
+              sprintcoord(line,&stand->cell->coord),l,soil->w[l],soil->w_fw[l],stand->type->name,soil->par->name, stand->cell->lateral_water);
+    }
+#endif
+
+  for(l=0;l<NSOILLAYER;l++)
+  {
+    /*reallocate water above field capacity to freewater */
+    if (soil->w[l]+soil->ice_depth[l]/soil->whcs[l]>1)
+    {
+      soil->w_fw[l]+=(soil->w[l]+soil->ice_depth[l]/soil->whcs[l]-1)*soil->whcs[l];
+      soil->w[l]-=(soil->w[l]+soil->ice_depth[l]/soil->whcs[l]-1);
+    }
+    if (soil->w_fw[l]<0)
+    {
+      runoff_neg+=soil->w_fw[l];
+      soil->w_fw[l]=0;
+    }
+    if (soil->w[l]<0)
+    {
+      runoff_neg+=soil->w[l]*soil->whcs[l];
+      soil->w[l]=0;
+    }
+
+    if(soil->w[l]*soil->whcs[l]+soil->ice_depth[l]+soil->w_fw[l]+soil->ice_fw[l]<epsilon)
+      stand->frac_g[l]=1.0;
+
+#ifdef SAFE
+    if(stand->frac_g[l]<(-0.01) || stand->frac_g[l]>(1.01))
+    {
+      fprintf(stderr,"Cell (%s) infil perc frac_g error frac_g=  %3.12f standtype= %s\n",sprintcoord(line,&stand->cell->coord),stand->frac_g[l],stand->type->name);
+      fflush(stderr);
+      if(stand->frac_g[l]<-0.01)  stand->frac_g[l]=0;
+      if(stand->frac_g[l]>1.01)   stand->frac_g[l]=1;
+   }
+
+    if (soil->w[l]<0 )
+    {
+      if(soil->w[l]<-epsilon )
+      {
+        fprintf(stderr,"Cell (%s) infil= %3.10f icedepth[%d]= %3.8f fw_ice= %.6f w_fw=%.6f w=%.6f soilwater=%.6f wsats=%.6f whcs=%f prec=%.6f \n",
+                sprintcoord(line,&stand->cell->coord),infil,l,soil->ice_depth[l],soil->ice_fw[l],soil->w_fw[l],soil->w[l]*soil->whcs[l],
+                allwater(soil,l)+allice(soil,l),soil->wsats[l],soil->whcs[l],infil_start);
+        fflush(stderr);
+        fail(NEGATIVE_SOIL_MOISTURE_ERR,TRUE,TRUE,
+             "Cell (%s) Soil-moisture %d negative: %g, lutype %s soil_type %s in infil_perc",
+             sprintcoord(line,&stand->cell->coord),l,soil->w[l],stand->type->name,soil->par->name);
+      }
+      soil->w[l]=0;
+    }
+#endif
+  } /* soil layer loop */
+
+#ifdef CHECK_BALANCE
+  n_after=soilstocks(soil);
+  n_after.nitrogen=n_after.nitrogen*stand->frac+stand->cell->balance.n_outflux+stand->cell->NO3_lateral;
+  if(fabs(n_after.nitrogen-n_before.nitrogen)>0.0001)
+    fail(INVALID_NITROGEN_BALANCE_ERR,config->fail_on_balance,FALSE,"Invalid nitrogen balance in %s, Cell (%s), N balance:%g",
+         __FUNCTION__,sprintcoord(line,&stand->cell->coord),n_after.nitrogen-n_before.nitrogen);
+
+  water_after=soilwater(&stand->soil);
+  balancew=water_after-water_before-infil_start+runoff_surface+runoff_out+drain_perched_out+rsub_top+runoff+lat_runoff_last+outflux+runoff_neg;
+  if(fabs(balancew)>param.error_limit.w_fcn)
+  {
+    fail(INVALID_WATER_BALANCE_ERR,config->fail_on_balance,FALSE,
+         "Invalid water balance in %s at cell (%s): balanceW: %g water_before: %.6f water_after: %.6f standtype: %s standfrac: %g runoff_surface: %g\n"
+         "=====001: drain_perched_out: %g runoff_out: %g rsup_top_lastl: %g runoff: %g rsub_top: %g rw_buff: %g wa: %g infil: %g lat_runoff_last: %g outflux: %g",
+         __FUNCTION__,sprintcoord(line,&stand->cell->coord),balancew,water_before,water_after,stand->type->name,stand->frac,runoff_surface,drain_perched_out,runoff_out,rsup_top_lastl,runoff,rsub_top,soil->rw_buffer,soil->wa,infil_start,lat_runoff_last,outflux);
+  }
+#endif
+
+#ifdef SAFE
+  forrootsoillayer(l)
+    if (soil->NO3[l]<-epsilon)
+      fail(NEGATIVE_SOIL_NO3_ERR,TRUE,TRUE,"infil_perc: Cell(%s) NO3=%g<0 in layer %d",sprintcoord(line,&stand->cell->coord),soil->NO3[l],l);
+#endif
+
+  /* evaluate soil water deficit in upper 50cm (irrigation depth) after irrigation event */
+  soildepth_irrig=SOILDEPTH_IRRIG;
+  l=0;
+  deficit=0.0;
+  do
+  {
+    if (stand->soil.freeze_depth[l]< soildepth[l])
+      deficit+=max(0,(1-stand->soil.w[l]-stand->soil.ice_depth[l]/stand->soil.whcs[l])*stand->soil.whcs[l]*min(1,soildepth_irrig/soildepth[l])*(1-stand->soil.freeze_depth[l]/soildepth[l]));
+    l++;
+  }while((soildepth_irrig-=soildepth[l-1])>0);
+
+  getoutput(&stand->cell->output,UNMET_DEMAND,config)+=deficit; /* daily irrigation deficit in mm*/
+
+  /* Rainwater Harvesting: store part of surface runoff for supplementary irrigation */
+  if(config->rw_manage && ((stand->type->landusetype==AGRICULTURE && !data_irrig->irrigation) || stand->type->landusetype==SETASIDE_RF))
+  {
+    soil->rw_buffer+=param.frac_ro_stored*runoff_surface;
+    runoff_surface-=param.frac_ro_stored*runoff_surface;
+    if(soil->rw_buffer > param.rw_buffer_max)
+    {
+      runoff_surface+=soil->rw_buffer - param.rw_buffer_max;
+      soil->rw_buffer=param.rw_buffer_max;
+    }
+  }
+  for(l=0;l<NTILLLAYER;l++)
+  {
+    sz = 0.2*infil_layer[l]*(1.0 + 2.0*stand->soil.par->sand*100 / (stand->soil.par->sand*100 + exp(8.597 - 0.075*stand->soil.par->sand*100))) / pow(soildepth[NTILLLAYER-1]/1000,0.6);
+    f = sz / (sz + exp(3.92 - 0.0226*sz));
+    stand->soil.df_tillage[l]+=f*(1 - stand->soil.df_tillage[l]);
+  }
+
+  lwt=findwtlayer(soil);
+  for(l=0;l<NSOILLAYER;l++)
+  {
+    if((soil->w[l]+soil->ice_depth[l]/soil->whcs[l])>1)
+    {
+      soil->w_fw[l]+=((soil->w[l]+soil->ice_depth[l]/soil->whcs[l])-1)*soil->whcs[l];
+      soil->w[l]=1-soil->ice_depth[l]/soil->whcs[l];
+    }
+    if(soil->w_fw[l]>(soil->wsats[l]-soil->whcs[l]-soil->wpwps[l]-soil->ice_fw[l]))
+    {
+      grunoff=soil->w_fw[l]-(soil->wsats[l]-soil->whcs[l]-soil->wpwps[l]-soil->ice_fw[l]);;
+      if (l<(BOTTOMLAYER-1))
+      {
+        runoff+=grunoff;
+        lrunoff[l]+=grunoff;
+      }
+      else
+      {
+        lat_runoff_last+=grunoff;
+      }
+      *return_flow_b+=grunoff*(1-stand->frac_g[l]);
+      soil->w_fw[l]-=grunoff;
+      reconcile_layer_energy_with_water_shift(soil,l,-grunoff,layer_water_enthalpy(soil,l),config);
+    }
+  }
+
+  /* Preserve the mixed source fraction if deficit repair reduces outflux. */
+  if(outflux>0)
+  {
+    outflux_frac_g=outflux_green/outflux;
+    outflux_vol_enth=outflux_energy*1000/outflux;
+  }
+
+  if(runoff_neg<-epsilon && outflux>=-runoff_neg)
+  {
+    outflux+=runoff_neg;
+    fprintf(stderr,"ERROR267: runoff_neg in line %d of %s() less than zero: %g\n",
+            __LINE__,__FUNCTION__,runoff_neg);
+
+    runoff_neg=0;
+  }
+
+  qcharge_tot1=outflux;
+
+  //THIS IS THE IMPLEMENTATION OF THE WATER TABLE DEPTH FOLLOWING CLM4.5
+  // use analytical expression for aquifer specific yield
+
+  lc=findcontainingwtlayer(soil);
+  Theta_ice=pow(10,-OMEGA*icefrac[lc]);
+  s_node=(allwater(soil,lwt)/soildepth[lwt] + allice(soil,lwt)/soildepth[lwt])/soil->wsat[lwt];
+  s_node=max(s_node,0.02);
+  s_node=min(1, s_node);
+
+  //  this is the expression for unsaturated hydraulic conductivity
+  //  q_recharge=-ka*(-soil->par->psi_sat/(wtable-layerbound[lwt-1]))
+  //  if (wtable==layerbound[lwt]) q_recharge=-ka*(-soil->par->psi_sat/(soil->wtable+1))
+  //  equilibrium soil matric potential = soil->par->psi_sat*((soil->par->wsat*((soil->par->psi_sat+wtable-soildepth[lwt])/soil->par->psi_sat)^(-1/soil->b[l]))/soil->par->wsat)^-soil->b[l]
+  //  equilibrium volumetric water content = (soil->par->wsat*((soil->par->psi_sat+wtable-soildepth[lwt])/soil->par->psi_sat)^(-1/soil->b[l]))
+  //  calculate the equilibrium water content based on the water table depth
+
+  wtable_use=max(soil->wtable,0.0);
+  vol_eq=equilibrium_layer_water(soil,lwt,soil->wtable);
+  smpmin =-1e8;                                             // restriction of soil potential (mm)
+  tmp_vol=max(vol_eq/soil->wsat[lwt],0.01);                 // equilibrium volumetric water
+  zq=-soil->psi_sat[lwt]*pow(tmp_vol,-soil->b[lwt]);        // eq. 7.126 CLM4 Documentation equilibrium soil matric potential
+  zq= max(smpmin, zq);                                      // equilibrium matric potential for water table layer [mm]
+  smp = -soil->psi_sat[lwt]*pow(s_node,-soil->b[lwt]);      // mm (soil matric potential ps_i Lawrence and Slater 2008)
+  smp1=max(smpmin,smp);
+  wh=smp1-zq;
+  wh_zwt=0;                                                 // water head at the water table depth (mm) always zero
+  s_node=(allwater(soil,lc)+allice(soil,lc))/soildepth[lc]/soil->wsat[lc];
+  s_node=max(0.02,min(1.0,s_node));
+  ka=Theta_ice*soil->Ks[lc]*24*pow(s_node,2*soil->b[lc]+3);
+  if((soil->wtable<layerbound[lwt]))
+    qcharge_tot+= -ka*(wh_zwt-wh)/(wtable_use+1);
+  else                                                                     // assuming flux is at water table interface, saturation deeper than water table
+    qcharge_tot+= -ka*(wh_zwt-wh)/(soil->wtable-midlayer[lwt]);
+  qcharge_tot= max(-10.0,qcharge_tot);
+  qcharge_tot= min(10.0,qcharge_tot);
+#ifdef CHECK_BALANCE
+  Real qcharge=qcharge_tot;
+#endif
+
+  if (soil->wtable>0)
+    S=soil->wsat[lc]*(1.-pow((1.+(soil->wtable/soil->psi_sat[lc])),(-1./soil->b[lc])));
+  else
+    S=soil->wsat[lc]*(1.-pow((1.+(1/soil->psi_sat[lc])),(-1./soil->b[lc])));
+  S=max(S,0.02);
+  qcharge_tot+=qcharge_tot1;
+  fill=0;
+  if(soil->wtable>layerbound[BOTTOMLAYER-1])
+  {
+    soil->wa+=qcharge_tot1;                                                                      //water in the unconfined aquifer (mm)
+    /* Consume only the interval down to the root-soil boundary when rising;
+     * pass any remaining positive amount to the containing soil layer below.
+     */
+    qcharge_layer=qcharge_tot;
+    if(qcharge_tot>0 && qcharge_tot>=S*(soil->wtable-layerbound[BOTTOMLAYER-1]))
+    {
+      qcharge_layer=S*(soil->wtable-layerbound[BOTTOMLAYER-1]);
+      soil->wtable=layerbound[BOTTOMLAYER-1];
+    }
+    else
+      soil->wtable-=qcharge_layer/S;
+    qcharge_tot-=qcharge_layer;
+    tmp_water=max(0,soil->wa-WA_MAX); /* excess stand aquifer water returns to soil */
+    soil->w_fw[BOTTOMLAYER-1]+=tmp_water;
+    soil->wa-=tmp_water;
+    if(runoff_out<0)
+    {
+      for(l=0;l<NSOILLAYER;l++)
+        if(soil->w_fw[l]>0)
+        {
+          soil->w_fw[l]+=runoff_out;
+          if(soil->w_fw[l]<0)
+          {
+            runoff_neg=soil->w_fw[l];
+            soil->w_fw[l]=0;
+          }
+          else{
+            runoff_out=0;
+            break;
+          }
+        }
+    }
+    if(soil->w_fw[BOTTOMLAYER]>soil->wsats[BOTTOMLAYER]-soil->wpwps[BOTTOMLAYER]-soil->ice_fw[BOTTOMLAYER]-soil->whcs[BOTTOMLAYER])
+    {
+      reconcile_layer_energy_with_water_shift(soil,BOTTOMLAYER,-(soil->w_fw[BOTTOMLAYER]-(soil->wsats[BOTTOMLAYER]-soil->wpwps[BOTTOMLAYER]-soil->ice_fw[BOTTOMLAYER]-soil->whcs[BOTTOMLAYER])),layer_water_enthalpy(soil,BOTTOMLAYER),config);
+      runoff_out+=soil->w_fw[BOTTOMLAYER]-(soil->wsats[BOTTOMLAYER]-soil->wpwps[BOTTOMLAYER]-soil->ice_fw[BOTTOMLAYER]-soil->whcs[BOTTOMLAYER]);
+      soil->w_fw[BOTTOMLAYER]=(soil->wsats[BOTTOMLAYER]-soil->wpwps[BOTTOMLAYER]-soil->ice_fw[BOTTOMLAYER]-soil->whcs[BOTTOMLAYER]);
+    }
+    qcharge_tot1=tmp_water=0;
+  }
+  if(qcharge_tot>0)                    // raising water table (positive qcharge)
+  {
+    lc=findcontainingwtlayer(soil);
+    /* At a boundary a rising table enters the upper layer. */
+    if(lc>0 && soil->wtable==layerbound[lc-1])
+      lc--;
+    for(l=lc;l>=0;l--)
+    {
+      if(l>=icet)
+        break;
+      layerbound2=(l==0) ? maxWTP : layerbound[l-1];
+      if(soil->wtable!=layerbound2 && l<icet)
+      {
+        if (soil->wtable>0)
+          S=soil->wsat[l]*(1.-pow((1.+(soil->wtable/soil->psi_sat[l])),(-1./soil->b[l])));
+        else
+          S=soil->wsat[l]*(1.-pow((1.+(1/soil->psi_sat[l])),(-1./soil->b[l])));
+        S=max(S,0.02);
+        qcharge_layer=min(qcharge_tot,(S*(soil->wtable - layerbound2)));  //raise water table
+        qcharge_layer=max(qcharge_layer,0);
+        fill=max(0,qcharge_tot1);
+        previous_soil_water[l]=soil->w[l]*soil->whcs[l]+soil->ice_depth[l]+soil->w_fw[l]+soil->ice_fw[l];
+        soil->w[l]+=fill/soil->whcs[l];
+        if((soil->w[l]+soil->ice_depth[l]/soil->whcs[l])>1)
+        {
+          soil->w_fw[l]+=((soil->w[l]+soil->ice_depth[l]/soil->whcs[l])-1)*soil->whcs[l];
+          soil->w[l]=1-soil->ice_depth[l]/soil->whcs[l];
+        }
+        if(soil->w_fw[l]>(soil->wsats[l]-soil->whcs[l]-soil->wpwps[l]-soil->ice_fw[l]))
+        {
+          fill-=soil->w_fw[l]-(soil->wsats[l]-soil->whcs[l]-soil->wpwps[l]-soil->ice_fw[l]);
+          soil->w_fw[l]=soil->wsats[l]-soil->whcs[l]-soil->wpwps[l]-soil->ice_fw[l];
+        }
+        /* Mix only the outflux retained after capacity limits. The remainder
+         * keeps outflux_frac_g for the next receiving layer or runoff_out.
+         */
+        if(fill>0)
+        {
+          stand->frac_g[l]=(previous_soil_water[l]*stand->frac_g[l]+fill*outflux_frac_g)/(previous_soil_water[l]+fill);
+          *return_flow_b-=fill*(1-outflux_frac_g);
+          reconcile_layer_energy_with_water_shift(soil,l,fill,outflux_vol_enth,config);
+        }
+        qcharge_tot1-=fill;
+        qcharge_tot-=qcharge_layer;
+        soil->wtable-=qcharge_layer/S;           // includes qcharge_to includes q_recharge-q_drain
+        if (qcharge_tot <= 0)
+          break;
+      }
+    }
+  }
+  else if(qcharge_tot<0)
+  {                                                           // deepening water table (negative qcharge)
+    lc=findcontainingwtlayer(soil);
+    for(l=lc;l<BOTTOMLAYER;l++)
+    {
+      if(l>=icet)
+        break;
+      layerbound2=layerbound[l];
+      if(soil->wtable!=layerbound2 && l<icet)
+      {
+        if (soil->wtable>0)
+          S=soil->wsat[l]*(1.-pow((1.+(soil->wtable/soil->psi_sat[l])),(-1./soil->b[l])));
+        else
+          S=soil->wsat[l]*(1.-pow((1.+(1/soil->psi_sat[l])),(-1./soil->b[l])));
+        S=max(S,0.02);
+        qcharge_layer=max(qcharge_tot,-(S*(layerbound2-soil->wtable)));  //try to lower water table to account for qcharge
+        qcharge_layer=min(qcharge_layer,0);
+        fill=max(0,qcharge_tot1);
+        previous_soil_water[l]=soil->w[l]*soil->whcs[l]+soil->ice_depth[l]+soil->w_fw[l]+soil->ice_fw[l];
+        soil->w[l]+=fill/soil->whcs[l];
+        if((soil->w[l]+soil->ice_depth[l]/soil->whcs[l])>1)
+        {
+          soil->w_fw[l]+=((soil->w[l]+soil->ice_depth[l]/soil->whcs[l])-1)*soil->whcs[l];
+          soil->w[l]=1-soil->ice_depth[l]/soil->whcs[l];
+        }
+        if(soil->w_fw[l]>(soil->wsats[l]-soil->whcs[l]-soil->wpwps[l]-soil->ice_fw[l]))
+        {
+          fill-=soil->w_fw[l]-(soil->wsats[l]-soil->whcs[l]-soil->wpwps[l]-soil->ice_fw[l]);
+          soil->w_fw[l]=soil->wsats[l]-soil->whcs[l]-soil->wpwps[l]-soil->ice_fw[l];
+        }
+        /* Mix only the outflux retained after capacity limits. The remainder
+         * keeps outflux_frac_g for the next receiving layer or runoff_out.
+         */
+        if(fill>0)
+        {
+          stand->frac_g[l]=(previous_soil_water[l]*stand->frac_g[l]+fill*outflux_frac_g)/(previous_soil_water[l]+fill);
+          *return_flow_b-=fill*(1-outflux_frac_g);
+          reconcile_layer_energy_with_water_shift(soil,l,fill,outflux_vol_enth,config);
+        }
+        qcharge_tot1-=max(0,fill);
+        qcharge_tot-=qcharge_layer;
+        if(qcharge_tot<=0)
+        {
+          soil->wtable-=qcharge_layer/S;                        // ALLOW NEGATIVE WATER TABLE DEPTH - mimic inundation
+        }
+        else
+          break;
+      }
+     }
+    /* The containing interval below the root layers uses aquifer parameters.
+     * Preserve the existing convention: table motion uses total recharge,
+     * whereas aquifer storage receives the remaining bucket outflow only.
+     */
+    if(qcharge_tot<0 && soil->wtable>=layerbound[BOTTOMLAYER-1])
+    {
+      lc=BOTTOMLAYER;
+      S=soil->wsat[lc]*(1.-pow(1.+soil->wtable/soil->psi_sat[lc],-1./soil->b[lc]));
+      S=max(S,0.02);
+      soil->wtable-=qcharge_tot/S;
+      soil->wa+=qcharge_tot1;
+      tmp_water=max(0,soil->wa-WA_MAX);
+      soil->w_fw[BOTTOMLAYER-1]+=tmp_water;
+      soil->wa-=tmp_water;
+      qcharge_tot=qcharge_tot1=tmp_water=0;
+    }
+  }
+  runoff_out+=qcharge_tot1;
+
+#ifdef SAFE
+  forrootsoillayer(l)
+   if (soil->w[l]< -epsilon || soil->w_fw[l]< -epsilon )
+    {
+      fprintf(stderr,"4 infil_perc Cell (%s) soilwater=%.6f soilice=%.6f wsats=%.6f\n",
+          sprintcoord(line,&stand->cell->coord),allwater(soil,l),allice(soil,l),soil->wsats[l]);
+      fflush(stderr);
+      fprintf(stderr,"Cell (%s) 2 Soil-moisture %d negative: w:%g, fw:%g,lutype %s soil_type %s lateral_water:%g in infil_perc()\n",
+          sprintcoord(line,&stand->cell->coord),l,soil->w[l],soil->w_fw[l],stand->type->name,soil->par->name, stand->cell->lateral_water);
+    }
+#endif
+
+  // define frost table as first frozen layer with complete unfrozen layer above it
+  icet=NSOILLAYER-1;
+  foreachsoillayer(l)
+  if(soil->freeze_depth[l]/(soildepth[l])>0.05)
+  {
+    icet=l;
+    break;
+  }
+  lwt=findwtlayer(soil);
+
+  //=================  subsurface drainage =======================================
+  // water table above frost table
+
+  if(stand->type->landusetype==WETLAND || stand->type->landusetype==NATURAL || isrice)
+    maxdrain=50;                                // 20 mm day-1 suggested by Karpouzas etal, 2006, Christen etal, 2006 ->50 mm day-1, slope converted from degrees to radians
+  else
+    maxdrain=100;                               // increasing due to managed drainage on agricultural land
+
   /* CLM spatial coefficient: 1e-5 m^-1 = 1e-8 mm^-1.
    * Retain the LPJmL slope factor and dimensionless managed-drainage scaling.
    */
