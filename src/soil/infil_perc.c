@@ -25,21 +25,6 @@
 #define SLUG_A 4      /* maximum infiltration amount in mm*/
 
 
-static int findwtlayer(const Soil *soil)
-{
-  int l,lwt;              /**< above-table layer index; top layer is the shallow-table exception */
-  if(soil->wtable<0)
-    return 0;
-  lwt=0;
-  foreachsoillayer(l)
-    if (soil->wtable >= layerbound[l])
-      lwt = l;
-    else
-      break;
-  return lwt;
-} /* of 'findwtlayer' */
-
-
 /* Layer containing the water table; an exact boundary selects the lower
  * layer. Below the column, retain the deepest layer as aquifer parameter index.
  */
@@ -50,7 +35,18 @@ static int findcontainingwtlayer(const Soil *soil)
     if(soil->wtable<layerbound[l])
       return l;
   return NSOILLAYER-1;
-}
+} /* of 'findcontainingwtlayer' */
+
+/* Layer above the water table, derived from the containing layer: one layer
+ * up, but the top layer for a table in the top layer (shallow-table exception)
+ * and the deepest layer for a table below the column.
+ */
+static int findwtlayer(const Soil *soil)
+{
+  if(soil->wtable>=layerbound[NSOILLAYER-1])
+    return NSOILLAYER-1;
+  return max(findcontainingwtlayer(soil)-1,0);
+} /* of 'findwtlayer' */
 
 /* Layer-local equilibrium water content [m3/m3]; depths in mm. */
 static Real equilibrium_layer_water(const Soil *soil,int l,Real zwt)
@@ -741,14 +737,14 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
   {
     lc=findcontainingwtlayer(soil);
     /* At a boundary a rising table enters the upper layer. */
-    if(lc>0 && soil->wtable==layerbound[lc-1])
+    if(lc>0 && fabs(soil->wtable-layerbound[lc-1])<epsilon)
       lc--;
     for(l=lc;l>=0;l--)
     {
       if(l>=icet)
         break;
       layerbound2=(l==0) ? maxWTP : layerbound[l-1];
-      if(soil->wtable!=layerbound2 && l<icet)
+      if(fabs(soil->wtable-layerbound2)>epsilon && l<icet)
       {
         if (soil->wtable>0)
           S=soil->wsat[l]*(1.-pow((1.+(soil->wtable/soil->psi_sat[l])),(-1./soil->b[l])));
@@ -795,7 +791,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
       if(l>=icet)
         break;
       layerbound2=layerbound[l];
-      if(soil->wtable!=layerbound2 && l<icet)
+      if(fabs(soil->wtable-layerbound2)>epsilon && l<icet)
       {
         if (soil->wtable>0)
           S=soil->wsat[l]*(1.-pow((1.+(soil->wtable/soil->psi_sat[l])),(-1./soil->b[l])));
