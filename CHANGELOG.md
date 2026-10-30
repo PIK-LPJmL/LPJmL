@@ -25,8 +25,7 @@ of `major.minor.patch` with
 
 ### Changed
 
-- Cap the daily wet-canopy factor at 0.8 before calculating interception evaporation, leaving at least 20% of dry-canopy transpiration demand.
-- Estimate the analytical SOM nitrogen equilibrium with the same decay rate as carbon, using the measured litter and immobilized nitrogen entering each SOM layer and pool. Preserve this measurement during natural wetland transitions. Restarts now require the corresponding nitrogen input field; regenerate older restart files without it.
+- Estimate analytical SOM nitrogen equilibrium separately from carbon, using local litter and immobilization inputs, organic nitrogen losses and time-integrated donor stocks. Preserve these measurements during natural wetland transitions. Restarts now require the corresponding nitrogen accounting fields; regenerate older restart files without them.
 - Apply valid analytical SOM carbon and nitrogen equilibrium targets in full, retaining existing stocks when a target cannot be calculated reliably.
 - Store rice pond water, source fractions, heat and dissolved nitrogen explicitly. Stop rice irrigation near maturity, enable normal soil drainage in that phase, drain 10% of daily pond excess above 200 mm and spill water above 500 mm. Preserve pond and crop-management state in restarts; regenerate older restarts without these fields.
 - Restructure `infil_perc` around daily substeps with equal infiltration pulses of at most 4 mm, replacing repeated full-day slug calculations.
