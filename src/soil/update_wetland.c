@@ -61,14 +61,8 @@ static void mix_som_n(Stand *stand1,const Stand *stand2)
   const Soil *soil2=&stand2->soil;
   forrootsoillayer(l)
   {
-    mixpool(soil1->som_n_litter[l].fast,soil2->som_n_litter[l].fast,stand1->frac,stand2->frac);
-    mixpool(soil1->som_n_litter[l].slow,soil2->som_n_litter[l].slow,stand1->frac,stand2->frac);
-    mixpool(soil1->som_n_immo[l].fast,soil2->som_n_immo[l].fast,stand1->frac,stand2->frac);
-    mixpool(soil1->som_n_immo[l].slow,soil2->som_n_immo[l].slow,stand1->frac,stand2->frac);
-    mixpool(soil1->som_n_loss[l].fast,soil2->som_n_loss[l].fast,stand1->frac,stand2->frac);
-    mixpool(soil1->som_n_loss[l].slow,soil2->som_n_loss[l].slow,stand1->frac,stand2->frac);
-    mixpool(soil1->som_n_exposure[l].fast,soil2->som_n_exposure[l].fast,stand1->frac,stand2->frac);
-    mixpool(soil1->som_n_exposure[l].slow,soil2->som_n_exposure[l].slow,stand1->frac,stand2->frac);
+    mixpool(soil1->som_n_input[l].fast,soil2->som_n_input[l].fast,stand1->frac,stand2->frac);
+    mixpool(soil1->som_n_input[l].slow,soil2->som_n_input[l].slow,stand1->frac,stand2->frac);
   }
 }
 

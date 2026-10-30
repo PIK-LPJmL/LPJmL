@@ -26,14 +26,11 @@ static void initialize_equilibrium(void)
     shifts[l]=(Poolpar){1.0/LASTLAYER,1.0/LASTLAYER};
     soil.pool[l].fast=soil.pool[l].slow=(Stocks){99,9};
     soil.decay_rate[l]=(Poolpar){0.2,0.2};
-    soil.som_n_litter[l].fast=6;
-    soil.som_n_immo[l].fast=2;
-    soil.som_n_loss[l].fast=4;
-    soil.som_n_exposure[l].fast=40;
+    soil.som_n_input[l]=(Poolpar){2.0/LASTLAYER,2.0/LASTLAYER};
   }
 }
 
-void test_equilibrium_applies_full_independent_carbon_and_nitrogen_targets(void)
+void test_equilibrium_applies_full_targets_with_common_rate_and_measured_nitrogen_input(void)
 {
   initialize_equilibrium();
   equilsoil(&soil,1,NULL,FALSE,FALSE);
@@ -41,8 +38,8 @@ void test_equilibrium_applies_full_independent_carbon_and_nitrogen_targets(void)
   {
     TEST_ASSERT_DOUBLE_WITHIN(1e-12,50.0/LASTLAYER,soil.pool[l].fast.carbon);
     TEST_ASSERT_DOUBLE_WITHIN(1e-12,50.0/LASTLAYER,soil.pool[l].slow.carbon);
-    TEST_ASSERT_EQUAL_DOUBLE(40,soil.pool[l].fast.nitrogen);
-    TEST_ASSERT_EQUAL_DOUBLE(9,soil.pool[l].slow.nitrogen);
+    TEST_ASSERT_DOUBLE_WITHIN(1e-12,10.0/LASTLAYER,soil.pool[l].fast.nitrogen);
+    TEST_ASSERT_DOUBLE_WITHIN(1e-12,10.0/LASTLAYER,soil.pool[l].slow.nitrogen);
   }
 }
 
@@ -54,7 +51,11 @@ void test_equilibrium_retains_carbon_for_invalid_decay_rates(void)
     initialize_equilibrium();
     for(int l=0;l<LASTLAYER;l++) soil.decay_rate[l].fast=rates[i];
     equilsoil(&soil,1,NULL,FALSE,FALSE);
-    for(int l=0;l<LASTLAYER;l++) TEST_ASSERT_EQUAL_DOUBLE(99,soil.pool[l].fast.carbon);
+    for(int l=0;l<LASTLAYER;l++)
+    {
+      TEST_ASSERT_EQUAL_DOUBLE(99,soil.pool[l].fast.carbon);
+      TEST_ASSERT_EQUAL_DOUBLE(9,soil.pool[l].fast.nitrogen);
+    }
   }
 }
 
@@ -72,16 +73,20 @@ void test_equilibrium_retains_carbon_for_invalid_or_overflowing_inputs(void)
   }
 }
 
-void test_equilibrium_retains_nitrogen_for_missing_loss_or_exposure(void)
+void test_equilibrium_retains_nitrogen_for_invalid_inputs_but_updates_carbon(void)
 {
-  for(int i=0;i<2;i++)
+  const Real inputs[]={-1,NAN,INFINITY};
+  for(int i=0;i<3;i++)
   {
     initialize_equilibrium();
-    for(int l=0;l<LASTLAYER;l++)
-      if(i==0) soil.som_n_loss[l].fast=0;
-      else soil.som_n_exposure[l].fast=0;
+    for(int l=0;l<LASTLAYER;l++) soil.som_n_input[l].fast=inputs[i];
     equilsoil(&soil,1,NULL,FALSE,FALSE);
-    for(int l=0;l<LASTLAYER;l++) TEST_ASSERT_EQUAL_DOUBLE(9,soil.pool[l].fast.nitrogen);
+    for(int l=0;l<LASTLAYER;l++)
+    {
+      TEST_ASSERT_DOUBLE_WITHIN(1e-12,50.0/LASTLAYER,soil.pool[l].fast.carbon);
+      TEST_ASSERT_EQUAL_DOUBLE(9,soil.pool[l].fast.nitrogen);
+      TEST_ASSERT_DOUBLE_WITHIN(1e-12,10.0/LASTLAYER,soil.pool[l].slow.nitrogen);
+    }
   }
 }
 

@@ -94,10 +94,7 @@ Bool fwritesoil(Bstruct file,     /**< pointer to restart file */
   bstruct_writereal(file,"rw_buffer",soil->rw_buffer);
   fwritepoolpararray(file,"k_mean",soil->k_mean,LASTLAYER);
   fwritepoolpararray(file,"decay_rate",soil->decay_rate,LASTLAYER);
-  fwritepoolpararray(file,"som_n_litter",soil->som_n_litter,LASTLAYER);
-  fwritepoolpararray(file,"som_n_immo",soil->som_n_immo,LASTLAYER);
-  fwritepoolpararray(file,"som_n_loss",soil->som_n_loss,LASTLAYER);
-  fwritepoolpararray(file,"som_n_exposure",soil->som_n_exposure,LASTLAYER);
+  fwritepoolpararray(file,"som_n_input",soil->som_n_input,LASTLAYER);
   fwritestocks(file,"decomp_litter_mean",&soil->decomp_litter_mean);
   fwritestocksarray(file,"decomp_litter_pft",soil->decomp_litter_pft,ntotpft);
   bstruct_writeint(file,"count",soil->count);

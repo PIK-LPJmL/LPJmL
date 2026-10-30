@@ -36,10 +36,7 @@ Bool initsoil(Stand *stand,           /**< Pointer to stand data */
   {
     soil->pool[l].fast.carbon=soil->pool[l].slow.carbon=soil->k_mean[l].fast=soil->k_mean[l].slow=0.0;
     soil->decay_rate[l].fast=soil->decay_rate[l].slow=0.0;
-    soil->som_n_litter[l].fast=soil->som_n_litter[l].slow=0;
-    soil->som_n_immo[l].fast=soil->som_n_immo[l].slow=0;
-    soil->som_n_loss[l].fast=soil->som_n_loss[l].slow=0;
-    soil->som_n_exposure[l].fast=soil->som_n_exposure[l].slow=0;
+    soil->som_n_input[l].fast=soil->som_n_input[l].slow=0;
     if(soilpar->type==ROCK || soilpar->type==ICE)
       soil->pool[l].slow.nitrogen=soil->pool[l].fast.nitrogen=soil->NH4[l]=soil->NO3[l]=0.0;
     else

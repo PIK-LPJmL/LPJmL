@@ -236,10 +236,7 @@ typedef struct
   Pool pool[LASTLAYER];          /**< fast and slow carbon pool for all layers*/
   Poolpar k_mean[LASTLAYER];     /**< fast and slow decay constant */
   Poolpar decay_rate[LASTLAYER]; /**< fast and slow carbon decay rate */
-  Poolpar som_n_litter[LASTLAYER]; /**< actual litter N entering SOM (gN/m2) */
-  Poolpar som_n_immo[LASTLAYER]; /**< actual immobilized N entering SOM (gN/m2) */
-  Poolpar som_n_loss[LASTLAYER]; /**< actual SOM N mineralization (gN/m2) */
-  Poolpar som_n_exposure[LASTLAYER]; /**< donor N stock times accepted days (gN day/m2) */
+  Poolpar som_n_input[LASTLAYER]; /**< actual litter and immobilized N entering SOM (gN/m2) */
   Poolpar *c_shift[LASTLAYER];   /**< shifting rate of carbon matter to the different layer*/
   Real *socfraction[LASTLAYER];   /**< shifting rate of carbon matter to the different layer*/
   Real NO3[LASTLAYER];           /**< NO3 per soillayer (gN/m2) */

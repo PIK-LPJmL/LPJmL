@@ -161,18 +161,12 @@ Bool freadsoil(Bstruct file,           /**< pointer to restart file */
     return TRUE;
   if(freadpoolpararray(file,"decay_rate",soil->decay_rate,LASTLAYER))
     return TRUE;
-  if(!bstruct_isdefined(file,"som_n_litter"))
+  if(!bstruct_isdefined(file,"som_n_input"))
   {
-    fprintf(stderr,"SOM nitrogen accounting missing; regenerate restart with this version.\n");
+    fprintf(stderr,"SOM nitrogen input missing; regenerate restart with this version.\n");
     return TRUE;
   }
-  if(freadpoolpararray(file,"som_n_litter",soil->som_n_litter,LASTLAYER))
-    return TRUE;
-  if(freadpoolpararray(file,"som_n_immo",soil->som_n_immo,LASTLAYER))
-    return TRUE;
-  if(freadpoolpararray(file,"som_n_loss",soil->som_n_loss,LASTLAYER))
-    return TRUE;
-  if(freadpoolpararray(file,"som_n_exposure",soil->som_n_exposure,LASTLAYER))
+  if(freadpoolpararray(file,"som_n_input",soil->som_n_input,LASTLAYER))
     return TRUE;
   if(freadstocks(file,"decomp_litter_mean",&soil->decomp_litter_mean))
     return TRUE;

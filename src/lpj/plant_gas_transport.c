@@ -123,7 +123,7 @@ Real plant_gas_transport(Stand *stand,        /**< pointer to stand */
   getoutput(&stand->cell->output,CH4_EMISSIONS,config)+=CH4_plant_all*stand->frac;
   if((sl != NOT_FOUND && getlandusetype(stand) == WETLAND) ||
      (sl == NOT_FOUND && getlandusetype(stand) == NATURAL))
-    getoutput(&stand->cell->output,CH4_EMISSIONS_WET,config)+=CH4_plant_all;
+    getoutput(&stand->cell->output,CH4_EMISSIONS_WET,config)+=CH4_plant_all+CH4_sink;
   stand->cell->balance.aCH4_em+=CH4_plant_all*stand->frac;
   rice_em=CH4_rice;
   getoutput(&stand->cell->output,CH4_PLANT_GAS,config)+=CH4_plant_all*stand->frac;

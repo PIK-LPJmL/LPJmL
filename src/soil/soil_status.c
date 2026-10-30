@@ -26,10 +26,7 @@ void soil_status(Soil *dst,       /**< destination */
   forrootsoillayer(l)
   {
     dst->pool[l]=src->pool[l];
-    dst->som_n_litter[l]=src->som_n_litter[l];
-    dst->som_n_immo[l]=src->som_n_immo[l];
-    dst->som_n_loss[l]=src->som_n_loss[l];
-    dst->som_n_exposure[l]=src->som_n_exposure[l];
+    dst->som_n_input[l]=src->som_n_input[l];
     dst->k_mean[l]=src->k_mean[l];
     dst->NO3[l]=src->NO3[l];
     dst->NH4[l]=src->NH4[l];

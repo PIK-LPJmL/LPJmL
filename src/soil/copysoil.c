@@ -26,10 +26,7 @@ void copysoil(Soil *dst,       /**< destination */
   forrootsoillayer(l)
   {
     dst->pool[l]=src->pool[l];
-    dst->som_n_litter[l]=src->som_n_litter[l];
-    dst->som_n_immo[l]=src->som_n_immo[l];
-    dst->som_n_loss[l]=src->som_n_loss[l];
-    dst->som_n_exposure[l]=src->som_n_exposure[l];
+    dst->som_n_input[l]=src->som_n_input[l];
     dst->k_mean[l].slow=src->k_mean[l].slow;
     dst->k_mean[l].fast=src->k_mean[l].fast;
     dst->NO3[l]=src->NO3[l];

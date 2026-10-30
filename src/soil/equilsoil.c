@@ -44,23 +44,6 @@ static Bool update_pool(Real *pool,Real input,Real rate)
   return TRUE;
 }
 
-static Bool update_n_pool(Real *pool,Real litter,Real immo,Real loss,
-                          Real exposure,Real days)
-{
-  Real input,rate;
-  if(!isfinite(days) || days<=0 || !isfinite(exposure) || exposure<=0 ||
-     !isfinite(litter) || litter<0 || !isfinite(immo) || immo<0 ||
-     !isfinite(loss) || loss<=0 || litter>DBL_MAX-immo)
-    return FALSE;
-  /* k_N reproduces the measured loss at the time-weighted donor stock. */
-  if((exposure<1 && loss>DBL_MAX*exposure) ||
-     (days<1 && litter+immo>DBL_MAX*days))
-    return FALSE;
-  rate=loss/exposure;
-  input=(litter+immo)/days;
-  return update_pool(pool,input,rate);
-}
-
 void equilsoil(Soil *soil,            /**< pointer to soil data */
                int ntotpft,           /**< total number of PFTs */
                const Pftpar pftpar[], /**< PFT parameter array */
@@ -140,18 +123,13 @@ void equilsoil(Soil *soil,            /**< pointer to soil data */
     }
     update_pool(&soil->pool[l].fast.carbon,input_fast,soil->decay_rate[l].fast);
     update_pool(&soil->pool[l].slow.carbon,input_slow,soil->decay_rate[l].slow);
-    /* Local N inputs include immobilization without carbon-weight redistribution.
-     * New c_shift weights require remeasurement in the following window. */
-    update_n_pool(&soil->pool[l].fast.nitrogen,soil->som_n_litter[l].fast,
-                  soil->som_n_immo[l].fast,soil->som_n_loss[l].fast,
-                  soil->som_n_exposure[l].fast,soil->count);
-    update_n_pool(&soil->pool[l].slow.nitrogen,soil->som_n_litter[l].slow,
-                  soil->som_n_immo[l].slow,soil->som_n_loss[l].slow,
-                  soil->som_n_exposure[l].slow,soil->count);
+    /* nitrogen decays with the same rate as carbon; its input is the measured
+     * litter and immobilized N entering the SOM pools of this layer */
+    update_pool(&soil->pool[l].fast.nitrogen,soil->som_n_input[l].fast/soil->count,soil->decay_rate[l].fast);
+    update_pool(&soil->pool[l].slow.nitrogen,soil->som_n_input[l].slow/soil->count,soil->decay_rate[l].slow);
   }
 
   if(nremove)
     forrootsoillayer(l)
       soil->NH4[l]=soil->NO3[l]=0.0;
-
 }
