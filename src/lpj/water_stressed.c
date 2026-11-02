@@ -281,6 +281,7 @@ Real water_stressed(Pft *pft,                  /**< [inout] pointer to PFT varia
     if (aet_layer[l]>pft->stand->soil.w[l]*pft->stand->soil.whcs[l])
       aet_layer[l]=pft->stand->soil.w[l]*pft->stand->soil.whcs[l];
   }
+  pft->ra=*rd;
   getoutput(&pft->stand->cell->output,RA,config)+=*rd*pft->stand->frac;
 #ifdef USE_TIMING
   timing_stop(WATER_STRESSED_FCN,tstart);

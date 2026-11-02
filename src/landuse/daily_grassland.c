@@ -357,9 +357,9 @@ Real daily_grassland(Stand *stand,                /**< stand pointer */
 #if defined IMAGE && defined COUPLED
     stand->cell->npp_grass+=npp*stand->frac;
 #endif
-    stand->cell->balance.anpp+=npp*stand->frac;
+    stand->cell->balance.anpp+=(gpp-pft->ra)*stand->frac;
     stand->cell->balance.agpp+=gpp*stand->frac;
-    output->dcflux-=npp*stand->frac;
+    output->dcflux-=(gpp-pft->ra)*stand->frac;
     getoutput(output,GPP,config)+=gpp*stand->frac;
     getoutput(output,FAPAR,config)+= pft->fapar * stand->frac * (1.0/(1-stand->cell->lakefrac-stand->cell->ml.reservoirfrac));
     getoutput(output,PHEN_TMIN,config)+= pft->fpc * pft->phen_gsi.tmin * stand->frac * (1.0/(1-stand->cell->lakefrac-stand->cell->ml.reservoirfrac));
