@@ -19,30 +19,15 @@ void mix_veg_tree(Pft *pft,Real scaler)
 {
   Pfttree *tree;
   tree=pft->data;
-  //pft->nind*=scaler;
+  pft->nind*=scaler;
   pft->bm_inc.nitrogen*=scaler;
   pft->bm_inc.carbon*=scaler; /*not necessary as Carbon should always be zero when this function is called?*/
   pft->establish.carbon*=scaler;
   pft->establish.nitrogen*=scaler;
 
-  tree->excess_carbon*=scaler;
   tree->fruit.carbon*=scaler;
   tree->fruit.nitrogen*=scaler;
-  tree->ind.leaf.carbon*=scaler;
-  tree->ind.leaf.nitrogen*=scaler;
-  tree->ind.root.carbon*=scaler;
-  tree->ind.root.nitrogen*=scaler;
-  tree->ind.sapwood.carbon*=scaler;
-  tree->ind.sapwood.nitrogen*=scaler;
-  tree->ind.heartwood.carbon*=scaler;
-  tree->ind.heartwood.nitrogen*=scaler;
-  tree->ind.debt.carbon*=scaler;
-  tree->ind.debt.nitrogen*=scaler;
 
-  tree->turn.root.carbon*=scaler;
-  tree->turn.root.nitrogen*=scaler;
-  tree->turn.leaf.carbon*=scaler;
-  tree->turn.leaf.nitrogen*=scaler;
   tree->turn_litt.leaf.carbon*=scaler;
   tree->turn_litt.leaf.nitrogen*=scaler;
   tree->turn_litt.root.carbon*=scaler;

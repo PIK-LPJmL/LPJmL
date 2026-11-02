@@ -66,7 +66,7 @@ static void mix_som_n(Stand *stand1,const Stand *stand2)
   }
 }
 
-static void updatepresent(Bool present[],int position[],const Pftlist *pftlist,int ntotpft)
+void updatepresent(Bool present[],int position[],const Pftlist *pftlist,int ntotpft)
 {
   const Pft *pft;
   int p;

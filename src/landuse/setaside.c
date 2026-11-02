@@ -391,6 +391,10 @@ void mixsetaside(Stand *setasidestand,Stand *cropstand,Bool intercrop,int year,i
         }
       } /* of foreachpft() */
     }
+    /* Update fpc after all PFTs have been scaled */
+    foreachpft(pft, p, &setasidestand->pftlist)
+      if(pft->par->type==GRASS)
+        fpc_grass(pft);
   } /* of if(intercrop) */
   setasidestand->frac+=cropstand->frac;
   cropstand->frac=0;
