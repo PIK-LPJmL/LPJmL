@@ -30,6 +30,7 @@ void copypft(Pft *dst, const Pft *src)
   dst->aphen = src->aphen;
   dst->phen_gsi = src->phen_gsi;
   dst->npp_bnf = src->npp_bnf;
+  dst->ra = src->ra;
   dst->vscal = src->vscal;
   dst->vmax = src->vmax;
   dst->nlimit = src->nlimit;
