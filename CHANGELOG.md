@@ -21,20 +21,31 @@ of `major.minor.patch` with
 
 ### Contributors
 
-- author: Werner von Bloh (bloh@pik-potsdam.de)
+
+- author: Werner von Bloh (bloh@pik-potsdam.de), Stephen Wirth (stephen.wirth@pik-potsdam.de)
 - code review:
+
+### Fixed
 
 ### Added
 
 - Command line option `-check_json_read` added to print variables that are defined in the configuration file but never read. Such variables are reported as REMARK005.
 - Environment variable `LPJCHECK_JSON_READ` added. If set to `true`, unread configuration variables are reported, same as the `-check_json_read` option.
 - Detection of duplicate keys in JSON files added if compiled with `-DSTRICT_JSON` flag.  Duplicate keys are now reported as an error (ERROR222).
+- Variable `pft->ra`: transient daily autotrophic respiration (RD + maintenance + growth + BNF cost).
+
+### Changed
+
+- The carbon balance now uses GPP − RA instead of NPP. `balance.anpp`, `output->dcflux` and the local `dcflux` check use `gpp − pft->ra` in all daily stand functions.
+- The RA output now includes the BNF respiration cost (`npp_bnf`) in all NPP functions.
 
 ### Fixed
 
 - Duplicate entries have been removed in `pft.cjson` file.
 - Keyword for reading the crop PHU map corrected to `cropphumap` in `landuse.c` and `fscanconfig.c` so that the map defined in the configuration file is actually read.
 - Crops not found in the crop PHU map are now skipped in `checkbasetemp.c` and `checkhlimit.c` instead of accessing invalid crop parameters.
+- RA now matches GPP − NPP.
+- Tree RA in `npp_tree.c` omitted the growth respiration on the surplus assimilate. `resp` is now `mresp + (assim−mresp)·r_growth` (previously `mresp·(1−r_growth)`), as in grass and crops.
 
 
 ## [6.1.14] - 2026-10-28
