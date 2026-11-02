@@ -123,6 +123,8 @@ typedef struct netcdf_config Netcdf_config; /* forward declaration of NetCDF set
 #define LPJNOPP "LPJNOPP"            /* disable preprocessor */
 #define LPJPEDANTIC "LPJPEDANTIC"    /* enable pedantic mode */
 #define LPJCHECK_JSON_READ "LPJCHECK_JSON_READ" /* report config variables never read */
+#define LPJCHECK_JSON_READ_IGNORE "LPJCHECK_JSON_READ_IGNORE" /* paths never reported as unread */
+#define LPJCHECK_JSON_READ_ONLY "LPJCHECK_JSON_READ_ONLY"     /* paths reported as unread */
 #define LPJOPTIONS "LPJOPTIONS"      /* LPJ runtime options */
 #define LPJINPUT "LPJINPATH"         /* path for input files */
 #define LPJOUTPUT "LPJOUTPATH"       /* path for output files */

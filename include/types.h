@@ -134,6 +134,8 @@ extern Bool iskeydefined(const LPJfile *,const char *);
 extern void json_mark_read(LPJfile *);
 extern void json_mark_read_null(const LPJfile *,const char *);
 extern void json_report_unread(const LPJfile *);
+extern Bool json_read_set_ignore(const char *);
+extern Bool json_read_set_only(const char *);
 extern void json_read_scope_open(void);
 extern void json_read_scope_close(void);
 extern void free_json_read(void);

@@ -31,7 +31,7 @@
 #define NSTANDTYPES 16 /* number of stand types */
 
 #define USAGE "\nUsage: %s [-h] [-v]  [-nopp] [-pp cmd] [-inpath dir] [-restartpath dir]\n"\
-              "       [-pedantic] [-print_noread] [-check_json_read] [[-Dmacro[=value]] [-Idir] ...] filename [-check] [start [end]]\n"
+              "       [-pedantic] [-print_noread] [-check_json_read] [-check_json_read_ignore list] [-check_json_read_only list] [[-Dmacro[=value]] [-Idir] ...] filename [-check] [start [end]]\n"
 #define LPJ_USAGE USAGE "\nTry \"%s --help\" for more information.\n"
 
 static Bool printgrid(Config *config, /* Pointer to LPJ configuration */
@@ -252,7 +252,11 @@ int main(int argc,char **argv)
              "-nopp            disable preprocessing\n"
              "-pedantic        stop on warnings\n"
              "-print_noread    print variable names not read from restart file\n"
-             "-check_json_read print variables defined in configuration file but never read\n"
+              "-check_json_read print variables defined in configuration file but never read\n"
+              "-check_json_read_ignore list\n"
+              "                 do not print never-read variables below these config paths\n"
+              "-check_json_read_only list\n"
+              "                 print only never-read variables below these config paths\n"
              "-pp cmd          set preprocessor program. Default is '" cpp_cmd "'\n"
              "-inpath dir      directory appended to input filenames\n"
              "-restartpath dir directory appended to restart filename\n"

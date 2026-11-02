@@ -28,7 +28,10 @@ of `major.minor.patch` with
 ### Added
 
 - Command line option `-check_json_read` added to print variables that are defined in the configuration file but never read. Such variables are reported as REMARK005.
+- Command line options `-check_json_read_ignore` and `-check_json_read_only` added to restrict which unread configuration variables are reported. Both also enable the reporting.
 - Environment variable `LPJCHECK_JSON_READ` added. If set to `true`, unread configuration variables are reported, same as the `-check_json_read` option.
+- Environment variable `LPJCHECK_JSON_READ_IGNORE` added. Comma-separated list of configuration paths for which unread variables are not reported, e.g. `pftpar,soilpar,param`. Suppression applies to the whole subtree, so `pftpar[17]` hides all entries of that PFT parameter set. Also enables the reporting.
+- Environment variable `LPJCHECK_JSON_READ_ONLY` added. Comma-separated list of configuration paths for which unread variables are reported, all other unread variables being suppressed. Paths also listed in `LPJCHECK_JSON_READ_IGNORE` remain suppressed. Also enables the reporting.
 - Detection of duplicate keys in JSON files added if compiled with `-DSTRICT_JSON` flag.  Duplicate keys are now reported as an error (ERROR222).
 - Variable `pft->ra`: transient daily autotrophic respiration (RD + maintenance + growth + BNF cost).
 

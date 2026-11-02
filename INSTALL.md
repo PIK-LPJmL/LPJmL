@@ -294,6 +294,8 @@ The following runtime options are defined:
 | `-pedantic`          | stop on warnings                                                                     |
 | `-print_noread`      | print variable names not read from restart file                                      |
 | `-check_json_read`   | print variables defined in configuration file but never read                         |
+| `-check_json_read_ignore` | do not print never-read variables below these comma-separated config paths, also enables reporting |
+| `-check_json_read_only`   | print only never-read variables below these comma-separated config paths, also enables reporting   |
 | `-ofiles`            | list only all available output variables                                             |
 | `-param`             | print LPJmL parameter for soils and PFTs                                             |
 | `-nopp`              | disable preprocessing                                                                |
@@ -385,6 +387,8 @@ The following environment variables are used by LPJmL:
 | `LPPJNOPP`       | disables preprocessor if set to "true", same as -nopp option                                                |
 | `LPJPEDANTIC`    | enables pedantic mode if set to "true", same as -pedantic option                                            |
 | `LPJCHECK_JSON_READ` | enables reporting of configuration variables never read if set to "true", same as -check_json_read option |
+| `LPJCHECK_JSON_READ_IGNORE` | comma-separated list of configuration paths for which variables never read are not reported, e.g. "pftpar,soilpar,param" |
+| `LPJCHECK_JSON_READ_ONLY` | comma-separated list of configuration paths for which variables never read are reported, all others suppressed, e.g. "param,input" |
 | `LPJPREP`        | defines preprocessor command for LPJmL configuration  file, default is "cpp"                                |
 | `LPJROOT`        | defines the root directory for LPJmL. This directory is added to the include directories of the preprocessor|
 | `LPJIMAGE`       | sets host where IMAGE is running                                                                            |

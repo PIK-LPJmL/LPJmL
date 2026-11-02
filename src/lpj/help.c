@@ -27,6 +27,7 @@
 #define IMAGE_OPT ""
 #endif
 #define USAGE "\nUsage: %s [-h] [-l] [-v] [-repo] [-hash] [-vv] [-pedantic] [-print_noread] [-check_json_read]\n"\
+                "       [-check_json_read_ignore list] [-check_json_read_only list]\n"\
                 "       [-ofiles] [-param] [-nopp] [-pp cmd] " FPE_OPT "\n" IMAGE_OPT\
                 "       [-couple host[:port]] [-wait time]\n"\
                 "       [-outpath dir] [-inpath dir] [-restartpath dir]\n"\
@@ -65,6 +66,10 @@ void help(const char *progname /**< program filename */
           "-pedantic           stops on warnings\n"
           "-print_noread       print variable names not read from restart file\n"
           "-check_json_read    print variables defined in configuration file but never read\n"
+          "-check_json_read_ignore list\n"
+          "                    do not print never-read variables below these config paths\n"
+          "-check_json_read_only list\n"
+          "                    print only never-read variables below these config paths\n"
           "-ofiles             list only all available output variables\n"
           "-param              print LPJmL parameter\n"
           "-nopp               disable preprocessing\n"
