@@ -37,7 +37,7 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
                        const Config *config   /**< LPJmL configuration */
                       )
 {
-  int s,p;
+  int s,p,sl;
   Bool isrice=FALSE;
   Pft *pft;
   Real melt=0,eeq,par,daylength,beta,gw_outflux=0,gw_out_total;
@@ -186,6 +186,7 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
     fracsum=0;
     foreachstand(stand,s,cell->standlist)
       fracsum+=stand->frac;
+    sl=findlandusetype(cell->standlist,WETLAND);
     foreachstand(stand,s,cell->standlist)
     {
       if(isagriculture(stand))
@@ -262,8 +263,10 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
 
         getoutput(&cell->output,CH4_EMISSIONS,config)+=ebul*stand->frac;
         cell->balance.aCH4_em+=ebul*stand->frac;
-        if(getlandusetype(stand)==WETLAND)
+        if((sl != NOT_FOUND && getlandusetype(stand) == WETLAND) ||
+           (sl == NOT_FOUND && getlandusetype(stand) == NATURAL))
           getoutput(&stand->cell->output,CH4_EMISSIONS_WET,config)+=ebul;
+
         if(!isnatural(stand))
         {
           if(isrice || getlandusetype(stand)==SETASIDE_WETLAND)
@@ -328,7 +331,8 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
 
         getoutput(&cell->output,CH4_EMISSIONS,config) += CH4_em*stand->frac;
         cell->balance.aCH4_em+=CH4_em*stand->frac;
-        if(getlandusetype(stand)==WETLAND)
+        if((sl != NOT_FOUND && getlandusetype(stand) == WETLAND) ||
+           (sl == NOT_FOUND && getlandusetype(stand) == NATURAL))
           getoutput(&stand->cell->output,CH4_EMISSIONS_WET,config)+=CH4_em+CH4_sink;
         if(!isnatural(stand))
         {

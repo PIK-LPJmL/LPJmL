@@ -17,7 +17,6 @@ of `major.minor.patch` with
   - Fixed
   - Security
 
-
 ## [Unreleased]
 
 
@@ -66,6 +65,25 @@ The following land use map allows 2 different type of others in the input file:
 - Arguments to `openinputfile()` in `initproductinit.c` corrected.
 - Missing help text for `-map` option added in `cdf2clm.c`.
 - Urban land-use change handling corrected in `landusechange.c`.
+
+
+## [6.1.14] - 2026-10-28
+
+### Contributors
+
+- author: David Hötten (davidho@pik-potsdam.de), Sibyll Schaphoff (sibylls@pik-potsdam.de), Christoph Mueller (cmueller@pik-potdam.de)
+
+- code review: Werner von Bloh (bloh@pik-potsdam.de), Maik Billing (billing@pik-potsdam.de), Jens Heinke (heinke@pik-potsdam.de), Stephen Wirth (wirth@pik-potsdam.de)
+
+### Added
+
+- Script `benchmark/run_ilamb_default.sh` added to evaluate benchmark runs against reference data with ILAMB. By default `transient_methane_lu` is evaluated; `runs_subset=all` evaluates all common `transient_*` simulations and `single_report=true` puts them into one report. Reports are created in parallel.
+- Helper scripts added in `benchmark/ilamb_utils/`: `ilamb_report.sh` creates one ILAMB report, `convert/convert_outputs.sh` converts the outputs, found by the `"name"` field in their `*.bin.json` metadata, to NetCDF with `bin2cdf` in parallel via `srun`, `download_ilamb.sh` packs a report for downloading and viewing it locally, and `lpjml.cfg` is the ILAMB configuration. Outputs missing in a run and daily outputs are skipped; every run needs the output `terr_area`, which gives ILAMB's land fraction. Outputs that need more than a conversion are converted by the R scripts `ilamb_utils/convert/convert_<output>.R` (lpjmlkit) instead of `bin2cdf`. `ilamb_utils/README.md` explains the directory.
+- The ILAMB configuration compares LPJmL with reference data for biomass, GPP, ecosystem respiration, evapotranspiration and runoff (with relationships to temperature and precipitation), net ecosystem exchange, nitrogen fixation (Davies-Barnard), wetland methane fluxes (FLUXNET-CH4), burned area (GFED4.1s), albedo (CERESed4.2, GEWEX.SRB), land cover (tree cover by type, with shrubs counted as trees, from the ESA CCI Land Cover PFT maps; tree cover of Hansen et al. 2013), active layer thickness (CALM), permafrost extent (Brown2002, Obu2018, from the active layer thickness with the plugin `ConfPermafrostLPJmL` of the shared ILAMB install) and wheat, rice, maize and soybean yields (Monfreda et al. 2008, Cao et al. 2025; CY-Bench and FAOSTAT as yield time series per country, added to the report by `ilamb_utils/site_series.R`). The soil carbon comparison (HWSD, NCSCDv2.2) is included but commented out until the `soilc_1m` output covers the top metre (issue 442). The reference data not in ILAMB format is prepared by the scripts in `ilamb_utils/reference_data/`. `ilamb_utils/documentation.md` documents all conversions and non-standard choices with justifications and references.
+
+### Changed
+
+- Output `CH4_EMISSIONS_WET` (`ch4_emissions_wet`) is now the net CH4 flux of the wetland stand in cells with a wetland stand and of the natural stand in cells without one; before, cells without a wetland stand had 0. Changed in `plant_gas_transport.c` (plant-mediated flux and plant sink) and `update_daily_cell.c` (ebullition, diffusion and soil sink). Values are per m² of the respective stand, in g C of CH4 (g C m-2), not in CH4 mass. Purpose: comparison with the FLUXNET-CH4 wetland sites in ILAMB, some of which lie in cells without an LPJmL wetland stand.
 
 
 ## [6.1.13] - 2026-10-23
