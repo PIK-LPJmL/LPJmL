@@ -222,10 +222,10 @@ const char *fscanstring(LPJfile *file,    /**< pointer to  a LPJ file         */
   const char *str;
   struct json_object *item;
   if(name==NULL)
-    item=file;
+    item=file->json;
   else
   {
-    if(!json_object_object_get_ex(file,name,&item))
+    if(!json_object_object_get_ex(file->json,name,&item))
     {
       if(dflt!=NULL)
       {
@@ -240,7 +240,7 @@ const char *fscanstring(LPJfile *file,    /**< pointer to  a LPJ file         */
         return NULL;
       }
     }
-    json_mark_read(item);
+    json_mark_read(file,item);
   }
   if(json_object_get_type(item)!=json_type_string)
   {

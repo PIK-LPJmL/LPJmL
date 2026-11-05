@@ -29,13 +29,13 @@ LPJfile *fscanarray(LPJfile *file,    /**< pointer to a LPJ file             */
 
 {
   struct json_object *item;
-  if(!json_object_object_get_ex(file,name,&item))
+  if(!json_object_object_get_ex(file->json,name,&item))
   {
     if(verb)
       fprintf(stderr,"ERROR225: Name '%s' not found.\n",name);
     return NULL;
   }
-  json_mark_read(item);
+  json_mark_read(file,item);
   if(json_object_get_type(item)!=json_type_array)
   {
     if(verb)
@@ -43,5 +43,5 @@ LPJfile *fscanarray(LPJfile *file,    /**< pointer to a LPJ file             */
     return NULL;
   }
   *size=json_object_array_length(item);
-  return item;
+  return lpjfile_item(file,item);
 } /* of 'fscanarray' */

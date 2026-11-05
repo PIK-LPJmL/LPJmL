@@ -407,7 +407,6 @@ extern void freeconfig_netcdf(Netcdf_config *);
 extern void createconfig(const Config *);
 extern Bool checkuniqoutput(int,int,const Config *);
 extern void closeconfig(LPJfile *);
-extern void closemetafile(LPJfile *);
 
 /* Definition of macros */
 

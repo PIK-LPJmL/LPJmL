@@ -30,15 +30,14 @@ Bool parse_config_netcdf(Netcdf_config *nc_config, /**< NetCDF settings */
     return TRUE;
   }
   initscan(filename);
-  lpjfile=parse_json(file,ERR);
+  lpjfile=parse_json(file,FALSE,ERR);
   if(lpjfile==NULL)
   {
     fclose(file);
     return TRUE;
   }
-  json_read_scope_open();
   rc=fscanconfig_netcdf(lpjfile,nc_config,NULL,ERR);
-  closemetafile(lpjfile);
+  free_lpjfile(lpjfile);
   fclose(file);
   return rc;
 } /* of 'parse_config_netcdf' */

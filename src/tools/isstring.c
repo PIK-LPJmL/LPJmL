@@ -26,8 +26,8 @@ Bool isstring(const LPJfile *file, /**< pointer to LPJ file */
 {
   struct json_object *item;
   if(name==NULL)
-    return (json_object_get_type(file)==json_type_string);
-  if(!json_object_object_get_ex(file,name,&item))
+    return (json_object_get_type(file->json)==json_type_string);
+  if(!json_object_object_get_ex(file->json,name,&item))
     return FALSE;
   return (json_object_get_type(item)==json_type_string);
 } /* of 'isstring' */

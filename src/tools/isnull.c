@@ -27,12 +27,12 @@ Bool isnull(const LPJfile *file, /**< pointer to a LPJ file             */
 {
   struct json_object *item;
   if(key==NULL)
-    return json_object_get_type(file)==json_type_null;
-  if(!json_object_object_get_ex(file,key,&item))
+    return json_object_get_type(file->json)==json_type_null;
+  if(!json_object_object_get_ex(file->json,key,&item))
     return FALSE;
   if(item==NULL)
     json_mark_read_null(file,key);
   else
-    json_mark_read(item);
+    json_mark_read(file,item);
   return json_object_get_type(item)==json_type_null;
 } /* of 'isnull' */

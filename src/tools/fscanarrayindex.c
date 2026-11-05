@@ -25,5 +25,5 @@ LPJfile *fscanarrayindex(const LPJfile *file, /**< pointer to a LPJ file */
                          int index            /**< index in array */
                         )                     /** \return array element or NULL on error */
 {
-  return json_object_array_get_idx(file,index);
+  return lpjfile_item(file,json_object_array_get_idx(file->json,index));
 } /* of 'fscanarrayindex' */

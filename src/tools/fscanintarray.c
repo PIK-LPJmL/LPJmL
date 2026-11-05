@@ -30,13 +30,13 @@ Bool fscanintarray(LPJfile *file,    /**< pointer to LPJ file */
 {
   int i;
   struct json_object *array,*item;
-  if(!json_object_object_get_ex(file,key,&array))
+  if(!json_object_object_get_ex(file->json,key,&array))
   {
     if(verb)
       fprintf(stderr,"ERROR225: Name '%s' for array not found.\n",key);
     return TRUE;
   }
-  json_mark_read(array);
+  json_mark_read(file,array);
   if(json_object_get_type(array)!=json_type_array)
   {
     if(verb)

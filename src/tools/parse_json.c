@@ -18,11 +18,12 @@
 #include "lpj.h"
 
 LPJfile *parse_json(FILE *file,         /**< pointer to JSON text file */
+                    Bool check_unread,  /**< check variables never read (TRUE/FALSE) */
                     Verbosity verbosity /**< verbosity level */
                    )                    /** \return pointer to parsed object or NULL on error */
 {
   Bool first=TRUE;
-  LPJfile *lpjfile;
+  struct json_object *lpjfile;
   char *line;
   enum json_tokener_error json_error;
   struct json_tokener *tok;
@@ -107,5 +108,5 @@ LPJfile *parse_json(FILE *file,         /**< pointer to JSON text file */
 #ifdef STRICT_JSON
   dupcheck_free(dupcheck);
 #endif
-  return lpjfile;
+  return new_lpjfile(lpjfile,check_unread);
 } /* of 'parse_json' */

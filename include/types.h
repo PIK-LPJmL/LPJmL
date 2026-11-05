@@ -92,7 +92,14 @@ typedef struct
   int version; /* version of clm file */
 } Filename;
 
-typedef  struct json_object LPJfile; /* pointer to JSON object */
+struct json_object;
+struct json_read;
+
+typedef struct LPJfile
+{
+  struct json_object *json; /* JSON object */
+  struct json_read *read;   /* pointer to read tracking state, shared by all items of one JSON file */
+} LPJfile;
 
 typedef struct dupcheck Dupcheck;   /* duplicate key detection for JSON text */
 
@@ -131,13 +138,14 @@ extern LPJfile *fscanstruct(LPJfile *,const char *,Verbosity);
 extern LPJfile *fscanarray(LPJfile *,int *,const char *,Verbosity);
 extern LPJfile *fscanarrayindex(const LPJfile *,int);
 extern Bool iskeydefined(const LPJfile *,const char *);
-extern void json_mark_read(LPJfile *);
+extern LPJfile *new_lpjfile(struct json_object *,Bool);
+extern LPJfile *lpjfile_item(const LPJfile *,struct json_object *);
+extern void free_lpjfile(LPJfile *);
+extern void json_mark_read(const LPJfile *,struct json_object *);
 extern void json_mark_read_null(const LPJfile *,const char *);
 extern void json_report_unread(const LPJfile *);
 extern Bool json_read_set_ignore(const char *);
 extern Bool json_read_set_only(const char *);
-extern void json_read_scope_open(void);
-extern void json_read_scope_close(void);
 extern void free_json_read(void);
 extern Bool isboolean(const LPJfile *,const char *);
 extern Bool isint(const LPJfile *,const char *);
@@ -205,7 +213,7 @@ extern Bool fscaninteof(FILE *,int *,const char *,Bool *,Bool);
 extern char *sprinttimestep(String,int);
 extern Bool fscantimestep(LPJfile *,int *,Verbosity);
 extern char *getrealfilename(const Filename *);
-extern LPJfile *parse_json(FILE *,Verbosity);
+extern LPJfile *parse_json(FILE *,Bool,Verbosity);
 extern Dupcheck *dupcheck_new(void);
 extern const char *dupcheck_feed(Dupcheck *,const char *);
 extern void dupcheck_free(Dupcheck *);
