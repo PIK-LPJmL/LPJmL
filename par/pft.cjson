@@ -103,7 +103,7 @@
       "beta_root" : 0.962,    /* beta_root original 0.962*/
       "minwscal" : 0.0,       /* minwscal 3*/
       "gmin"  : 1.6,          /* gmin 4*/
-      "respcoeff" : 0.2,      /* respcoeff 5*/
+      "respcoeff" : 0.6,      /* respcoeff 5*/
       "nmax" : 100.0,         /* nmax 7*/
       "resist" : 0.3,        /* resist 8*/
       "longevity" : 1.6,      /* leaf longevity 10*/
@@ -153,7 +153,7 @@
       "phenology" : "evergreen",/* phenology */
       "path" : "C3",            /* pathway */
       "temp_co2" : { "low" : 2.0, "high" : 55.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
-      "temp_photos" : { "low" : 25.0, "high" : 30.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
+      "temp_photos" : { "low" : 25.0, "high" : 35.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
       "b":  BC3, /* leaf respiration as fraction of Vmax for C3 plants */
       "temp" : { "low" : 15.5, "high" : 1000.0 }, /* lower and upper coldest monthly mean temperature(deg C) 28 29*/
       "soc_k" : 0.38009,     /* shape factor for soil organic matter vertical distribution */
@@ -228,7 +228,7 @@
       "beta_root" : 0.952,    /* beta_root original 0.962*/
       "minwscal" : 0.0,       /* minwscal 3*/
       "gmin"  : 1.6,          /* gmin 4*/
-      "respcoeff" : 0.2,      /* respcoeff 5*/
+      "respcoeff" : 0.6,      /* respcoeff 5*/
       "nmax" : 100.0,         /* nmax 7*/
       "resist" : 0.3,        /* resist 8*/
       "longevity" : 1.6,      /* leaf longevity 10*/
@@ -278,7 +278,7 @@
       "phenology" : "evergreen",/* phenology */
       "path" : "C3",            /* pathway */
       "temp_co2" : { "low" : 2.0, "high" : 55.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
-      "temp_photos" : { "low" : 25.0, "high" : 30.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
+      "temp_photos" : { "low" : 25.0, "high" : 35.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
       "b":  BC3, /* leaf respiration as fraction of Vmax for C3 plants */
       "temp" : { "low" : 15.5, "high" : 1000.0 }, /* lower and upper coldest monthly mean temperature(deg C) 28 29*/
       "soc_k" : 0.38009,     /* shape factor for soil organic matter vertical distribution */
@@ -352,7 +352,7 @@
       "beta_root" : 0.971,    /* beta_root  original 0.962*/
       "minwscal" : 0.35,      /* minwscal 3*/
       "gmin"  : 1.8,          /* gmin 4*/
-      "respcoeff" : 0.2,      /* respcoeff 5*/
+      "respcoeff" : 0.6,      /* respcoeff 5*/
       "nmax" : 100.0,         /* nmax 7*/
       "resist" : 0.5,         /* resist 8*/
       "longevity" : 0.5,      /* leaf longevity 10*/
@@ -402,7 +402,7 @@
       "phenology" : "raingreen",/* phenology */
       "path" : "C3",            /* pathway */
       "temp_co2" : { "low" : 2.0, "high" : 55.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
-      "temp_photos" : { "low" : 25.0, "high" : 30.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
+      "temp_photos" : { "low" : 25.0, "high" : 35.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
       "b":  BC3, /* leaf respiration as fraction of Vmax for C3 plants */
       "temp" : { "low" : 15.5, "high" : 1000.0 }, /* lower and upper coldest monthly mean temperature(deg C) 28 29*/
       "soc_k" : 0.51395,     /* shape factor for soil organic matter vertical distribution*/
@@ -527,7 +527,7 @@
       "mort_max" : MORT_MAX,  /* asymptotic maximum mortality rate (1/year) */
       "phenology" : "evergreen",/* phenology */
       "path" : "C3",            /* pathway */
-      "temp_co2" : { "low" : -4.0, "high" : 42.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
+      "temp_co2" : { "low" : -2.0, "high" : 42.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
       "temp_photos" : { "low" : 20.0, "high" : 30.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
       "b":  BC3, /* leaf respiration as fraction of Vmax for C3 plants */
       "temp" : { "low" : -5.0, "high" : 20.0 }, /* lower and upper coldest monthly mean temperature(deg C) 28 29*/
@@ -652,7 +652,7 @@
       "mort_max" : MORT_MAX,  /* asymptotic maximum mortality rate (1/year) */
       "phenology" : "evergreen",/* phenology */
       "path" : "C3",            /* pathway */
-      "temp_co2" : { "low" : -4.0, "high" : 42.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
+      "temp_co2" : { "low" : -2.0, "high" : 42.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
       "temp_photos" : { "low" : 20.0, "high" : 30.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
       "b":  BC3, /* leaf respiration as fraction of Vmax for C3 plants */
       "temp" : { "low" : 3.0, "high" : 20.0}, /* lower and upper coldest monthly mean temperature(deg C) 28 29*/
@@ -776,7 +776,7 @@
       "mort_max" : MORT_MAX,  /* asymptotic maximum mortality rate (1/year) */
       "phenology" : "summergreen",/* phenology */
       "path" : "C3",            /* pathway */
-      "temp_co2" : { "low" : -4.0, "high" : 38.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
+      "temp_co2" : { "low" : -2.0, "high" : 38.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
       "temp_photos" : { "low" : 20.0, "high" : 30.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
       "b":  BC3, /* leaf respiration as fraction of Vmax for C3 plants */
       "temp" : { "low" : -17.0, "high" : 20.0 }, /* lower and upper coldest monthly mean temperature(deg C) 28 29*/
@@ -902,8 +902,8 @@
       "mort_max" : MORT_MAX,  /* asymptotic maximum mortality rate (1/year) */
       "phenology" : "evergreen",/* phenology */
       "path" : "C3",            /* pathway */
-      "temp_co2" : { "low" : -4.0, "high" : 38.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
-      "temp_photos" : { "low" : 15.0, "high" : 25.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
+      "temp_co2" : { "low" : -2.0, "high" : 38.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
+      "temp_photos" : { "low" : 18.0, "high" : 25.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
       "b":  BC3, /* leaf respiration as fraction of Vmax for C3 plants */
       "temp" : { "low" : -32.5, "high" : -5.0 }, /* lower and upper coldest monthly mean temperature(deg C) 28 29*/
       "soc_k" : 0.28670,     /* shape factor for soil organic matter vertical distribution*/
@@ -1026,8 +1026,8 @@
       "mort_max" : MORT_MAX,  /* asymptotic maximum mortality rate (1/year) */
       "phenology" : "summergreen",/* phenology */
       "path" : "C3",            /* pathway */
-      "temp_co2" : { "low" : -4.0, "high" : 38.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
-      "temp_photos" : { "low" : 15.0, "high" : 25.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
+      "temp_co2" : { "low" : -2.0, "high" : 38.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
+      "temp_photos" : { "low" : 18.0, "high" : 25.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
       "b":  BC3, /* leaf respiration as fraction of Vmax for C3 plants */
       "temp" : { "low" : -32.5, "high" : -5.0 }, /* lower and upper coldest monthly mean temperature(deg C) 28 29*/
       "soc_k" : 0.28670,     /* shape factor for soil organic matter vertical distribution*/
@@ -1152,8 +1152,8 @@
       "mort_max" : MORT_MAX,  /* asymptotic maximum mortality rate (1/year) */
       "phenology" : "summergreen",/* phenology */
       "path" : "C3",            /* pathway */
-      "temp_co2" : { "low" : -4.0, "high" : 38.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
-      "temp_photos" : { "low" : 10.0, "high" : 25.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
+      "temp_co2" : { "low" : -2.0, "high" : 38.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
+      "temp_photos" : { "low" : 14.0, "high" : 25.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
       "b":  BC3, /* leaf respiration as fraction of Vmax for C3 plants */
       "temp" : { "low" : -1000, "high" : -7.4 }, /* lower and upper coldest monthly mean temperature(deg C) 28 29*/
       "soc_k" : 0.28670,     /* shape factor for soil organic matter vertical distribution*/
@@ -1227,7 +1227,7 @@
       "beta_root" : 0.972,    /* beta_root */
       "minwscal" : 0.20,      /* minwscal 3*/
       "gmin"  : 1.5,          /* gmin 4*/
-      "respcoeff" : 0.2,      /* respcoeff 5*/
+      "respcoeff" : 0.5,      /* respcoeff 5*/
       "nmax" : 100.0,          /* nmax 7*/
       "resist" : 0.01,        /* resist 8*/
       "longevity" : 0.4,      /* leaf longevity 10*/
@@ -1335,7 +1335,7 @@
       "beta_root" : 0.94,    /* beta_root */
       "minwscal" : 0.20,      /* minwscal 3*/
       "gmin"  : 0.8,          /* gmin 4*/
-      "respcoeff" : 1.0,      /* respcoeff 5*/
+      "respcoeff" : 0.5,      /* respcoeff 5*/
       "nmax" : 100.0,          /* nmax 7*/
       "resist" : 0.01,        /* resist 8*/
       "longevity" : 0.35,     /* leaf longevity 10*/
@@ -1384,7 +1384,7 @@
       "mort_max" : MORT_MAX_GRASS,  /* asymptotic maximum mortality rate (1/year) */
       "phenology" : "any",      /* phenology */
       "path" : "C3",            /* pathway */
-      "temp_co2" : { "low" : -4.0, "high" : 38.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
+      "temp_co2" : { "low" : -2.0, "high" : 38.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
       "temp_photos" : { "low" : 10.0, "high" : 30.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
       "b":  BC3, /* leaf respiration as fraction of Vmax for C3 plants */
       "temp" : { "low" : -30.0, "high" : 15.5 }, /* lower and upper coldest monthly mean temperature(deg C) 28 29*/
@@ -1443,7 +1443,7 @@
       "beta_root" : 0.93,    /* beta_root */
       "minwscal" : 0.20,      /* minwscal 3*/
       "gmin"  : 0.8,          /* gmin 4*/
-      "respcoeff" : 1.0,      /* respcoeff 5*/
+      "respcoeff" : 0.5,      /* respcoeff 5*/
       "nmax" : 100.0,          /* nmax 7*/
       "resist" : 0.01,        /* resist 8*/
       "longevity" : 0.35,     /* leaf longevity 10*/
@@ -1551,7 +1551,7 @@
       "beta_root" : 0.93,     /* beta_root */
       "minwscal" : 0.10,      /* minwscal 3*/
       "gmin"  : 0.1,          /* gmin 4*/
-      "respcoeff" : 1.0,      /* respcoeff 5*/
+      "respcoeff" : 0.5,      /* respcoeff 5*/
       "nmax" : 30.0,          /* nmax 7*/
       "resist" : 0.01,        /* resist 8*/
       "longevity" : 0.2,     /* leaf longevity 10*/
@@ -1659,11 +1659,11 @@
       "beta_root" : 0.92,     /* beta_root */
       "minwscal" : 0.0,       /* minwscal 3*/
       "gmin"  : 0.2,          /* gmin 4*/
-      "respcoeff" : 1.0,      /* respcoeff 5*/
+      "respcoeff" : 0.4,      /* respcoeff 5*/
       "nmax" : 20.0,          /* nmax 7*/
       "resist" : 0.02,        /* resist 8*/
-      "longevity" : 0.2,     /* leaf longevity 10*/
-      "sla" : 0.04,        /* specific leaf area */
+      "longevity" : 0.25,     /* leaf longevity 10*/
+      "sla" : 0.05,        /* specific leaf area */
       "lmro_ratio" : 0.4,     /* lmro_ratio 18*/
       "lmro_offset" : 0.5,     /* lmro_ratio 18*/
       "ramp" : 75.0,          /* ramp 19*/
@@ -1680,11 +1680,11 @@
       "albedo_stem" : 0.1,    /* albedo of stems */
       "albedo_litter" : 0.1,  /* albedo of litter */
       "snowcanopyfrac" : 0.4, /* maximum snow coverage in green canopy */
-      "lightextcoeff" : 0.4,  /* lightextcoeff, light extinction coeffcient in Lambert-Beer equation */
+      "lightextcoeff" : 0.6,  /* lightextcoeff, light extinction coeffcient in Lambert-Beer equation */
       "tmin" :
       {
         "slope" : 0.13,       /* new phenology: slope of cold-temperature limiting function */
-        "base" : 0.79,        /* new phenology: inflection point of cold-temperature limiting function (deg C) */
+        "base" : -2.0,        /* new phenology: inflection point of cold-temperature limiting function (deg C) */
         "tau" : 0.2           /* new phenology: change rate of actual to previous day cold-temperature limiting fct */
       },
       "tmax" :
@@ -1708,8 +1708,8 @@
       "mort_max" : MORT_MAX_GRASS,  /* asymptotic maximum mortality rate (1/year) */
       "phenology" : "any",      /* phenology */
       "path" : "C3",            /* pathway */
-      "temp_co2" : { "low" : -4.0, "high" : 38.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
-      "temp_photos" : { "low" : 0.0, "high" : 25.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
+      "temp_co2" : { "low" : -6.0, "high" : 38.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
+      "temp_photos" : { "low" : -2.0, "high" : 25.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
       "b":  BC3, /* leaf respiration as fraction of Vmax for C3 plants */
       "temp" : { "low" : -1000.0, "high" : 15.5 }, /* lower and upper coldest monthly mean temperature(deg C) 28 29*/
       "soc_k" : 0.35939 ,     /* shape factor for soil organic matter vertical distribution*/
@@ -2438,7 +2438,7 @@
       "mort_max" : 0.0480544, /* asymptotic maximum mortality rate (1/year) */
       "phenology" : "evergreen",/* phenology */
       "path" : "C3",            /* pathway */
-      "temp_co2" : { "low" : -4.0, "high" : 38.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
+      "temp_co2" : { "low" : -2.0, "high" : 38.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
       "temp_photos" : { "low" : 15.0, "high" : 25.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
       "b":  BC3, /* leaf respiration as fraction of Vmax for C3 plants */
       "temp" : { "low" : -32.5, "high" : -8.0 }, /* lower and upper coldest monthly mean temperature(deg C) 28 29*/
