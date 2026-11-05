@@ -47,6 +47,7 @@ of `major.minor.patch` with
 - Crops not found in the crop PHU map are now skipped in `checkbasetemp.c` and `checkhlimit.c` instead of accessing invalid crop parameters.
 - RA now matches GPP − NPP.
 - Tree RA in `npp_tree.c` omitted the growth respiration on the surplus assimilate. `resp` is now `mresp + (assim−mresp)·r_growth` (previously `mresp·(1−r_growth)`), as in grass and crops.
+- `lpjfiles` no longer lists the human ignition input file if `ispopulation` is not enabled.
 
 
 ## [6.1.14] - 2026-10-28
