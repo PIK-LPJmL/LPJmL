@@ -109,6 +109,8 @@ void update_annual_cell(Cell *cell,          /**< Pointer to cell */
     stand->prescribe_landcover = config->prescribe_landcover;
 
     stand->soil.mean_maxthaw=(stand->soil.mean_maxthaw-stand->soil.mean_maxthaw/CLIMBUFSIZE)+stand->soil.maxthaw_depth/CLIMBUFSIZE;
+    if(cell->lakefrac<1 && (year>(config->firstyear-config->nspinup+1000) || config->from_restart))
+      update_wetland(cell, npft + ncft,year,config);
     //getoutput(&cell->output,MAXTHAW_DEPTH,config)+=stand->soil.maxthaw_depth*stand->frac*(1.0/(1-stand->cell->lakefrac));
     if(annual_stand(stand,npft,ncft,natwetfrac,year,isdaily,intercrop,config))
     {
@@ -155,8 +157,7 @@ void update_annual_cell(Cell *cell,          /**< Pointer to cell */
   getoutputindex(&cell->output,WPC,0,config) += wetlandfrac;
   cell->hydrotopes.wetland_wtable_mean /= NMONTH;
   cell->hydrotopes.wtable_mean /= NMONTH;
-  if(cell->lakefrac<1 && (year>(config->firstyear-config->nspinup+1000) || config->from_restart))
-    update_wetland(cell, npft + ncft,year,config);
+
 #ifdef CHECK_BALANCE
   end.carbon=end.nitrogen = end_w=0;
   end_w+=cell->balance.excess_water;
