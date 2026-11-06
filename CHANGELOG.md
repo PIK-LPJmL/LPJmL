@@ -65,6 +65,8 @@ The following land use map allows 2 different type of others in the input file:
 - Arguments to `openinputfile()` in `initproductinit.c` corrected.
 - Missing help text for `-map` option added in `cdf2clm.c`.
 - Urban land-use change handling corrected in `landusechange.c`.
+- Order of land-use band names in warnings of `defaultcftmap.c` and `getcftmap.c` now reflects the actual band layout (agriculture trees before urban).
+- Data alignment for skipped grid cells corrected in `landuse.c` for prescribed sowing dates and crop PHUs. Without this fix, data of all cells following a skipped cell were read from wrong bands.
 
 
 ## [6.1.14] - 2026-10-28
