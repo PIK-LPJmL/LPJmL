@@ -47,7 +47,7 @@ Bool readconfig(Config *config,        /**< LPJ configuration */
     return TRUE;
   verbosity=(isroot(*config)) ? config->scan_verbose : NO_ERR;
   check_unread=config->check_json_read && isroot(*config);
-  lpjfile=parse_json(file,check_unread,verbosity);
+  lpjfile=parse_json(file,check_unread,config->json_read_filter,verbosity);
   if(config->nopp)
     fclose(file);
   else

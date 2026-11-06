@@ -19,6 +19,7 @@
 
 LPJfile *parse_json(FILE *file,         /**< pointer to JSON text file */
                     Bool check_unread,  /**< check variables never read (TRUE/FALSE) */
+                    JSON_read_filter filter, /**< filter with ignore and only prefixes or NULL */
                     Verbosity verbosity /**< verbosity level */
                    )                    /** \return pointer to parsed object or NULL on error */
 {
@@ -108,5 +109,5 @@ LPJfile *parse_json(FILE *file,         /**< pointer to JSON text file */
 #ifdef STRICT_JSON
   dupcheck_free(dupcheck);
 #endif
-  return new_lpjfile(lpjfile,check_unread);
+  return new_lpjfile(lpjfile,check_unread,filter);
 } /* of 'parse_json' */

@@ -168,7 +168,7 @@ int main(int argc,char **argv)
   if(bstr==NULL)
     return EXIT_FAILURE;
   initscan(argv[iarg]);
-  lpjfile=parse_json(file,FALSE,ERR);
+  lpjfile=parse_json(file,FALSE,NULL,ERR);
   fclose(file);
   if(lpjfile==NULL)
     return EXIT_FAILURE;

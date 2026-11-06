@@ -72,6 +72,8 @@ FILE *openconfig(Config *config,      /**< configuration struct */
   config->param_out=FALSE;
   config->pedantic=FALSE;
   config->check_json_read=FALSE;
+  config->json_read_filter=new_json_read_filter();
+  checkptr(config->json_read_filter);
   config->print_noread=FALSE;
   config->ofiles=FALSE;
   config->scan_verbose=ERR; /* NO_ERR would suppress also error messages */
@@ -85,10 +87,10 @@ FILE *openconfig(Config *config,      /**< configuration struct */
   if(pos!=NULL && !strcmp(pos,"true"))
     config->check_json_read=TRUE;
   pos=getenv(LPJCHECK_JSON_READ_IGNORE);
-  if(pos!=NULL && json_read_set_ignore(pos))
+  if(pos!=NULL && json_read_set_ignore(config->json_read_filter,pos))
     config->check_json_read=TRUE;
   pos=getenv(LPJCHECK_JSON_READ_ONLY);
-  if(pos!=NULL && json_read_set_only(pos))
+  if(pos!=NULL && json_read_set_only(config->json_read_filter,pos))
     config->check_json_read=TRUE;
   pos=getenv(LPJWAIT);
   if(pos!=NULL)
@@ -356,7 +358,7 @@ FILE *openconfig(Config *config,      /**< configuration struct */
         }
         else
         {
-          if(json_read_set_ignore((*argv)[++i]))
+          if(json_read_set_ignore(config->json_read_filter,(*argv)[++i]))
             config->check_json_read=TRUE;
         }
       }
@@ -376,7 +378,7 @@ FILE *openconfig(Config *config,      /**< configuration struct */
         }
         else
         {
-          if(json_read_set_only((*argv)[++i]))
+          if(json_read_set_only(config->json_read_filter,(*argv)[++i]))
             config->check_json_read=TRUE;
         }
       }

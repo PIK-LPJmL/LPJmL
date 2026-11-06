@@ -30,7 +30,7 @@ Bool parse_config_netcdf(Netcdf_config *nc_config, /**< NetCDF settings */
     return TRUE;
   }
   initscan(filename);
-  lpjfile=parse_json(file,FALSE,ERR);
+  lpjfile=parse_json(file,FALSE,NULL,ERR);
   if(lpjfile==NULL)
   {
     fclose(file);

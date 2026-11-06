@@ -29,39 +29,51 @@
 #define FILE_ITEMS_INCR 64     /* allocation increment for array of items of a JSON file */
 #define PREFIX_INCR 8          /* allocation increment for arrays of path prefixes */
 
-struct null_read
+struct null_read                    /**< key with null value that was read */
 {
-  const struct json_object *parent;
-  char *key;
+  const struct json_object *parent; /**< JSON object containing the key */
+  char *key;                        /**< key with null value */
 };
 
-struct json_read                 /* read tracking state of one JSON file */
+struct json_read                   /**< read tracking state of one JSON file */
 {
-  struct json_object **read_items; /* objects read via a key */
-  int n_read_items;
-  int size_read_items;
-  struct null_read *null_reads;  /* keys with null value read via a key */
-  int n_null_reads;
-  int size_null_reads;
-  LPJfile **items;               /* all LPJfile items belonging to this JSON file */
-  int n_items;
-  int size_items;
-  char **ignore_prefixes;        /* shallow copy of prefixes defined at command line */
-  int n_ignore;
-  char **only_prefixes;          /* shallow copy of prefixes defined at command line */
-  int n_only;
-  Bool check_json_read;          /* check for variables never read? (TRUE/FALSE) */
+  struct json_object **read_items; /**< objects read via a key */
+  int n_read_items;                /**< number of read items */
+  int size_read_items;             /**< allocated size of array of read items */
+  struct null_read *null_reads;    /**< keys with null value read via a key */
+  int n_null_reads;                /**< number of null reads */
+  int size_null_reads;             /**< allocated size of array of null reads */
+  LPJfile **items;                 /**< all LPJfile items belonging to this JSON file */
+  int n_items;                     /**< number of LPJfile items */
+  int size_items;                  /**< allocated size of array of LPJfile items */
+  JSON_read_filter filter;         /**< filter with ignore and only prefixes defined at command line */
+  Bool check_json_read;            /**< check for variables never read? (TRUE/FALSE) */
 };
 
-/* prefixes defined at command line before any JSON file is parsed */
+struct json_read_filter   /**< array of config paths to ignore and to check only */
+{
+  char **ignore_prefixes; /**< array of config paths to ignore */
+  int n_ignore;           /**< number of config paths to ignore */
+  int size_ignore;        /**< allocated size of array of config paths to ignore */
+  char **only_prefixes;   /**< array of config paths to check only */
+  int n_only;             /**< number of config paths to check only */
+  int size_only;          /**< allocated size of array of config paths to check only */
+}; /**< definition of opaque datatype JSON_read_filter */
 
-static char **ignore_prefixes=NULL;
-static int n_ignore=0;
-static int size_ignore=0;
-
-static char **only_prefixes=NULL;
-static int n_only=0;
-static int size_only=0;
+JSON_read_filter new_json_read_filter(void) /** \return pointer to new read filter or NULL on allocation error */
+{
+  JSON_read_filter read_filter;
+  read_filter=new(struct json_read_filter);
+  if(read_filter==NULL)
+    return NULL;
+  read_filter->ignore_prefixes=NULL;
+  read_filter->n_ignore=0;
+  read_filter->size_ignore=0;
+  read_filter->only_prefixes=NULL;
+  read_filter->n_only=0;
+  read_filter->size_only=0;
+  return read_filter;
+} /* of 'new_json_read_filter' */
 
 static void add_item(struct json_read *read,    /**< pointer to read tracking state */
                      LPJfile *item               /**< pointer to LPJfile item */
@@ -75,21 +87,9 @@ static void add_item(struct json_read *read,    /**< pointer to read tracking st
   read->items[read->n_items++]=item;
 } /* of 'add_item' */
 
-static char **copy_prefixes(char **prefixes,    /**< array of config paths or NULL */
-                            int n               /**< number of config paths in array */
-                           )                    /** \return copy of array of config paths or NULL */
-{
-  char **ptrs;
-  if(n==0)
-    return NULL;
-  ptrs=malloc(n*sizeof(*ptrs));
-  check(ptrs);
-  memcpy(ptrs,prefixes,n*sizeof(*ptrs));
-  return ptrs;
-} /* of 'copy_prefixes' */
-
 LPJfile *new_lpjfile(struct json_object *json,     /**< pointer to root JSON object */
-                     Bool check_json_read          /**< check variables never read (TRUE/FALSE) */
+                     Bool check_json_read,         /**< check variables never read (TRUE/FALSE) */
+                     JSON_read_filter filter       /**< filter with ignore and only prefixes or NULL */
                    )                               /** \return pointer to new LPJfile object */
 {
   struct json_read *read;
@@ -106,10 +106,7 @@ LPJfile *new_lpjfile(struct json_object *json,     /**< pointer to root JSON obj
   read->items=NULL;
   read->n_items=0;
   read->size_items=0;
-  read->ignore_prefixes=copy_prefixes(ignore_prefixes,n_ignore);
-  read->n_ignore=n_ignore;
-  read->only_prefixes=copy_prefixes(only_prefixes,n_only);
-  read->n_only=n_only;
+  read->filter=filter;
   file=new(LPJfile);
   check(file);
   file->json=json;
@@ -156,10 +153,10 @@ void json_mark_read_null(const LPJfile *parent,    /**< pointer to parent LPJfil
   ++read->n_null_reads;
 } /* of 'json_mark_read_null' */
 
-static Bool is_read_null(const struct json_read *read,   /**< pointer to read tracking state */
-                         const struct json_object *parent,
-                         const char *key
-                        )
+static Bool is_read_null(const struct json_read *read,     /**< pointer to read tracking state */
+                         const struct json_object *parent, /**< JSON object containing the key */
+                         const char *key                   /**< key with null value */
+                        )                                  /** \return TRUE if null value of parent was read */
 {
   int i;
   for(i=0;i<read->n_null_reads;i++)
@@ -188,9 +185,9 @@ void json_mark_read(const LPJfile *file,        /**< pointer to LPJfile object o
   read->read_items[read->n_read_items++]=item;
 } /* of 'json_mark_read' */
 
-static Bool is_read(const struct json_read *read,       /**< pointer to read tracking state */
-                    const struct json_object *item
-                   )
+static Bool is_read(const struct json_read *read,  /**< pointer to read tracking state */
+                    const struct json_object *item /**< pointer to JSON object to check */
+                   )                               /** \return TRUE if item was read via a key */
 {
   int i;
   for(i=0;i<read->n_read_items;i++)
@@ -218,8 +215,6 @@ void free_lpjfile(LPJfile *file                  /**< pointer to root LPJfile ob
     read->null_reads[i].key=NULL;
   }
   free(read->null_reads);
-  free(read->ignore_prefixes);
-  free(read->only_prefixes);
   free(read);
 } /* of 'free_lpjfile' */
 
@@ -262,26 +257,28 @@ static int add_prefixes(char ***prefixes,  /**< pointer to array of config paths
   return count;
 } /* of 'add_prefixes' */
 
-Bool json_read_set_ignore(const char *list /**< comma-separated list of config paths or NULL */
+Bool json_read_set_ignore(JSON_read_filter read_filter,         /**< filter to add prefixes to */
+                          const char *list /**< comma-separated list of config paths or NULL */
                          )                 /** \return TRUE if at least one config path was added */
 {
-  if(list==NULL)
+  if(read_filter==NULL || list==NULL)
     return FALSE;
-  return add_prefixes(&ignore_prefixes,&n_ignore,&size_ignore,list)>0;
+  return add_prefixes(&read_filter->ignore_prefixes,&read_filter->n_ignore,&read_filter->size_ignore,list)>0;
 } /* of 'json_read_set_ignore' */
 
-Bool json_read_set_only(const char *list /**< comma-separated list of config paths or NULL */
+Bool json_read_set_only(JSON_read_filter read_filter,           /**< filter to add prefixes to */
+                        const char *list /**< comma-separated list of config paths or NULL */
                        )                 /** \return TRUE if at least one config path was added */
 {
-  if(list==NULL)
+  if(read_filter==NULL || list==NULL)
     return FALSE;
-  return add_prefixes(&only_prefixes,&n_only,&size_only,list)>0;
+  return add_prefixes(&read_filter->only_prefixes,&read_filter->n_only,&read_filter->size_only,list)>0;
 } /* of 'json_read_set_only' */
 
-static Bool matches_prefixes(const char *path,    /**< dotted path of a config variable */
-                             char **prefixes,     /**< array of config paths */
-                             int n                /**< number of config paths in array */
-                            )
+static Bool matches_prefixes(const char *path, /**< dotted path of a config variable */
+                             char **prefixes,  /**< array of config paths */
+                             int n             /**< number of config paths in array */
+                            )                  /** \return TRUE if path matches one of the prefixes */
 {
   int i;
   size_t len;
@@ -295,21 +292,24 @@ static Bool matches_prefixes(const char *path,    /**< dotted path of a config v
   return FALSE;
 } /* of 'matches_prefixes' */
 
-static Bool is_ignored(const char *path,          /**< dotted path of a config variable */
+static Bool is_ignored(const char *path,            /**< dotted path of a config variable */
                        const struct json_read *read /**< pointer to read tracking state */
-                      )
+                       )                            /** \return TRUE if path is ignored */
 {
-  return matches_prefixes(path,read->ignore_prefixes,read->n_ignore);
+  return read->filter!=NULL && matches_prefixes(path,read->filter->ignore_prefixes,read->filter->n_ignore);
 } /* of 'is_ignored' */
 
-static Bool is_only(const char *path,             /**< dotted path of a config variable */
-                    const struct json_read *read  /**< pointer to read tracking state */
-                   )
+static Bool is_only(const char *path,            /**< dotted path of a config variable */
+                    const struct json_read *read /**< pointer to read tracking state */
+                   )                             /** \return TRUE if path matches an only prefix */
 {
-  return matches_prefixes(path,read->only_prefixes,read->n_only);
+  return read->filter!=NULL && matches_prefixes(path,read->filter->only_prefixes,read->filter->n_only);
 } /* of 'is_only' */
 
-static void report_unread_rec(struct json_object *item,const struct json_read *read,const char *path)
+static void report_unread_rec(struct json_object *item,     /**< pointer to JSON object to check */
+                              const struct json_read *read, /**< pointer to read tracking state */
+                              const char *path              /**< dotted path of the config variable */
+                             )
 {
   struct json_object *val;
   struct json_object_iterator it,it_end;
@@ -328,7 +328,7 @@ static void report_unread_rec(struct json_object *item,const struct json_read *r
         snprintf(newpath,sizeof(newpath),"%s%s%s",path,(*path=='\0') ? "" : ".",key);
         if(is_ignored(newpath,read))
           continue;
-        selected=(read->n_only==0) || is_only(newpath,read);
+        selected=(read->filter==NULL || read->filter->n_only==0) || is_only(newpath,read);
         if(json_object_get_type(val)==json_type_null)
         {
           if(selected && !is_read_null(read,item,key))
@@ -366,25 +366,18 @@ void json_report_unread(const LPJfile *file /**< pointer to LPJfile object to ch
     report_unread_rec(file->json,file->read,"");
 } /* of 'json_report_unread' */
 
-void free_json_read(void)
+void free_json_read_filter(JSON_read_filter read_filter /**< pointer to read filter or NULL */
+                          )
 {
   int i;
-  for(i=0;i<n_ignore;i++)
+  if(read_filter!=NULL)
   {
-    free(ignore_prefixes[i]);
-    ignore_prefixes[i]=NULL;
+    for(i=0;i<read_filter->n_ignore;i++)
+      free(read_filter->ignore_prefixes[i]);
+    free(read_filter->ignore_prefixes);
+    for(i=0;i<read_filter->n_only;i++)
+      free(read_filter->only_prefixes[i]);
+    free(read_filter->only_prefixes);
+    free(read_filter);
   }
-  free(ignore_prefixes);
-  ignore_prefixes=NULL;
-  n_ignore=0;
-  size_ignore=0;
-  for(i=0;i<n_only;i++)
-  {
-    free(only_prefixes[i]);
-    only_prefixes[i]=NULL;
-  }
-  free(only_prefixes);
-  only_prefixes=NULL;
-  n_only=0;
-  size_only=0;
-} /* of 'free_json_read' */
+} /* of 'free_json_read_filter' */

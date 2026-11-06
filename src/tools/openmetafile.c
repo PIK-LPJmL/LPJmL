@@ -96,7 +96,7 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
   char *ret;
   Bool endian;
   int format;
-  lpjfile=parse_json(file,FALSE,verbosity);
+  lpjfile=parse_json(file,FALSE,NULL,verbosity);
   if(lpjfile==NULL)
     return NULL;
   if(metadata!=NULL)
