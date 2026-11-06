@@ -100,12 +100,12 @@ void update_annual_cell(Cell *cell,          /**< Pointer to cell */
 #endif
    if((year<config->firstyear && config->sdate_option<PRESCRIBED_SDATE) || config->sdate_option==NO_FIXED_SDATE)
      update_cropdates(cell->ml.cropdates,ncft);
+  if(cell->lakefrac<1 && (year>(config->firstyear-config->nspinup+1000) || config->from_restart))
+    update_wetland(cell, npft + ncft,year,config);
   natwetfrac=0;
   foreachstand(stand,s,cell->standlist)
     if(isnatural(stand))
       natwetfrac+=stand->frac;
-  if(cell->lakefrac<1 && (year>(config->firstyear-config->nspinup+1000) || config->from_restart))
-    update_wetland(cell, npft + ncft,year,config);
 
   foreachstand(stand,s,cell->standlist)
   {
