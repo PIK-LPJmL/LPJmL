@@ -20,7 +20,7 @@ of `major.minor.patch` with
 ## [Unreleased]
 
 
-## [6.2.0] - 2026-10-15
+## [6.2.0] - 2026-11-06
 
 ### Contributors
 
@@ -42,14 +42,14 @@ Instead of the flag `"others_to_crop"` the others type has to be set in the land
 "landusemap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
                 "temperate roots", "tropical roots", "oil crops sunflower",
                 "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
-                "sugarcane","annual others","grassland","biomass grass","biomass tree"],
+                "sugarcane","annual others","grassland","biomass grass","biomass tree","urban"],
 ```
 The following land use map allows 2 different type of others in the input file:
 ```java
 "landusemap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
                 "temperate roots", "tropical roots", "oil crops sunflower",
                 "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
-                "sugarcane","annual others","perennial others","grassland","biomass grass","biomass tree"],
+                "sugarcane","annual others","perennial others","grassland","biomass grass","biomass tree","urban"],
 ```
 - Landuse related input files updated for 2 cell test case.
 - Preciptitation on urban area is going directly to runoff, N deposition is leached.
