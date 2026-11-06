@@ -104,13 +104,14 @@ void update_annual_cell(Cell *cell,          /**< Pointer to cell */
   foreachstand(stand,s,cell->standlist)
     if(isnatural(stand))
       natwetfrac+=stand->frac;
+  if(cell->lakefrac<1 && (year>(config->firstyear-config->nspinup+1000) || config->from_restart))
+    update_wetland(cell, npft + ncft,year,config);
+
   foreachstand(stand,s,cell->standlist)
   {
     stand->prescribe_landcover = config->prescribe_landcover;
 
     stand->soil.mean_maxthaw=(stand->soil.mean_maxthaw-stand->soil.mean_maxthaw/CLIMBUFSIZE)+stand->soil.maxthaw_depth/CLIMBUFSIZE;
-    if(cell->lakefrac<1 && (year>(config->firstyear-config->nspinup+1000) || config->from_restart))
-      update_wetland(cell, npft + ncft,year,config);
     //getoutput(&cell->output,MAXTHAW_DEPTH,config)+=stand->soil.maxthaw_depth*stand->frac*(1.0/(1-stand->cell->lakefrac));
     if(annual_stand(stand,npft,ncft,natwetfrac,year,isdaily,intercrop,config))
     {
