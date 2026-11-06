@@ -125,7 +125,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
   isrice=ispftinstand(&stand->pftlist,config->rice_pft);
   soil_infil=param.soil_infil; /* default to draw square root for infiltration factor*/
   if(stand->type->landusetype==AGRICULTURE || stand->type->landusetype==SETASIDE_RF || stand->type->landusetype==SETASIDE_IR || stand->type->landusetype==SETASIDE_WETLAND || stand->type->landusetype==BIOMASS_GRASS ||
-     stand->type->landusetype==BIOMASS_TREE || stand->type->landusetype==GRASSLAND || stand->type->landusetype==OTHERS  ||  stand->type->landusetype==AGRICULTURE_TREE || stand->type->landusetype==AGRICULTURE_GRASS)
+     stand->type->landusetype==BIOMASS_TREE || stand->type->landusetype==GRASSLAND || stand->type->landusetype==OTHERS_ANNUAL || stand->type->landusetype==OTHERS_PERENNIAL ||  stand->type->landusetype==AGRICULTURE_TREE || stand->type->landusetype==AGRICULTURE_GRASS)
   {
     data_irrig=stand->data;
     if(config->rw_manage && !data_irrig->irrigation)

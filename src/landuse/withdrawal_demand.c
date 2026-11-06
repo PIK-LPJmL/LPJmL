@@ -55,7 +55,8 @@ void withdrawal_demand(Cell *grid,          /**< LPJ grid */
       foreachstand(stand,s,grid[cell].standlist)
         if(getlandusetype(stand)==AGRICULTURE ||
            getlandusetype(stand)==GRASSLAND ||
-           getlandusetype(stand)==OTHERS ||
+           getlandusetype(stand)==OTHERS_ANNUAL ||
+           getlandusetype(stand)==OTHERS_PERENNIAL ||
            getlandusetype(stand)==BIOMASS_GRASS ||
            getlandusetype(stand)==BIOMASS_TREE ||
            getlandusetype(stand)==AGRICULTURE_GRASS ||

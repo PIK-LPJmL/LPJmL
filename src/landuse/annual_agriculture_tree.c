@@ -68,7 +68,7 @@ Bool annual_agriculture_tree(Stand *stand,         /**< Pointer to stand */
   for(t=0;t<config->ntypes;t++)
     n_est[t]=0;
   nnat=getnnat(npft,config);
-  index=agtree(ncft,config->nwptype)+data->irrigation.pft_id-npft+config->nagtree+data->irrigation.irrigation*getnirrig(ncft,config);
+  index=agtree(ncft,config)+data->irrigation.pft_id-npft+config->nagtree+data->irrigation.irrigation*getnirrig(ncft,config);
   pft_len=getnpft(&stand->pftlist); /* get number of established PFTs */
   if(pft_len>0)
   {
@@ -244,7 +244,7 @@ Bool annual_agriculture_tree(Stand *stand,         /**< Pointer to stand */
   free(n_est);
   if(isdead)
   {
-    update_irrig(stand,agtree(ncft,config->nwptype)+data->irrigation.pft_id-npft,ncft,config);
+    update_irrig(stand,agtree(ncft,config)+data->irrigation.pft_id-npft,ncft,config);
     if(setaside(stand->cell,stand,stand->cell->ml.with_tillage,intercrop,npft,ncft,data->irrigation.irrigation,stand->soil.iswetland,year,config))
       return TRUE;
   }

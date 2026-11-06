@@ -57,11 +57,8 @@ Stocks sowing_season(Cell *cell,          /**< pointer to cell */
      findlandusetype(cell->standlist,SETASIDE_RF)!=NOT_FOUND ||
      findlandusetype(cell->standlist,SETASIDE_IR)!=NOT_FOUND ||
     findlandusetype(cell->standlist,SETASIDE_WETLAND)!=NOT_FOUND)
- {
-    if(config->others_to_crop)
-       cft_other=(fabs(cell->coord.lat)>30) ? config->cft_temp : config->cft_tropic;
-    else
-       cft_other=-1;
+  {
+    cft_other=(fabs(cell->coord.lat)>30) ? config->cft_temp : config->cft_tropic;
     for(cft=0; cft<ncft; cft++)
     {
       croppar=config->pftpar[npft+cft].data;
