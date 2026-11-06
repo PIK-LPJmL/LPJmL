@@ -62,10 +62,10 @@ int *defaultcftmap(int *size,           /**< size of CFT map array */
         fprintf(stderr,",\"%s\"",biomass_names[cft]);
       for(cft=0;cft<config->nwptype;cft++)
         fprintf(stderr,",\"%s\"",woodplantation_names[cft]);
-      if(urban)
-        fprintf(stderr,",\"%s\"",urban_name);
       for(cft=0;cft<config->nagtree;cft++)
         fprintf(stderr,",\"%s\"",config->pftpar[npft-config->nagtree+cft].name);
+      if(urban)
+        fprintf(stderr,",\"%s\"",urban_name);
       if(isfallow)
         fprintf(stderr,",\"%s\"",fallow_names[0]);
     }
