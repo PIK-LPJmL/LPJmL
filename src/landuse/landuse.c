@@ -575,7 +575,7 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
         }
       }
       else
-        count+=2*ncft;
+        count+=2*config->sdatemap_size;
     free(dates);
   }
   if(config->crop_phu_option>=PRESCRIBED_CROP_PHU)
@@ -614,7 +614,7 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
         }
       }
       else
-        count+=2*ncft;
+        count+=2*config->crop_phumap_size;
     free(data);
   } /* end crop_phu*/
   /* read landuse data */
