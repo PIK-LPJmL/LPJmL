@@ -18,22 +18,47 @@ of `major.minor.patch` with
   - Security
 
 ## [Unreleased]
+### Contributors
+
+- author: Sibyll Schaphoff (sibylls@pik-potsdam.de)
+
 
 ### Added
 
 - Integrate regression tests into the Ceedling/Unity suite in `src/test` for analytical SOM carbon and nitrogen equilibrium, rejected adaptive decomposition steps, methane reaction controls, and water-table drainage with water and nitrate accounting.
+- Add the monthly output `soilo2_layer` (mean daily soil oxygen stock per land area in each layer, with methane) and increase `NOUT` to 386. Write the existing `wd_gw` output.
+- Add `SoilC_fast` and `LitC_bg` (below-ground litter carbon) to the `globalflux` CSV output; `SoilC` is replaced by `SoilC_fast`, `SoilC_slow` is kept. The coupler payload keeps its original length (`FLUX_COUPLER_SIZE`).
 
 ### Changed
 
-- Estimate the analytical SOM nitrogen equilibrium with the same decay rate as carbon, using the measured litter and immobilized nitrogen entering each SOM layer and pool. Preserve this measurement during natural wetland transitions. Restarts now require the corresponding nitrogen input field; regenerate older restart files without it.
+- Restart files written by earlier versions cannot be read and must be regenerated. Reading stops with an error message if the following fields are missing: soil `som_n_input` (SOM nitrogen input per layer and pool), `pond_water`, `pond_green`, `pond_energy`, `pond_no3` and `pond_nh4` (rice pond state), and rice crop `isdrainage`, `hu_history`, `hu_count` and `hu_index` (irrigation cutoff and drainage state).
+- Estimate the analytical SOM nitrogen equilibrium with the same decay rate as carbon, using the measured litter and immobilized nitrogen entering each SOM layer and pool. Preserve this measurement during natural wetland transitions.
 - Account for the enthalpy of lateral inflow to wetland stands: lateral water enters as liquid at air temperature, mass-weighted with the rain and melt enthalpy. Fix the enthalpy weighting in `daily_grassland()`.
 - Limit lateral inflow into wetland stands by their capacity (saturation deficit of the root layers plus the remaining height of standing water, after the rain and melt water of the same day) and by 300 mm per day (`LATERAL_IN_MAX`). Lateral water above this leaves the cell as surface runoff to the discharge instead of remaining in the lateral buffer. Add `lateral_capacity()`.
-- Compute the lateral drainage coefficient of the perched water table as in CLM, `q_perch_max = 1e-5 m-1 * sin(slope)` (here 1e-8 mm-1), without the `maxdrain` scaling and the minimum slope. This weakens the lateral drainage of the perched water table by several orders of magnitude compared with the previous formulation; topographic runoff is unchanged.
-- Derive the layer above the water table in `infil_perc` from the layer containing it, and compare the water table with layer bounds using `epsilon` in the recharge and deepening loops. Output files of a 4500-year natural spinup at pixel 2016 are byte-identical.
+- Compute the lateral drainage coefficient of the perched water table as in CLM, `q_perch_max = 1e-5 m-1 * sin(slope)` (here 1e-8 mm-1), without the `maxdrain` scaling and the minimum slope; topographic runoff is unchanged.
+- Derive the layer above the water table in `infil_perc` from the layer containing it.
 - Apply valid analytical SOM carbon and nitrogen equilibrium targets in full, retaining existing stocks when a target cannot be calculated reliably.
-- Store rice pond water, source fractions, heat and dissolved nitrogen explicitly. Stop rice irrigation near maturity, enable normal soil drainage in that phase, drain 10% of daily pond excess above 200 mm and spill water above 500 mm. Preserve pond and crop-management state in restarts; regenerate older restarts without these fields.
+- Store rice pond water, source fractions, heat and dissolved nitrogen explicitly. Stop rice irrigation near maturity, enable normal soil drainage in that phase, drain 10% of daily pond excess above 200 mm and spill water above 500 mm.
 - Restructure `infil_perc` around daily substeps with equal infiltration pulses of at most 4 mm, replacing repeated full-day slug calculations.
 - Adapt infiltration enthalpy accounting to the POEM donor/receiver approach, preserving supplied inflow enthalpy and mixed source fractions and energy of accumulated outflux during subsequent transfers.
+- Recalculate soil hydraulic properties (`pedotransfer`) at the end of `equilsom` instead of in `update_daily_cell` before the litter update, so the equilibrated carbon stocks enter the pedotransfer functions. `equilsom` now receives the year and the configuration.
+- Re-calibrate global parameters in `par/lpjparam.cjson`: `k_mort` 0.1 to 0.2, `theta` 0.99 to 0.98, `pch4` 801 to 808.2 ppb, `veg_equil_year` 900 to 1000, `nequilsoil` 20 to 30, `equisoil_interval` 60 to 40.
+- Re-calibrate PFT parameters in `par/pft.cjson`: `MORT_MAX` 0.04 to 0.03; higher `beta_root` for tropical, temperate summergreen, temperate C3 grass, moss and rice PFTs; lower `respcoeff` for grasses and moss and higher `respcoeff` for tropical trees and tropical C4 grass; `temp_photos.high` of tropical trees 30 to 35 and `temp_photos.low` of boreal trees 15/10 to 18/14 degC; `temp_co2.low` of temperate, boreal and polar PFTs -4 to -2 degC; changed phenology, `longevity`, `sla`, `lightextcoeff` and temperature limits of Sphagnum moss.
+- Set the spinup of `lpjml_config.cjson` to fixed CO2 and CH4 at year 1700 values
+- shorten the output file names (for example `output/npp` instead of `output/mnpp`)
+- Define the aquifer capacity once as `WA_MAX` (5000 mm) in `soil.h`
+- Include the aquifer and rice pond water in the `CHECK_BALANCE` water inventory of `pedotransfer` and in the terrestrial water storage output (`tws`); `swc_vol` is no longer multiplied by the cell area. Replace `maxSOM_dens` by `MAX_SOM_C_DENSITY`.
+- Run `update_wetland` per stand before the annual stand loop.
+- Disable `ADJUST_CSHIFT` in `update_wetland`.
+- In `regrowth`, establish natural PFTs on the new stand before it is merged into the natural stand, using the annual precipitation of the cell instead of `PREC_MAX` (removed). Merge PFTs with `mix_veg_stock`, then update tree allometry and foliage cover and reduce tree and grass cover above their limits. Update the foliage cover after scaling in `deforest_for_timber`, `landexpansion` and `mixsetaside`.
+- Scale the individual density `nind` instead of the per-individual pools in `mix_veg_tree`.
+- Set the incoming biomass carbon `bm_inc.carbon` to zero in `mortality_tree`.
+- Read the sowing date and crop heat-unit data of the requested year instead of the actual year in `getlanduse`.
+- Remove the unused `landuse_year_const` entry from `lpjml_config_pnv.cjson`.
+
+### Removed
+
+- Remove the unused `ch4_ip` entry from `par/lpjparam.cjson`. Atmospheric methane initialization uses `pch4`; `ch4_ip` was not read by the model, so removing it does not affect simulation results.
 
 ### Fixed
 
@@ -44,11 +69,16 @@ of `major.minor.patch` with
 - Update wetland area during restart-based runs without repeating the initial 1000-year waiting period; retain that period for runs started without a restart.
 - Read `k_temp` from the parameter file so the configured temperature dependence of plant nitrogen demand and photosynthetic capacity is applied.
 - Keep atmospheric methane concentration and mass variables consistent by converting the current concentration to mass after the annual input update.
-- Fix accumulation of the grass nitrogen-stress factor `vscal`: count each daily contribution once, including days with sufficient nitrogen. Apply automatic fertilization only to managed vegetation.
+- Fix accumulation of the grass nitrogen-stress factor `vscal`: count each daily contribution once, including days with sufficient nitrogen. 
 - Normalize vegetation-carbon (`VEGC_AVG`) and layer-3 soil-moisture (`SWC3`) diagnostics to terrestrial area in `update_daily_cell`.
 - Integrate percolation over each substep's share of 24 hours instead of applying a full day per infiltration pulse; stop at the iteration limit and route the remaining input to surface runoff. Preserve lateral-runoff totals across substeps for nitrate transport.
 - Apply Bunsen partitioning and tortuosity to aqueous oxygen and methane diffusion, and clamp negative gas-filled pore volume before calculating effective gas storage.
 - Remove whole-column oxygen and methane diffusion barriers triggered by a single frozen, low-porosity layer; retain local pore and diffusivity controls.
+- Require non-negative nitrogen and positive carbon for the leaf N:C check in `allocation_tree` and `allocation_grass`. In `allocation_tree`, redistribute root carbon to the leaves when leaf carbon is zero (quick fix, marked in the code).
+- Move leaf nitrogen below `epsilon` to litter in `turnover_grass`.
+- Kill grass PFTs at an inundation stress of 3 or more (previously above 3).
+- Report the withdrawn groundwater in `WD_GW`: zero `dmass_gw` before the output and balance updates.
+- Treat non-finite soil water and ice as floating point exceptions in `waterbalance`.
 
 
 ## [6.1.14] - 2026-10-28
