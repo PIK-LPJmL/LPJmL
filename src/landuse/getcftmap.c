@@ -73,7 +73,7 @@ int *getcftmap(const Map *map,      /**< pointer to string array  */
         if(config->others_alias==NULL)
         {
           if(isroot(*config))
-            fprintf(stderr,"WARNING010: No alias defined for \"%s\" land-use type.\n",grassland_names[NGRASS]);
+            fprintf(stderr,"WARNING045: No alias defined for \"%s\" land-use type.\n",grassland_names[NGRASS]);
           cftmap[cft]=NOT_FOUND;
         }
         else
@@ -83,7 +83,7 @@ int *getcftmap(const Map *map,      /**< pointer to string array  */
           {
             if(isroot(*config))
               fprintf(stderr,
-                      "WARNING011: Deprecated land-use type \"%s\" in map '%s', mapped to \"%s\".\n",
+                      "WARNING046: Deprecated land-use type \"%s\" in map '%s', mapped to \"%s\".\n",
                       grassland_names[NGRASS],name,config->others_alias);
             cftmap[cft]+=ncft;
             undef[cftmap[cft]]=FALSE;
@@ -204,17 +204,6 @@ int *getcftmap(const Map *map,      /**< pointer to string array  */
             fputc(',',stderr);
           fprintf(stderr," \"%s\"",woodplantation_names[cft]);
         }
-      if(urban && undef[ncft+NGRASS+NBIOMASSTYPE+config->nwptype+config->nagtree])
-      {
-        if(first && isroot(*config))
-        {
-          fprintf(stderr,"WARNING010: Map '%s' not defined for",name);
-          first=FALSE;
-        }
-        else
-          fputc(',',stderr);
-        fprintf(stderr," \"%s\"",urban_name);
-      }
       for(cft=0;cft<config->nagtree;cft++)
         if(undef[cft+ncft+NGRASS+NBIOMASSTYPE+config->nwptype])
         {
@@ -227,6 +216,17 @@ int *getcftmap(const Map *map,      /**< pointer to string array  */
             fputc(',',stderr);
           fprintf(stderr," \"%s\"",config->pftpar[npft-config->nagtree+cft].name);
         }
+      if(urban && undef[ncft+NGRASS+NBIOMASSTYPE+config->nwptype+config->nagtree])
+      {
+        if(first && isroot(*config))
+        {
+          fprintf(stderr,"WARNING010: Map '%s' not defined for",name);
+          first=FALSE;
+        }
+        else
+          fputc(',',stderr);
+        fprintf(stderr," \"%s\"",urban_name);
+      }
     }
     if(!first)
       fprintf(stderr,", set to zero.\n");
