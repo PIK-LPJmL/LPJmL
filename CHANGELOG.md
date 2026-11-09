@@ -19,11 +19,11 @@ of `major.minor.patch` with
 
 ## [Unreleased]
 
++
 ### Contributors
 
-
 - author: Werner von Bloh (bloh@pik-potsdam.de), Stephen Wirth (stephen.wirth@pik-potsdam.de)
-- code review:
+- code review: Stephen Wirth(wirth@pik-potsda.de), Christoph Müller (cmueller@pik-potdam.de)
 
 ### Added
 
