@@ -78,7 +78,7 @@
 #define BNF_COST 6.0
 #define VPD_PARAM_TROP_EG_TREE 35.0
 #define VPD_PARAM_TROP_EG_FT_TREE 35.0
-#define VPD_PARAM_TROP_RG_TREE 5.0
+#define VPD_PARAM_TROP_RG_TREE 10.0
 #define VPD_PARAM_TEMP_TREE 35.0
 #define VPD_PARAM_BOREAL_TREE 100.0
 #define VPD_PARAM_C3_POLAR_GRASS 5.0
@@ -349,10 +349,10 @@
       "cultivation_type" : "none", /* cultivation_type */
       "nfixing" : true,           /* N fixing in Ma et al., 2022 appraoch */
       "cn" : [30.0, 55.0, 70.0, 77.0], /* curve number */
-      "beta_root" : 0.971,    /* beta_root  original 0.962*/
+      "beta_root" : 0.99,     /* beta_root  original 0.962*/
       "minwscal" : 0.35,      /* minwscal 3*/
       "gmin"  : 1.8,          /* gmin 4*/
-      "respcoeff" : 0.6,      /* respcoeff 5*/
+      "respcoeff" : 0.5,      /* respcoeff 5*/
       "nmax" : 100.0,         /* nmax 7*/
       "resist" : 0.5,         /* resist 8*/
       "longevity" : 0.5,      /* leaf longevity 10*/
