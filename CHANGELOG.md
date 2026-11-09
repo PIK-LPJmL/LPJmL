@@ -40,6 +40,10 @@ of `major.minor.patch` with
 - The carbon balance now uses GPP − RA instead of NPP. `balance.anpp`, `output->dcflux` and the local `dcflux` check use `gpp − pft->ra` in all daily stand functions.
 - The RA output now includes the BNF respiration cost (`npp_bnf`) in all NPP functions.
 
+### Removed
+
+- following version 6.1.10, unused variable `npp_nrecovery` removed from `pft` struct.
+
 ### Fixed
 
 - Duplicate entries have been removed in `pft.cjson` file.
