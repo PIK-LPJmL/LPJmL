@@ -164,8 +164,13 @@ Real daily_natural(Stand *stand,                /**< [inout] stand pointer */
       fprintf(stderr,"WARNING044: Negative water input to infiltration on day %d of year %d in cell (%s): rain=%g, melt=%g\n",
               day,year,sprintcoord(line,&stand->cell->coord),climate->prec, melt);
 #endif
-
-    runoff+=infil_perc(stand,climate->prec+melt-intercep_stand,vol_water_enth,climate->prec,&return_flow_b,npft,ncft,config);
+    if(stand->type->landusetype==URBAN)
+    {
+      runoff+=climate->prec+melt-intercep_stand;
+      runoff+=infil_perc(stand,0,0,0,&return_flow_b,npft,ncft,config);
+    }
+    else
+      runoff+=infil_perc(stand,climate->prec+melt-intercep_stand,vol_water_enth,climate->prec,&return_flow_b,npft,ncft,config);
     if (stand->type->landusetype==WETLAND)     //if stand frac is very small
     {
       runoff+= stand->cell->lateral_water/stand->frac;
@@ -232,7 +237,7 @@ Real daily_natural(Stand *stand,                /**< [inout] stand pointer */
     getoutput(output,NPP,config)+=npp*stand->frac;
     getoutput(output,GPP,config)+=gpp*stand->frac;
     getoutput(output,FAPAR,config) += pft->fapar * stand->frac * (1.0/(1-stand->cell->lakefrac-stand->cell->ml.reservoirfrac));
-    if (stand->type->landusetype == SETASIDE_RF || stand->type->landusetype == SETASIDE_IR || stand->type->landusetype == SETASIDE_WETLAND || stand->type->landusetype == OTHERS)
+    if (getlandusetype(stand) == SETASIDE_RF || getlandusetype(stand) == SETASIDE_IR || getlandusetype(stand) == SETASIDE_WETLAND)
       getoutput(output,NPP_AGR,config) += npp*stand->frac / agrfrac;
 
     getoutput(output,PHEN_TMIN,config)  += pft->fpc * pft->phen_gsi.tmin * stand->frac * (1.0/(1-stand->cell->lakefrac-stand->cell->ml.reservoirfrac));
@@ -284,9 +289,9 @@ Real daily_natural(Stand *stand,                /**< [inout] stand pointer */
 
 #ifdef DAILY_ESTABLISHMENT
   if (year==911 && day==365) /* TODO: replace the hardcoded value 911 with a more indicative flag like first_year_of_spinup */
-    flux_estab=establishmentpft(stand,config->pftpar,npft,config->ntypes,stand->cell->balance.aprec,year);
+    flux_estab=establishmentpft(stand,config->pftpar,npft,config->ntypes,stand->cell->climbuf.aprec,year);
   else if (year>911)
-    flux_estab=establishmentpft(stand,config->pftpar,npft,config->ntypes,stand->cell->balance.aprec,year);
+    flux_estab=establishmentpft(stand,config->pftpar,npft,config->ntypes,stand->cell->climbuf.aprec,year);
   getoutput(output,FLUX_ESTABC,config)+=flux_estab.carbon*stand->frac;
   getoutput(output,FLUX_ESTABN,config)+=flux_estab.nitrogen*stand->frac;
   stand->cell->balance.flux_estab.carbon+=flux_estab.carbon*stand->frac;
@@ -348,7 +353,7 @@ Real daily_natural(Stand *stand,                /**< [inout] stand pointer */
       fprintf(stderr,"=====%03d: cropfraction_rf: %g cropfraction_irr: %g grasfrac_rf: %g grasfrac_irr: %g\n",
               s+2,crop_sum_frac(stand->cell->ml.landfrac,ncft,config->nagtree,stand->cell->ml.reservoirfrac+stand->cell->lakefrac,FALSE),
               crop_sum_frac(stand->cell->ml.landfrac,ncft,config->nagtree,stand->cell->ml.reservoirfrac+stand->cell->lakefrac,TRUE),
-              stand->cell->ml.landfrac[0].grass[0]+stand->cell->ml.landfrac[0].grass[1],stand->cell->ml.landfrac[1].grass[0]+stand->cell->ml.landfrac[1].grass[1]);
+              stand->cell->ml.landfrac[0].grassland+stand->cell->ml.landfrac[0].others_perennial,stand->cell->ml.landfrac[1].grassland+stand->cell->ml.landfrac[1].others_perennial);
     fail(INVALID_NITROGEN_BALANCE_ERR,config->fail_on_balance,FALSE,NULL);
   }
 

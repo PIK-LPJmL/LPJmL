@@ -616,6 +616,7 @@ Bool fwriteoutput(Outputfile *output,  /**< output file array */
   vec=newvec(float,config->ngridcell);
   check(vec);
   writeoutputvar(LAND_AREA,1);
+  writeoutputvar(URBAN_AREA,1);
   writeoutputarray(FPC,1);
   writeoutputarray(WPC,1);
   writeoutputvar(NPP,1);
@@ -1443,6 +1444,7 @@ Bool fwriteoutput(Outputfile *output,  /**< output file array */
   writeoutputarray(CFT_CONSUMP_WATER_B,1);
   writeoutputarray(GROWING_PERIOD,1);
   writeoutputarray(PFT_MORT,1);
+  writeoutputarray(PFT_MORT_BACKGROUND,1);
   writeoutputarray(PFT_HEIGHT,1);
   writeoutputarray(PFT_PHEN,ndate1);
   writeoutputarray(FPC_BFT,1);
@@ -1763,7 +1765,7 @@ Bool fwriteoutput(Outputfile *output,  /**< output file array */
                   if(pft->par->type==TREE)
                   {
                     tree=pft->data;
-                    getoutputindex(&grid[cell].output,PFT_CSAPW,nnat+agtree(ncft,config->nwptype)+data->pft_id-npft+config->nagtree+data->irrigation*getnirrig(ncft,config),config)+=tree->ind.sapwood.carbon;
+                    getoutputindex(&grid[cell].output,PFT_CSAPW,nnat+agtree(ncft,config)+data->pft_id-npft+config->nagtree+data->irrigation*getnirrig(ncft,config),config)+=tree->ind.sapwood.carbon;
                   }
                 }
                 break;
@@ -1828,7 +1830,7 @@ Bool fwriteoutput(Outputfile *output,  /**< output file array */
                   if(pft->par->type==TREE)
                   {
                     tree=pft->data;
-                    getoutputindex(&grid[cell].output,PFT_NSAPW,nnat+agtree(ncft,config->nwptype)+data->pft_id-npft+config->nagtree+data->irrigation*getnirrig(ncft,config),config)+=tree->ind.sapwood.nitrogen;
+                    getoutputindex(&grid[cell].output,PFT_NSAPW,nnat+agtree(ncft,config)+data->pft_id-npft+config->nagtree+data->irrigation*getnirrig(ncft,config),config)+=tree->ind.sapwood.nitrogen;
                   }
                 }
                 break;
@@ -1893,7 +1895,7 @@ Bool fwriteoutput(Outputfile *output,  /**< output file array */
                   if(pft->par->type==TREE)
                   {
                     tree=pft->data;
-                    getoutputindex(&grid[cell].output,PFT_CHAWO,nnat+agtree(ncft,config->nwptype)+data->pft_id-npft+config->nagtree+data->irrigation*getnirrig(ncft,config),config)+=tree->ind.heartwood.carbon;
+                    getoutputindex(&grid[cell].output,PFT_CHAWO,nnat+agtree(ncft,config)+data->pft_id-npft+config->nagtree+data->irrigation*getnirrig(ncft,config),config)+=tree->ind.heartwood.carbon;
                   }
                 }
                 break;
@@ -1958,7 +1960,7 @@ Bool fwriteoutput(Outputfile *output,  /**< output file array */
                   if(pft->par->type==TREE)
                   {
                     tree=pft->data;
-                    getoutputindex(&grid[cell].output,PFT_NHAWO,nnat+agtree(ncft,config->nwptype)+data->pft_id-npft+config->nagtree+data->irrigation*getnirrig(ncft,config),config)+=tree->ind.heartwood.nitrogen;
+                    getoutputindex(&grid[cell].output,PFT_NHAWO,nnat+agtree(ncft,config)+data->pft_id-npft+config->nagtree+data->irrigation*getnirrig(ncft,config),config)+=tree->ind.heartwood.nitrogen;
                   }
                 }
                 break;

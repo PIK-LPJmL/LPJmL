@@ -17,7 +17,6 @@ of `major.minor.patch` with
   - Fixed
   - Security
 
-
 ## [Unreleased]
 
 - LPJmL is now also released as an apptainer container, which can be run as is without additional compilation. There are two containers build with either the Intel oneAPI or the gcc + OpenMPI build stacks.
@@ -41,6 +40,191 @@ code review: Werner von Bloh (bloh@pik-potsdam.de), Stephen Wirth (wirth@pik-pot
 - modified `Makefile` for improved parallel compilation of `all` target
 
 
+## [6.2.0] - 2026-11-06
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de), Sebastian Ostberg (ostberg@pik-potsdam.de)
+- code review: Sebastian Ostberg (ostberg@pik-potsdam.de), Sibyll Schaphoff (sibylls@pik-potsdam.de)
+
+### Added
+
+- Land-use band `"fallow"` added.
+- Warning added if title cannot be found in the global attributes of input files.
+- String `"others_alias"` added in `lpjml_config.cjson` to define alias for deprecated `"others"` land-use type.
+
+### Changed
+
+- The `others` land-use type is split into `others_annual` and `others_perennial`. The `others_annual` are represented by crop specified by `"cft_temp"` and `"cft_tropic"` in the configuration file while `others_perennial` are represented by managed grasslands. Therefore it is possible to have additional bands in the land use input file to have both land use types present.
+
+Instead of the flag `"others_to_crop"` the others type has to be set in the land use map:
+```java
+"landusemap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
+                "temperate roots", "tropical roots", "oil crops sunflower",
+                "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
+                "sugarcane","annual others","grassland","biomass grass","biomass tree","urban"],
+```
+The following land use map allows 2 different type of others in the input file:
+```java
+"landusemap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
+                "temperate roots", "tropical roots", "oil crops sunflower",
+                "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
+                "sugarcane","annual others","perennial others","grassland","biomass grass","biomass tree","urban"],
+```
+- Landuse related input files updated for 2 cell test case.
+- Preciptitation on urban area is going directly to runoff, N deposition is leached.
+- New landuse dataset includig urban, fallow, annual others and perennial others areas used.
+- Use consistent precipitation threshold `climbuf.aprec` for establishment of natural PFTs in `annual_natural.c`, `daily_natural.c` and `landusechange.c` instead of dummy `PREC_MAX` in `landusechange.c` and `balance.aprec` in `annual_natural.c` and `daily_natural.c`.
+
+### Removed
+
+- Macro `PREC_MAX` removed from `pft.h` since it is no longer used.
+
+### Fixed
+
+- Arguments to `openinputfile()` in `initproductinit.c` corrected.
+- Missing help text for `-map` option added in `cdf2clm.c`.
+- Urban land-use change handling corrected in `landusechange.c`.
+- Order of land-use band names in warnings of `defaultcftmap.c` and `getcftmap.c` now reflects the actual band layout (agriculture trees before urban).
+- Data alignment for skipped grid cells corrected in `landuse.c` for prescribed sowing dates and crop PHUs. Without this fix, data of all cells following a skipped cell were read from wrong bands.
+
+
+## [6.1.14] - 2026-10-28
+
+### Contributors
+
+- author: David Hötten (davidho@pik-potsdam.de), Sibyll Schaphoff (sibylls@pik-potsdam.de), Christoph Mueller (cmueller@pik-potdam.de)
+
+- code review: Werner von Bloh (bloh@pik-potsdam.de), Maik Billing (billing@pik-potsdam.de), Jens Heinke (heinke@pik-potsdam.de), Stephen Wirth (wirth@pik-potsdam.de)
+
+### Added
+
+- Script `benchmark/run_ilamb_default.sh` added to evaluate benchmark runs against reference data with ILAMB. By default `transient_methane_lu` is evaluated; `runs_subset=all` evaluates all common `transient_*` simulations and `single_report=true` puts them into one report. Reports are created in parallel.
+- Helper scripts added in `benchmark/ilamb_utils/`: `ilamb_report.sh` creates one ILAMB report, `convert/convert_outputs.sh` converts the outputs, found by the `"name"` field in their `*.bin.json` metadata, to NetCDF with `bin2cdf` in parallel via `srun`, `download_ilamb.sh` packs a report for downloading and viewing it locally, and `lpjml.cfg` is the ILAMB configuration. Outputs missing in a run and daily outputs are skipped; every run needs the output `terr_area`, which gives ILAMB's land fraction. Outputs that need more than a conversion are converted by the R scripts `ilamb_utils/convert/convert_<output>.R` (lpjmlkit) instead of `bin2cdf`. `ilamb_utils/README.md` explains the directory.
+- The ILAMB configuration compares LPJmL with reference data for biomass, GPP, ecosystem respiration, evapotranspiration and runoff (with relationships to temperature and precipitation), net ecosystem exchange, nitrogen fixation (Davies-Barnard), wetland methane fluxes (FLUXNET-CH4), burned area (GFED4.1s), albedo (CERESed4.2, GEWEX.SRB), land cover (tree cover by type, with shrubs counted as trees, from the ESA CCI Land Cover PFT maps; tree cover of Hansen et al. 2013), active layer thickness (CALM), permafrost extent (Brown2002, Obu2018, from the active layer thickness with the plugin `ConfPermafrostLPJmL` of the shared ILAMB install) and wheat, rice, maize and soybean yields (Monfreda et al. 2008, Cao et al. 2025; CY-Bench and FAOSTAT as yield time series per country, added to the report by `ilamb_utils/site_series.R`). The soil carbon comparison (HWSD, NCSCDv2.2) is included but commented out until the `soilc_1m` output covers the top metre (issue 442). The reference data not in ILAMB format is prepared by the scripts in `ilamb_utils/reference_data/`. `ilamb_utils/documentation.md` documents all conversions and non-standard choices with justifications and references.
+
+### Changed
+
+- Output `CH4_EMISSIONS_WET` (`ch4_emissions_wet`) is now the net CH4 flux of the wetland stand in cells with a wetland stand and of the natural stand in cells without one; before, cells without a wetland stand had 0. Changed in `plant_gas_transport.c` (plant-mediated flux and plant sink) and `update_daily_cell.c` (ebullition, diffusion and soil sink). Values are per m² of the respective stand, in g C of CH4 (g C m-2), not in CH4 mass. Purpose: comparison with the FLUXNET-CH4 wetland sites in ILAMB, some of which lie in cells without an LPJmL wetland stand.
+
+
+## [6.1.13] - 2026-10-23
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Stephen Wirth (wirth@pik-potsdam.de), Lorenz Sieben (lorenzsi@pik-potsdam.de)
+
+### Changed
+
+- Udunits calls changed to version 2 API, old version is no longer supported (issue #415).
+- Calls to udunits functions in `getvar_netcdf.c` and `input_netcdf.c` replaced by call to new function `convertunits`.
+
+### Fixed
+
+- Typecast to unsigned int added to call of `setseed()` in `newgrid.c` to avoid signed int overflow.
+- Misplaced `free(climate)` removed from `initclimate.c`.
+- Missing `break` for `PFT_AGTOP_LITTER` case added in `createpftnames.c`.
+- Missing `managepar.h` added to tar/zipfile in `Makefile`.
+- Missing `\0` string terminator for `newstr` added in `input_netcdf.c`.
+
+
+## [6.1.12] - 2026-10-16
+
+### Contributors
+
+- author: Sibyll Schaphoff (sibylls@pik-potsdam.de), Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Werner von Bloh (bloh@pik-potsdam.de), Christoph Müller (cmueller@pik-potsdam.de)
+
+### Added
+
+- Unit tests for function `getrootdist` added.
+
+### Changed
+
+- In function `getrootdist` last non-root layer has been excluded for check for freezing.
+
+### Fixed
+
+- In function `getrootdist`, rooting distribution was incorrectly rescaled if mean maximum thawing depth was within the rooting zone. This has been fixed now.
+
+
+## [6.1.11] - 2026-09-21
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de), Stephen Wirth(wirth@pik-potsdam.de)
+- code review: Stephen Wirth(wirth@pik-potsda.de), Christoph Müller (cmueller@pik-potdam.de)
+
+### Fixed
+
+- If first year in the climate data set is less than first simulation year in the lpjml configuration  the stored climate was not correctly deallocated and pointer to climate data not reset correctly. This has been fixed now.
+- Handling of large clm files (`header.nyear*header.nbands*header.nstep*header.ncell>INT_MAX`) corrected in utility `cutclm`.
+- List of files in `Makefile` corrected for `make tar` and `make zipfile`.
+
+
+## [6.1.10] - 2026-09-10
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Maik Billing (billing@pik-potsdam.de), Sibyll Schaphoff (sibylls@pik-potsdam.de)
+
+### Added
+
+- Flag `"fix_ch4"` and `"fix_ch4_year"` added to specify whether atmospheric CH4 should be fixed for a specified year.
+- Operator `short` added to utility `mathclm` to convert data to short.
+- Option `-map` added to utility `mathclm` to set name of map read from metafile.
+
+### Removed
+
+- Untested compilation flag `-DNRECOVERY_COST` and corresponding code removed.
+- Parameter `"fnpp_nrecovery"` removed from `pft.cjson`.
+- Unused file `readco2.c` removed.
+
+
+## [6.1.9] - 2026-09-01
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de)
+- reviewer: Christoph Müller (cmueller@pik-potdam.de), Sibyll Schaphoff (sibylls@pik-potsdam.de)
+
+### Fixed
+
+- bug fixed that was introduced in 6.1.8 to avoid `signed int overflow` in `src/lpj/newgrid.c` but which caused non-reproducibility as `config->ngridcell` is dependent of the number of tasks
+
+
+## [6.1.8] - 2026-09-01
+
+### Contributors
+
+- author: Stephen Wirth (wirth@pik-potsdam.de), Christoph Müller (cmueller@pik-potsdam.de)
+- code review: Sibyll Schaphoff (sibylls@pik-potsdam.de), Stephen Wirth (wirth@pik-potsdam.de)
+
+### Added
+
+- new output `PFT_MORT_BACKGROUND`
+
+### Changed
+
+- updated `mort_max` to 0.04 and `k_mort` to 0.1 in response to bug fixes in tree mortality (see below `Fixed`)
+- reduced standard png resolution in `benchmark/benchmark_default.R` to 250 dpi to reduce file size of benchmark PDF
+
+### Removed
+
+- benchmark settings for `burnt area` now treated explicitly in `lpjmlstats` and setting specification in `benchmark/benchmark_utils.R` is no longer needed
+
+### Fixed
+
+- `nuptake` for crops and trees correctly capped at remaining demand in `src/crop/nuptake_crop.c` and `src/tree/nuptake_tree.c`
+- avoided unwanted negative `nuptake` in `src/crop/nuptake_crop.c`, `src/grass/nuptake_grass.c`, and `src/tree/nuptake_tree.c`
+- root respiration considered in NPP computation for crops in `src/crop/npp_crop.c`
+- mortality no longer at `max_mort` in `src/tree/mortality_tree.c` by no longer setting `bm_inc = 0.0` in `src/tree/allocation_tree.c` (issue #428)
+- no subnormal allocation in `src/tree/allocation_tree.c` by avoiding negative `lmtorm` by controlling for negative `ndemand_leaf` in `src/crop/nuptake_crop.c`, `src/grass/nuptake_grass.c`, and `src/tree/nuptake_tree.c`
+- avoided `signed int overflow` in `src/lpj/newgrid.c` in `setseed()` function call, error proofing against high spatial resolution
+
+
 ## [6.1.7] - 2026-08-13
 
 ### Contributors
@@ -51,8 +235,6 @@ code review: Werner von Bloh (bloh@pik-potsdam.de), Stephen Wirth (wirth@pik-pot
 ### Added
 
 - Check and warning message for left-over `kill_stand` added at end of `landusechange()`
-
-### Changed
 
 ### Removed
 

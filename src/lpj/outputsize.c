@@ -57,7 +57,7 @@ int outputsize(int index,     /**< output index */
       return getnnat(npft,config)+1;
     case PFT_AGTOP_LITTERC:
       return npft+ncft;
-    case PFT_MORT: case NV_LAI: case PFT_HEIGHT: case GSI_DIFF: case PFT_PHEN:
+    case PFT_MORT: case PFT_MORT_BACKGROUND: case NV_LAI: case PFT_HEIGHT: case GSI_DIFF: case PFT_PHEN:
       return getnnat(npft,config);
     case SOILTEMP: case SWC: case PERC: case WHC_NAT: case WHC_GRASS: case WHC_AGR:
     case KS_NAT: case KS_GRASS: case KS_AGR:
@@ -70,7 +70,7 @@ int outputsize(int index,     /**< output index */
     case GROWING_PERIOD2:case CFT_TEMP2:case CFT_PREC2:
     case CFT_SRAD2: case CFT_ABOVEGBMC2: case CFT_ABOVEGBMN2:
     case CFT_PET: case CFT_PET2:
-      return (ncft+NGRASS)*2;
+      return getncrop(ncft)*2;
     case FPC_BFT:
       return (config->nbiomass+config->ngrass*2)*2;
     case WFT_VEGC:

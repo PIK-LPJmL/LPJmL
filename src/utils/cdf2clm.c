@@ -405,6 +405,7 @@ int main(int argc,char **argv)
 #endif
                "-var name     variable name in NetCDF file\n"
                "-time name    name of time in NetCDF file, default is 'time' or 'TIME'\n"
+               "-map name     name of map in NetCDF metafile, default is \"" BAND_NAMES "\"\n"
                "-id string    LPJ header string in clm file\n"
                "-version v    version of clm header, default is %d\n"
                "-int          write int values in clm file, default is short\n"

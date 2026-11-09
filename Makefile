@@ -26,7 +26,7 @@ HDRS	= $(INC)/buffer.h $(INC)/cell.h $(INC)/climate.h $(INC)/conf.h\
           $(INC)/config.h $(INC)/coord.h $(INC)/crop.h $(INC)/cropdates.h\
           $(INC)/date.h $(INC)/discharge.h $(INC)/param.h $(INC)/input.h\
           $(INC)/errmsg.h $(INC)/grass.h $(INC)/header.h $(INC)/landuse.h\
-          $(INC)/list.h $(INC)/lpj.h $(INC)/manage.h $(INC)/managepar.h\
+          $(INC)/list.h $(INC)/lpj.h $(INC)/manage.h\
           $(INC)/numeric.h $(INC)/tree.h $(INC)/image.h $(INC)/biomes.h\
           $(INC)/output.h $(INC)/pft.h $(INC)/pftlist.h $(INC)/pftpar.h\
           $(INC)/soil.h $(INC)/soilpar.h $(INC)/stand.h $(INC)/swap.h\
@@ -37,7 +37,7 @@ HDRS	= $(INC)/buffer.h $(INC)/cell.h $(INC)/climate.h $(INC)/conf.h\
           $(INC)/biomass_grass.h $(INC)/cdf.h $(INC)/outfile.h $(INC)/cpl.h\
           $(INC)/wetland.h  $(INC)/hydrotope.h $(INC)/icefrac.h\
           $(INC)/agriculture_tree.h $(INC)/agriculture_grass.h $(INC)/coupler.h\
-          $(INC)/couplerpar.h $(INC)/urban.h\
+          $(INC)/couplerpar.h $(INC)/urban.h $(INC)/managepar.h\
           $(INC)/bstruct.h $(INC)/hash.h $(INC)/bstruct_intern.h\
           $(INC)/timing.h
 
@@ -49,11 +49,11 @@ SCRIPTS	= configure.bat configure.sh bin/allbin2cdf bin/cdf2reservoir\
           bin/output_bsq bin/lpjrun bin/backtrace bin/filetypes.vim\
           bin/regridlpj bin/lpjsubmit_hpc
 
-FILES	= Makefile config/* README AUTHORS INSTALL VERSION LICENSE STYLESHEET.md\
-          REFERENCES COPYRIGHT CHANGELOG.md CITATION.cff .zenodo.json\
+FILES	= Makefile config/* README.md AUTHORS.md INSTALL.md VERSION LICENSES STYLESHEET.md\
+          REFERENCES COPYRIGHT CHANGELOG.md CITATION.cff .zenodo.json LICENSE.md\
           $(JSON) $(DATA) $(HDRS) $(SCRIPTS)\
           src/Makefile src/*.c src/climate/Makefile src/climate/*.c\
-          man/man1/*.1 man/man3/*.3 man/man5/*.5 man/whatis\
+          man/man1/*.1 man/man3/*.3 man/man5/*.5 man/whatis man/logo.png\
           man/man1/Makefile man/man3/Makefile man/man5/Makefile man/Makefile\
           src/crop/*.c src/crop/Makefile src/grass/*.c src/grass/Makefile\
           src/image/Makefile src/image/*.c\

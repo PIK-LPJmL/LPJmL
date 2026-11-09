@@ -74,7 +74,7 @@ Bool annual_natural(Stand *stand,         /**< Pointer to stand */
              pft->bm_inc.carbon,vegc_sum(pft),soilcarbon(&stand->soil));
 #endif
 
-      if(annualpft(stand,pft,fpc_inc+p,isdaily,config))
+      if(annualpft(stand,pft,fpc_inc+p,natfrac,isdaily,config))
       {
         /* PFT killed, delete from list of established PFTs */
         fpc_inc[p]=fpc_inc[getnpft(&stand->pftlist)-1];
@@ -144,7 +144,7 @@ Bool annual_natural(Stand *stand,         /**< Pointer to stand */
 #ifndef DAILY_ESTABLISHMENT
   if(!stand->cell->is_glaciated)
   {
-    flux_estab=establishmentpft(stand,npft,stand->cell->balance.aprec,year,config);
+    flux_estab=establishmentpft(stand,npft,stand->cell->climbuf.aprec,year,config);
     getoutput(&stand->cell->output,FLUX_ESTABC,config)+=flux_estab.carbon*stand->frac;
     getoutput(&stand->cell->output,FLUX_ESTABN,config)+=flux_estab.nitrogen*stand->frac;
     if(isnatural(stand))

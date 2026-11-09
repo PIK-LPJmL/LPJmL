@@ -18,6 +18,8 @@
 
 Bool readtracegas(Tracedata *trace,         /**< pointer to trace gas data */
                   const Filename *filename, /**< file name */
+                  Bool fix,                 /**< fix tracegas after specified year (TRUE/FALSE) */
+                  int fix_year,             /**< year tracegas be fixed */
                   Config *config            /**< LPJmL configuration */
                  )                          /** \return TRUE on error */
 {
@@ -111,7 +113,7 @@ Bool readtracegas(Tracedata *trace,         /**< pointer to trace gas data */
       yr_old=yr;
     }
     fclose(file);
-    if(config->fix_co2 && trace->firstyear+trace->nyear-1<min(config->lastyear,config->fix_co2_year))
+    if(fix && trace->firstyear+trace->nyear-1<min(config->lastyear,fix_year))
     {
       if(config->firstyear>trace->firstyear+trace->nyear-1)
       {
@@ -122,12 +124,12 @@ Bool readtracegas(Tracedata *trace,         /**< pointer to trace gas data */
       }
       if(verbose)
         fprintf(stderr,"ERROR260: Last year=%d in tracegas data '%s' less than tracegas fix year %d, last year set to %d.\n",
-                trace->firstyear+trace->nyear-1,filename->name,min(config->lastyear,config->fix_co2_year),trace->firstyear+trace->nyear-1);
+                trace->firstyear+trace->nyear-1,filename->name,min(config->lastyear,fix_year),trace->firstyear+trace->nyear-1);
       if(config->pedantic)
         return TRUE;
       config->lastyear=trace->firstyear+trace->nyear-1;
     }
-    if(!config->fix_co2 && trace->firstyear+trace->nyear-1<config->lastyear)
+    if(!fix && trace->firstyear+trace->nyear-1<config->lastyear)
     {
       if(config->firstyear>trace->firstyear+trace->nyear-1)
       {

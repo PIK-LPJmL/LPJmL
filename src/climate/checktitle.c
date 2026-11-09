@@ -44,6 +44,10 @@ Bool checktitle(const Attr *attrs,    /**< pointer to array of attributes or NUL
         free(mytitle);
       }
     }
+    else if(isout)
+      fprintf(stderr,"WARNING043: No title attribute found for checking in '%s'.\n",filename);
   }
+  else if(isout)
+      fprintf(stderr,"WARNING043: No attributes found for checking title in '%s'.\n",filename);
   return rc;
 } /* of 'checktitle' */

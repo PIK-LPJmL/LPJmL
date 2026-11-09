@@ -48,7 +48,7 @@ Real nuptake_crop(Pft *pft,             /**< pointer to PFT data */
   getrootdist(rootdist_n,pft->par->rootdist,soil->mean_maxthaw);
   nnat=getnnat(npft,config);
   nirrig=getnirrig(ncft,config);
-  index=(pft->stand->type->landusetype==AGRICULTURE) ? pft->par->id-npft : rothers(ncft);
+  index=(pft->stand->type->landusetype==AGRICULTURE) ? pft->par->id-npft : rothers_annual(ncft);
 
   crop=pft->data;
   data=pft->stand->data;
@@ -102,8 +102,8 @@ Real nuptake_crop(Pft *pft,             /**< pointer to PFT data */
       n_uptake=0;
     else
     {
-      if(n_uptake>*n_plant_demand-pft->bm_inc.nitrogen)
-        n_uptake=*n_plant_demand-pft->bm_inc.nitrogen;
+      if(nupsum>*n_plant_demand-pft->bm_inc.nitrogen)
+        n_uptake=max(0.0,*n_plant_demand-pft->bm_inc.nitrogen);
       else
         n_uptake=nupsum;
       pft->bm_inc.nitrogen+=n_uptake;
@@ -116,7 +116,7 @@ Real nuptake_crop(Pft *pft,             /**< pointer to PFT data */
           fail(NEGATIVE_SOIL_NO3_ERR,TRUE,TRUE,"Cell (%s) NO3=%g<0 in layer %d, NO3_up=%g, nuptake=%g, nupsum=%g",
                sprintcoord(line,&pft->stand->cell->coord),soil->NO3[l],l,NO3_up[l],n_uptake,nupsum);
         if (soil->NH4[l]<-epsilon)
-          fail(NEGATIVE_SOIL_NO3_ERR,TRUE,TRUE,"Cell (%s) NH4=%g<0 in layer %d, NH4_up=%g, nuptake=%g, nupsum=%g",
+          fail(NEGATIVE_SOIL_NH4_ERR,TRUE,TRUE,"Cell (%s) NH4=%g<0 in layer %d, NH4_up=%g, nuptake=%g, nupsum=%g",
                sprintcoord(line,&pft->stand->cell->coord),soil->NH4[l],l,NH4_up[l],n_uptake,nupsum);
 #endif
       }
@@ -182,7 +182,7 @@ Real nuptake_crop(Pft *pft,             /**< pointer to PFT data */
         if(crop->ind.leaf.carbon==0)
           *ndemand_leaf=0;
         else
-          *ndemand_leaf=(crop->ind.leaf.carbon*pft->nind)*(crop->ind.leaf.nitrogen)/(crop->ind.leaf.carbon);
+          *ndemand_leaf=max(0.0,(crop->ind.leaf.carbon*pft->nind)*(crop->ind.leaf.nitrogen)/(crop->ind.leaf.carbon));
         if(ndemand_leaf_opt<epsilon)
           pft->vscal=1;
         else

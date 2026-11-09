@@ -151,7 +151,7 @@ Real daily_agriculture_tree(Stand *stand,                /**< stand pointer */
      so that the first element in ag_tree fertilizer vector (indexed as 0)
      is read for the first ag_tree in pftpar list */
   nnat=getnnat(npft,config);
-  index=agtree(ncft,config->nwptype)+data->irrigation.pft_id-npft+config->nagtree+data->irrigation.irrigation*getnirrig(ncft,config);
+  index=agtree(ncft,config)+data->irrigation.pft_id-npft+config->nagtree+data->irrigation.irrigation*getnirrig(ncft,config);
 
   /* Apply fertilizers */
   fertilize_tree(stand,
@@ -400,7 +400,7 @@ Real daily_agriculture_tree(Stand *stand,                /**< stand pointer */
       stand->cell->balance.biomass_yield.carbon+=yield.carbon*stand->frac;
       stand->cell->balance.biomass_yield.nitrogen+=yield.nitrogen*stand->frac;
       stand->cell->output.dcflux+=yield.carbon*stand->frac;
-      annual_tree(stand,pft,&fpc_inc,climate->isdailytemp,config);
+      annual_tree(stand,pft,&fpc_inc,stand->frac,climate->isdailytemp,config);
       getoutputindex(&stand->cell->output,PFT_VEGC,nnat+index,config)+=vegc_sum(pft);
       getoutputindex(&stand->cell->output,PFT_VEGN,nnat+index,config)+=vegn_sum(pft)+pft->bm_inc.nitrogen;
       getoutputindex(&stand->cell->output,PFT_CROOT,nnat+index,config)+=tree->ind.root.carbon;
@@ -417,7 +417,7 @@ Real daily_agriculture_tree(Stand *stand,                /**< stand pointer */
     }
     else
       fprintf(stderr,"ERROR124: Cotton PFT not found in cell %s.\n",sprintcoord(line,&stand->cell->coord));
-    update_irrig(stand,agtree(ncft,config->nwptype)+data->irrigation.pft_id-npft,ncft,config);
+    update_irrig(stand,agtree(ncft,config)+data->irrigation.pft_id-npft,ncft,config);
   }
   if(data->irrigation.irrigation && stand->pftlist.n>0) /*second element to avoid irrigation on just harvested fields */
     calc_nir(stand,&data->irrigation,gp_stand,wet,eeq,config);

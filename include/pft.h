@@ -22,7 +22,6 @@
 /* Definition of constants */
 
 #define NO_WDF -9
-#define PREC_MAX 1e38
 #define LAMBDA_OPT 0.8  /* optimal Ci/Ca ratio */
 #define NHSG 4 /* number of hydrological soil groups */
 #define CCpDM 0.4763 /*leaf carbon content per dry mass  Kattge et al. 2011*/
@@ -177,7 +176,6 @@ typedef struct Pft
     Real nfixpot;               /**< maximum N fixation potential (gN/m2/day) */
     Real maxbnfcost;            /**< maximum cost for N fixation (gC/m2/day) */
     Real bnf_cost;              /**< cost for N fixation (gC/gN) */
-    Real fnpp_nrecovery;         /**< NPP fraction for N recovery from leaf turnover (-) */
     Real windspeed;             /**< windspeed dampening */
     Real roughness;             /**< roughness length */
     Real inun_thres;            /**< inund_height: max WTP tolerated [m]*/
@@ -225,7 +223,7 @@ typedef struct Pft
     void (*turnover_daily)(Litter *,struct Pft *,Real,int,Bool,const Config *);
     Stocks (*livefuel_consumption)(Litter *,struct Pft *,const Fuel *,
                                    Livefuel *,Bool *,Real,Real,const Config *);
-    Bool (*annual)(Stand *,struct Pft *,Real *,Bool,const Config *);
+    Bool (*annual)(Stand *,struct Pft *,Real *,Real,Bool,const Config *);
     Real (*nuptake)(struct Pft *,Real *,Real *,int,int,const Config *);
     Real (*ndemand)(const struct Pft *,Real *,Real,Real);
     Real (*vmaxlimit)(const struct Pft *,Real);
@@ -364,14 +362,10 @@ extern Stocks timber_harvest(Pft *,Soil *,Poolpar,Real,Real,Real *,Stocks *,cons
 #define reduce(litter,pft,fpc,config) pft->par->reduce(litter,pft,fpc,config)
 #define wdf(pft,demand,supply) pft->par->wdf(pft,demand,supply)
 #define establishment(pft,fpc_total,fpc,n_est) pft->par->establishment(pft,fpc_total,fpc,n_est)
-#define annualpft(stand,pft,fpc_inc,isdaily,config) pft->par->annual(stand,pft,fpc_inc,isdaily,config)
+#define annualpft(stand,pft,fpc_inc,natfrac,isdaily,config) pft->par->annual(stand,pft,fpc_inc,natfrac,isdaily,config)
 #define albedo_pft(pft,snowheight,snowfraction) pft->par->albedo_pft(pft,snowheight,snowfraction)
 #define nuptake(pft,n_plant_demand,ndemand_leaf,npft,ncft,config) pft->par->nuptake(pft,n_plant_demand,ndemand_leaf,npft,ncft,config)
 #define ndemand(pft,nleaf,vcmax,temp) pft->par->ndemand(pft,nleaf,vcmax,temp)
 #define vmaxlimit(pft,temp) pft->par->vmaxlimit(pft,temp)
-
-#ifdef NRECOVERY_COST
-#define nrecover_price(leafN,leafC,sla) (0.01/((leafN)/((leafC) * (sla))))
-#endif
 
 #endif
