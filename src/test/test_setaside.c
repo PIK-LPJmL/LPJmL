@@ -12,6 +12,8 @@
 #include "unity.h" 
 /* modules under test */
 #include "setaside.h"
+#include "fpc_grass.h"
+#include "lai_grass.h"
 #include "compute_mean_layer_temps_from_enth.h"
 #include "calc_soil_thermal_props.h"
 /* lpjml modules mocked */
