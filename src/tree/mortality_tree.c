@@ -75,10 +75,11 @@ Bool mortality_tree(Litter *litter,   /**< Litter                              *
 
     mort+=mort_max*max(0,(1-pow(inun_mort,pft->inun_stress)));
     nind_kill=(mort>1) ? pft->nind : pft->nind*mort;
+    /* bm_inc.carbon was already allocated to the tissue pools, so it must not enter the litter */
+    pft->bm_inc.carbon=0;
     litter_update_tree(litter,pft,nind_kill,config);
     if(pft->nind>0)
       pft->bm_inc.nitrogen*=(pft->nind-nind_kill)/pft->nind;
-    pft->bm_inc.carbon=0;
     pft->nind-=nind_kill;
     fpc_tree(pft);
     if(isnatural(pft->stand))
