@@ -25,8 +25,9 @@ void initirrigsystem(Irrig_system *irrig_system, /**< pointer to irrigation syst
   int j;
   for(j=0;j<ncft;j++)
     irrig_system->crop[j]=irrig;
-  for(j=0;j<NGRASS;j++)
-    irrig_system->grass[j]=irrig;
+  irrig_system->grassland=irrig;
+  irrig_system->others_annual=irrig;
+  irrig_system->others_perennial=irrig;
   for(j=0;j<nagtree;j++)
     irrig_system->ag_tree[j]=irrig;
   irrig_system->biomass_grass=irrig_system->biomass_tree=irrig;

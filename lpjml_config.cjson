@@ -2,7 +2,7 @@
 /**                                                                                \n**/
 /**           l  p  j  m  l  _  c  o  n  f  i  g  .  c  j  s  o  n                 \n**/
 /**                                                                                \n**/
-/** Default configuration file for LPJmL C Version 6.1.14                          \n**/
+/** Default configuration file for LPJmL C Version 6.2.0                           \n**/
 /**                                                                                \n**/
 /** Configuration file is divided into five sections:                              \n**/
 /**                                                                                \n**/
@@ -43,7 +43,7 @@
   "coupled_host" : "localhost", /* host where the coupled model is running */
   "coupled_port" : 2224,    /* port for socket communication */
   "start_coupling": null,   /* Start year of model coupling: null (start_coupling is set to firstyear if coupled_model != null), int (start year of coupling) */
-  "version"  : "6.1",       /* LPJmL version expected */
+  "version"  : "6.2",       /* LPJmL version expected */
   "global_attrs" : {"institution" : "Potsdam Institute for Climate Impact Research",
                     "contact" : "", /* name and email address */
                     "comment" : ""  /* additional comments */
@@ -134,10 +134,10 @@
   "fertilizer_input" : "yes",           /* fertilizer input setting, options: "no" (crops only depend on N in soils and from deposition), "yes", "auto" (applies exact N demand required by managed vegetation directly to plants - removes any N stress) */
   "manure_input" : true,                /* enable manure input */
   "fix_fertilization" : false,          /* fertilizer and manure input setting, options: "false" (prescribed time/cell/cft specific input), "true" (global constant rates from lpjmlparam.cjson) */
-  "others_to_crop" : true,              /* true: cultivate others as a separate stand of cft according to setting "cft_temp"/"cft_trop"; false: simulate others as grassland with setting "grazing_others" */
-  "cft_temp" : "temperate cereals",     /* cft name (see pft.cjson) to simulate others in temperate regions (abs(lat)>30 deg), if others_to_crop is true  */
-  "cft_tropic" : "maize",               /* cft name (see pft.cjson) to simulate others in tropical regions (abs(lat)<30 deg), if others_to_crop is true  */
-  "grazing_others" : "default",         /* default grazing type for others, options : "default", "mowing", "ext", "int", "livestock", "none" */
+  "others_alias" : "annual others",     /* alias for deprecated "others" land-use type */
+  "cft_temp" : "temperate cereals",     /* cft name (see pft.cjson) used in annual others in temperate regions (abs(lat)>30 deg) */
+  "cft_tropic" : "maize",               /* cft name (see pft.cjson) used in annual others in tropical regions (abs(lat)<30 deg) */
+  "grazing_others" : "default",         /* default grazing type for perennial others, options : "default", "mowing", "ext", "int", "livestock", "none" */
   "grazing" : "livestock",              /* default grazing type, options : "default", "mowing", "ext", "int", "livestock", "none" */
   "grassonly" : false,                  /* set all cropland including others to zero but keep managed grasslands */
   "luc_timber" : true,                  /* true: extract timber carbon (timber_harvest output) if natural vegetation is cleared for managed land, false: carbon is put in litter */
@@ -208,19 +208,22 @@
   "landusemap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
                   "temperate roots", "tropical roots", "oil crops sunflower",
                   "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
-                  "sugarcane","others","grassland","biomass grass","biomass tree"],
+                  "sugarcane","annual others","perennial others","grassland",
+                  "biomass grass","biomass tree","fallow","urban"],
 
   /* the following array describes the order of the bands in the fertilizer file */
   "fertilizermap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
-                    "temperate roots", "tropical roots", "oil crops sunflower",
-                    "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
-                    "sugarcane","others","grassland","biomass grass","biomass tree"],
+                     "temperate roots", "tropical roots", "oil crops sunflower",
+                     "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
+                     "sugarcane","annual others","perennial others","grassland",
+                     "biomass grass","biomass tree"],
 
   /* the following array describes the order of the bands in the manure file */
   "manuremap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
                  "temperate roots", "tropical roots", "oil crops sunflower",
                  "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
-                 "sugarcane","others","grassland","biomass grass","biomass tree"],
+                 "sugarcane","annual others","perennial others","grassland",
+                 "biomass grass","biomass tree"],
 
   "sdatemap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
                 "temperate roots", "tropical roots", "oil crops sunflower",
@@ -230,7 +233,8 @@
   "residuemap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
                   "temperate roots", "tropical roots", "oil crops sunflower",
                   "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
-                  "sugarcane"],
+                  "sugarcane","annual others","perennial others","grassland",
+                  "biomass grass","biomass tree","fallow"],
 
   "cropphumap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
                   "temperate roots", "tropical roots", "oil crops sunflower",
@@ -316,6 +320,7 @@ ID                               Fmt                        filename
     { "id" : "terr_area",        "file" : { "name" : "output/terr_area" }},
     { "id" : "land_area",        "file" : { "name" : "output/land_area" }},
     { "id" : "lake_area",        "file" : { "name" : "output/lake_area" }},
+    { "id" : "urban_area",       "file" : { "name" : "output/urban_area" }},
     { "id" : "fpc",              "file" : { "name" : "output/fpc"}},
     { "id" : "wpc",              "file" : { "name" : "output/wpc"}},
     { "id" : "albedo",           "file" : { "name" : "output/malbedo"}},

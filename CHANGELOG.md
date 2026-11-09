@@ -50,6 +50,55 @@ of `major.minor.patch` with
 - `lpjfiles` no longer lists the human ignition input file if `ispopulation` is not enabled causing a SEGV.
 
 
+## [6.2.0] - 2026-11-06
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de), Sebastian Ostberg (ostberg@pik-potsdam.de)
+- code review: Sebastian Ostberg (ostberg@pik-potsdam.de), Sibyll Schaphoff (sibylls@pik-potsdam.de)
+
+### Added
+
+- Land-use band `"fallow"` added.
+- Warning added if title cannot be found in the global attributes of input files.
+- String `"others_alias"` added in `lpjml_config.cjson` to define alias for deprecated `"others"` land-use type.
+
+### Changed
+
+- The `others` land-use type is split into `others_annual` and `others_perennial`. The `others_annual` are represented by crop specified by `"cft_temp"` and `"cft_tropic"` in the configuration file while `others_perennial` are represented by managed grasslands. Therefore it is possible to have additional bands in the land use input file to have both land use types present.
+
+Instead of the flag `"others_to_crop"` the others type has to be set in the land use map:
+```java
+"landusemap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
+                "temperate roots", "tropical roots", "oil crops sunflower",
+                "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
+                "sugarcane","annual others","grassland","biomass grass","biomass tree","urban"],
+```
+The following land use map allows 2 different type of others in the input file:
+```java
+"landusemap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
+                "temperate roots", "tropical roots", "oil crops sunflower",
+                "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
+                "sugarcane","annual others","perennial others","grassland","biomass grass","biomass tree","urban"],
+```
+- Landuse related input files updated for 2 cell test case.
+- Preciptitation on urban area is going directly to runoff, N deposition is leached.
+- New landuse dataset includig urban, fallow, annual others and perennial others areas used.
+- Use consistent precipitation threshold `climbuf.aprec` for establishment of natural PFTs in `annual_natural.c`, `daily_natural.c` and `landusechange.c` instead of dummy `PREC_MAX` in `landusechange.c` and `balance.aprec` in `annual_natural.c` and `daily_natural.c`.
+
+### Removed
+
+- Macro `PREC_MAX` removed from `pft.h` since it is no longer used.
+
+### Fixed
+
+- Arguments to `openinputfile()` in `initproductinit.c` corrected.
+- Missing help text for `-map` option added in `cdf2clm.c`.
+- Urban land-use change handling corrected in `landusechange.c`.
+- Order of land-use band names in warnings of `defaultcftmap.c` and `getcftmap.c` now reflects the actual band layout (agriculture trees before urban).
+- Data alignment for skipped grid cells corrected in `landuse.c` for prescribed sowing dates and crop PHUs. Without this fix, data of all cells following a skipped cell were read from wrong bands.
+
+
 ## [6.1.14] - 2026-10-28
 
 ### Contributors

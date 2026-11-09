@@ -322,7 +322,7 @@ static int checkdatafile(const Config *config,const Filename *filename,char *nam
   return 0;
 } /* of 'checkdatafile' */
 
-static int checklandusefile(Config *config,const Filename *filename,const char *name,Bool cftonly,Bool urban,Bool check_title,Bool check_basetemp,int **cftmap,int *cftmapsize,const char *unit,int npft,int ncft)
+static int checklandusefile(Config *config,const Filename *filename,const char *name,Bool cftonly,Bool isfallow,Bool urban,Bool check_title,Bool check_basetemp,int **cftmap,int *cftmapsize,const char *unit,int npft,int ncft)
 {
   FILE *file;
   Header header;
@@ -351,9 +351,9 @@ static int checklandusefile(Config *config,const Filename *filename,const char *
     if(checktitle(metadata.attrs,metadata.n_attr,filename->name,&config->landuse,TRUE) && config->pedantic)
       rc=1;
   }
-  getmap(metadata.map,filename->name,name,cftonly,urban,cftmap,cftmapsize,npft,ncft,config);
+  getmap(metadata.map,filename->name,name,cftonly,isfallow,urban,cftmap,cftmapsize,npft,ncft,config);
   if(*cftmap==NULL)
-    *cftmap=defaultcftmap(cftmapsize,name,cftonly,urban,npft,ncft,config);
+    *cftmap=defaultcftmap(cftmapsize,name,cftonly,isfallow,urban,npft,ncft,config);
   if(check_basetemp)
   {
     if(filename->fmt==META || filename->fmt==CDF)
@@ -742,14 +742,14 @@ Bool filesexist(Config *config, /**< LPJmL configuration */
     bad+=checklandcover(config->npft[GRASS]+config->npft[TREE],config);
   if(config->withlanduse!=NO_LANDUSE)
   {
-    if(checklandusefile(config,&config->landuse_filename,"landusemap",FALSE,TRUE,TRUE,FALSE,
+    if(checklandusefile(config,&config->landuse_filename,"landusemap",FALSE,TRUE,TRUE,TRUE,FALSE,
                           &config->landusemap,&config->landusemap_size,"1",config->npft[GRASS]+config->npft[TREE],config->npft[CROP]))
       bad++;
     else
       bad+=checklanduse(config);
     if(config->sdate_option>=PRESCRIBED_SDATE)
     {
-      if(checklandusefile(config,&config->sdate_filename,"sdatemap",TRUE,FALSE,FALSE,FALSE,
+      if(checklandusefile(config,&config->sdate_filename,"sdatemap",TRUE,FALSE,FALSE,FALSE,FALSE,
                           &config->sdatemap,&config->sdatemap_size,NULL,config->npft[GRASS]+config->npft[TREE],config->npft[CROP]))
         bad++;
       else
@@ -764,7 +764,7 @@ Bool filesexist(Config *config, /**< LPJmL configuration */
     }
     if(config->crop_phu_option>=PRESCRIBED_CROP_PHU)
     {
-      if(checklandusefile(config,&config->crop_phu_filename,"crop_phumap",TRUE,FALSE,FALSE,TRUE,
+      if(checklandusefile(config,&config->crop_phu_filename,"crop_phumap",TRUE,FALSE,FALSE,FALSE,TRUE,
                           &config->crop_phumap,&config->crop_phumap_size,NULL,config->npft[GRASS]+config->npft[TREE],config->npft[CROP]))
         bad++;
       else if(checkdatafile(config,&config->crop_phu_filename,"crop phu",NULL,LPJ_SHORT,2*config->crop_phumap_size,TRUE))
@@ -788,7 +788,7 @@ Bool filesexist(Config *config, /**< LPJmL configuration */
     }
     if(config->fertilizer_input==FERTILIZER &&!config->fix_fertilization)
     {
-      if(checklandusefile(config,&config->fertilizer_nr_filename,"fertilizermap",FALSE,FALSE,TRUE,FALSE,
+      if(checklandusefile(config,&config->fertilizer_nr_filename,"fertilizermap",FALSE,FALSE,FALSE,TRUE,FALSE,
                           &config->fertilizermap,&config->fertilizermap_size,"g/m2",config->npft[GRASS]+config->npft[TREE],config->npft[CROP]))
        bad++;
       else
@@ -796,7 +796,7 @@ Bool filesexist(Config *config, /**< LPJmL configuration */
     }
     if (config->manure_input&&!config->fix_fertilization)
     {
-      if(checklandusefile(config,&config->manure_nr_filename,"manuremap",FALSE,FALSE,TRUE,FALSE,
+      if(checklandusefile(config,&config->manure_nr_filename,"manuremap",FALSE,FALSE,FALSE,TRUE,FALSE,
                           &config->manuremap,&config->manuremap_size,"g/m2",config->npft[GRASS]+config->npft[TREE],config->npft[CROP]))
         bad++;
       else
@@ -804,7 +804,7 @@ Bool filesexist(Config *config, /**< LPJmL configuration */
     }
     if(config->residue_treatment==READ_RESIDUE_DATA)
     {
-      if(checklandusefile(config,&config->residue_data_filename,"residuemap",FALSE,FALSE,FALSE,FALSE,
+      if(checklandusefile(config,&config->residue_data_filename,"residuemap",FALSE,TRUE,FALSE,FALSE,FALSE,
                           &config->residuemap,&config->residuemap_size,"1",config->npft[GRASS]+config->npft[TREE],config->npft[CROP]))
         bad++;
       else

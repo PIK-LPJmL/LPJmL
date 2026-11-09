@@ -18,18 +18,21 @@
 /* Definitions of datatypes */
 
 typedef enum {NATURAL,WETLAND,SETASIDE_RF,SETASIDE_IR,SETASIDE_WETLAND,AGRICULTURE,MANAGEDFOREST,
-              GRASSLAND,OTHERS,BIOMASS_TREE,BIOMASS_GRASS,AGRICULTURE_TREE,AGRICULTURE_GRASS,URBAN,WOODPLANTATION,KILL} Landusetype;
+              GRASSLAND,OTHERS_ANNUAL,OTHERS_PERENNIAL,BIOMASS_TREE,BIOMASS_GRASS,AGRICULTURE_TREE,AGRICULTURE_GRASS,URBAN,WOODPLANTATION,KILL} Landusetype;
 
 typedef struct landuse *Landuse;
 
 typedef struct
 {
   Real *crop;
-  Real grass[NGRASS];
+  Real grassland;
+  Real others_annual;
+  Real others_perennial;
   Real biomass_grass;
   Real biomass_tree;
   Real *ag_tree;
   Real woodplantation;
+  Real fallow;
   Real urban;
 } Landfrac;
 
@@ -37,7 +40,9 @@ typedef struct
 {
   IrrigationType *crop;
   IrrigationType *ag_tree;
-  IrrigationType grass[NGRASS];
+  IrrigationType grassland;
+  IrrigationType others_annual;
+  IrrigationType others_perennial;
   IrrigationType biomass_grass;
   IrrigationType biomass_tree;
   IrrigationType woodplantation;
@@ -100,16 +105,19 @@ typedef struct
 /* Definitions of macros */
 
 #define mixpool(pool1,pool2,frac1,frac2) pool1=(pool1*frac1+pool2*frac2)/(frac1+frac2)
-#define rothers(ncft) ncft
-#define rmgrass(ncft) (ncft+1)
-#define rbgrass(ncft) (ncft+2)
-#define rbtree(ncft) (ncft+3)
-#define rwp(ncft) (ncft+4)
-#define agtree(ncft,nwpt) (ncft+4+nwpt)
+#define rothers_annual(ncft) ncft
+#define rothers_perennial(ncft) (ncft+1)
+#define rmgrass(ncft) (ncft+2)
+#define rbgrass(ncft) (ncft+NGRASS)
+#define rbtree(ncft) (ncft+NGRASS+1)
+#define rwp(ncft) (ncft+NGRASS+NBIOMASSTYPE)
+#define agtree(ncft,config) (ncft+NGRASS+NBIOMASSTYPE+config->nwptype)
 #define getnnat(npft,config) (npft-config->nbiomass-config->nagtree-config->nwft)
+#define getncrop(ncft) (ncft+NGRASS)
 #define getnirrig(ncft,config) (ncft+NGRASS+NBIOMASSTYPE+config->nagtree+config->nwptype)
 #define getlandusetype(stand) (stand)->type->landusetype
-#define isagriculture(stand) (getlandusetype(stand)==AGRICULTURE || getlandusetype(stand)==OTHERS || getlandusetype(stand)==SETASIDE_RF || getlandusetype(stand)==SETASIDE_IR || getlandusetype(stand)==AGRICULTURE_TREE || getlandusetype(stand)==AGRICULTURE_GRASS ||getlandusetype(stand) ==SETASIDE_WETLAND)
+#define isagriculture(stand) (getlandusetype(stand)==AGRICULTURE || getlandusetype(stand)==OTHERS_ANNUAL || getlandusetype(stand)==OTHERS_PERENNIAL || getlandusetype(stand)==SETASIDE_RF || getlandusetype(stand)==SETASIDE_IR || getlandusetype(stand)==AGRICULTURE_TREE || getlandusetype(stand)==AGRICULTURE_GRASS ||getlandusetype(stand) ==SETASIDE_WETLAND)
+#define FALLOW -2
 
 /* Declaration of functions */
 
@@ -157,8 +165,8 @@ extern Bool fwrite_irrigation(Bstruct,const char *,const Irrigation *);
 extern void fprint_irrigation(FILE *,const Irrigation *,const Pftpar *);
 extern Bool fread_irrigation(Bstruct,const char *,Irrigation *);
 extern Harvest harvest_stand(Output *,Stand *,Real,const Config *);
-extern int *scancftmap(LPJfile *,int *,const char *,Bool,Bool,Bool,int,int,const Config *);
-extern int *defaultcftmap(int *,const char *,Bool,Bool,int,int,const Config *);
+extern int *scancftmap(LPJfile *,int *,const char *,Bool,Bool,Bool,Bool,int,int,const Config *);
+extern int *defaultcftmap(int *,const char *,Bool,Bool,Bool,int,int,const Config *);
 extern int *fscanagtreemap(LPJfile *,const char *,int,const Config *);
 extern Bool fscanmowingdays(LPJfile *,Config *);
 extern void tillage(Soil *, Real);
@@ -169,20 +177,20 @@ extern void update_separate_harvests(Output *,Pft *,Bool,int,int,int,const Confi
 extern Bool isirrigevent(const Stand *);
 extern int fertday_biomass(const Cell *,const Config *);
 extern void fertilize_tree(Stand *,Real,Real,int,const Config *);
-extern void setotherstocrop(void);
 extern Bool ispftinstand(const Pftlist *,int);
 extern void output_gbw(Output *,const Stand *,Real,Real,Real,Real,
                        const Real [LASTLAYER],const Real [LASTLAYER],Real,Real,int,
                        Bool,const Config *);
 extern void cmplandusemap(const char *,const int *,int,const char *,const int *,int,int,int,const Config *);
 extern const char *getcftname(int,int,int,const Config *);
-extern int *getcftmap(const Map *,const char *,Bool,Bool,int,int,const Config *);
-extern Bool getmap(Map *,const char *,const char *,Bool,Bool,int **,int *,int,int,Config *);
+extern int *getcftmap(const Map *,const char *,Bool,Bool,Bool,int,int,const Config *);
+extern Bool getmap(Map *,const char *,const char *,Bool,Bool,Bool,int **,int *,int,int,Config *);
 extern Bool checkbasetemp(const Limit [],int,int,const Config *);
 extern Bool checkhlimit(const int [],int,int,const Config *);
 
 /* Declaration of variables */
 
 extern char *biomass_names[NBIOMASSTYPE];
+extern char *fallow_names[1];
 
 #endif

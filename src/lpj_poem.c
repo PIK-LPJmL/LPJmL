@@ -57,7 +57,7 @@
 //#endif
 
 #define NTYPES 3 /*< number of plant functional types: grass, tree, crop, bioenergy */
-#define NSTANDTYPES 16 /*< number of stand types / land use types as defined in landuse.h */
+#define NSTANDTYPES 17 /*< number of stand types / land use types as defined in landuse.h */
 
 static const char *progname;
 
@@ -374,7 +374,8 @@ void lpj_init_
   standtype[AGRICULTURE]=&agriculture_stand;
   standtype[MANAGEDFOREST]=&managedforest_stand;
   standtype[GRASSLAND]=&grassland_stand;
-  standtype[OTHERS]=&others_stand;
+  standtype[OTHERS_ANNUAL]=&others_annual_stand;
+  standtype[OTHERS_PERENNIAL]=&others_perennial_stand;
   standtype[BIOMASS_TREE]=&biomass_tree_stand;
   standtype[BIOMASS_GRASS]=&biomass_grass_stand;
   standtype[AGRICULTURE_TREE]=&agriculture_tree_stand;

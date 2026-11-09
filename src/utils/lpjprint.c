@@ -28,7 +28,7 @@
 #include "urban.h"
 
 #define NTYPES 3
-#define NSTANDTYPES 16 /* number of stand types */
+#define NSTANDTYPES 17 /* number of stand types */
 
 #define USAGE "\nUsage: %s [-h] [-v]  [-nopp] [-pp cmd] [-inpath dir] [-restartpath dir]\n"\
               "       [-pedantic] [-print_noread] [-check_json_read] [-check_json_read_ignore list] [-check_json_read_only list] [[-Dmacro[=value]] [-Idir] ...] filename [-check] [start [end]]\n"
@@ -225,7 +225,8 @@ int main(int argc,char **argv)
   standtype[AGRICULTURE]=&agriculture_stand;
   standtype[MANAGEDFOREST]=&managedforest_stand;
   standtype[GRASSLAND]=&grassland_stand;
-  standtype[OTHERS]=&others_stand;
+  standtype[OTHERS_ANNUAL]=&others_annual_stand;
+  standtype[OTHERS_PERENNIAL]=&others_perennial_stand;
   standtype[BIOMASS_TREE]=&biomass_tree_stand;
   standtype[BIOMASS_GRASS]=&biomass_grass_stand;
   standtype[AGRICULTURE_TREE]=&agriculture_tree_stand;

@@ -48,7 +48,7 @@ static void deforest_for_reservoir(Cell *cell,    /**< pointer to cell */
       else
         cutstand->frac=*difffrac;
 
-      reclaim_land(natstand, cutstand, cell, config->luc_timber, ntotpft, config);
+      reclaim_land(natstand, cutstand, cell,year>=param.luc_burn_startyear ? FALSE: config->luc_timber, ntotpft, config);
 
       if (*difffrac + epsilon >= natstand->frac)
       {
@@ -160,7 +160,7 @@ static Real from_setaside_for_reservoir(Cell *cell,          /**< pointer to cel
           pos=addstand(&natural_stand,cell)-1;
           cutstand=getstand(cell->standlist,pos);
           cutstand->frac=difffrac-setasidestand->frac;
-          reclaim_land(setasidestand_ir,cutstand,cell,config->luc_timber,npft+ncft,config);
+          reclaim_land(setasidestand_ir,cutstand,cell,year>=param.luc_burn_startyear ? FALSE: config->luc_timber,npft+ncft,config);
           setasidestand_ir->frac-=difffrac-setasidestand->frac;
           mixsetaside(setasidestand,cutstand,intercrop,year,npft+ncft,config);       // here setaside fraction is increased
           delstand(cell->standlist,pos);
@@ -193,7 +193,7 @@ static Real from_setaside_for_reservoir(Cell *cell,          /**< pointer to cel
             pos=addstand(&natural_stand,cell)-1;
             cutstand=getstand(cell->standlist,pos);
             cutstand->frac=difffrac-setasidestand->frac;
-            reclaim_land(setasidestand_ir,cutstand,cell,config->luc_timber,npft+ncft,config);
+            reclaim_land(setasidestand_ir,cutstand,cell,year>=param.luc_burn_startyear ? FALSE: config->luc_timber,npft+ncft,config);
             setasidestand_ir->frac-=difffrac-setasidestand->frac;
             mixsetaside(setasidestand,cutstand,intercrop,year,npft+ncft,config);
             delstand(cell->standlist,pos);
@@ -231,7 +231,7 @@ static Real from_setaside_for_reservoir(Cell *cell,          /**< pointer to cel
               pos=addstand(&natural_stand,cell)-1;
               cutstand=getstand(cell->standlist,pos);
               cutstand->frac=difffrac-setasidestand->frac;
-              reclaim_land(stand,cutstand,cell,config->luc_timber,npft+ncft,config);
+              reclaim_land(stand,cutstand,cell,year>=param.luc_burn_startyear ? FALSE: config->luc_timber,npft+ncft,config);
               stand->frac-=cutstand->frac;
               mixsetaside(setasidestand,cutstand,intercrop,year,npft+ncft,config);
               delstand(cell->standlist,pos);
@@ -249,7 +249,7 @@ static Real from_setaside_for_reservoir(Cell *cell,          /**< pointer to cel
       pos=addstand(&natural_stand,cell)-1;
       cutstand=getstand(cell->standlist,pos);
       cutstand->frac=factor*stand->frac;
-      reclaim_land(stand,cutstand,cell,config->luc_timber,npft+ncft,config);
+      reclaim_land(stand,cutstand,cell,year>=param.luc_burn_startyear ? FALSE: config->luc_timber,npft+ncft,config);
       stand->frac-=cutstand->frac;
       if(setaside(cell,getstand(cell->standlist,pos),cell->ml.with_tillage,intercrop,npft,ncft,FALSE,FALSE,year,config))
         delstand(cell->standlist,pos);
@@ -272,7 +272,7 @@ static Real from_setaside_for_reservoir(Cell *cell,          /**< pointer to cel
     pos=addstand(&natural_stand,cell)-1;
     cutstand=getstand(cell->standlist,pos);
     cutstand->frac=difffrac;
-    reclaim_land(setasidestand,cutstand,cell,config->luc_timber,npft+ncft,config);
+    reclaim_land(setasidestand,cutstand,cell,year>=param.luc_burn_startyear ? FALSE: config->luc_timber,npft+ncft,config);
     setasidestand->frac-=difffrac;
 
     /* all the water from the cutstand goes in the reservoir */

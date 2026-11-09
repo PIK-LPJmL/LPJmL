@@ -46,7 +46,7 @@ OBJS    = cultivate.$O landuse.$O landusechange.$O\
           findstandpft.$O isirrigevent.$O\
           annual_agriculture_tree.$O annual_agriculture_grass.$O readcottondays.$O\
           update_irrig.$O update_separate_harvests.$O fscanagtreemap.$O sowingcft.$O\
-          fertday_biomass.$O fertilize_tree.$O setotherstocrop.$O newirrigsystem.$O\
+          fertday_biomass.$O fertilize_tree.$O newirrigsystem.$O\
           initirrigsystem.$O getcftmap.$O getcftname.$O cmplandusemap.$O\
           defaultcftmap.$O getmap.$O checkhlimit.$O urban.$O
 

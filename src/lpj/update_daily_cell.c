@@ -108,7 +108,7 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
       ch4_stock_start+=ch4_s;
       start1.carbon+=(standstocks(stand).carbon+soilmethane(&stand->soil)*WC/WCH4)*stand->frac;
       start1.nitrogen+=standstocks(stand).nitrogen*stand->frac;
-      if(getlandusetype(stand)==GRASSLAND || getlandusetype(stand)==OTHERS ||
+      if(getlandusetype(stand)==GRASSLAND || getlandusetype(stand)==OTHERS_ANNUAL ||  getlandusetype(stand)==OTHERS_PERENNIAL ||
          getlandusetype(stand)==AGRICULTURE || getlandusetype(stand)==AGRICULTURE_GRASS || getlandusetype(stand)==AGRICULTURE_TREE ||
          getlandusetype(stand)==BIOMASS_TREE || getlandusetype(stand)==BIOMASS_GRASS || getlandusetype(stand)==WOODPLANTATION)
       {
@@ -432,7 +432,7 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
       }
       else if(!config->no_ndeposition)
       {
-        if(stand->soil.par->type==ROCK)
+        if(stand->soil.par->type==ROCK || getlandusetype(stand)==URBAN)
         {
           getoutput(&cell->output,LEACHING,config)+=(climate->nh4deposition+climate->no3deposition)*stand->frac;
           cell->balance.n_outflux+=(climate->nh4deposition+climate->no3deposition)*stand->frac;
@@ -535,7 +535,7 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
         }
 #endif
       }
-      if(getlandusetype(stand)==GRASSLAND || getlandusetype(stand)==OTHERS ||
+      if(getlandusetype(stand)==GRASSLAND || getlandusetype(stand)==OTHERS_ANNUAL || getlandusetype(stand)==OTHERS_PERENNIAL ||
          getlandusetype(stand)==AGRICULTURE || getlandusetype(stand)==AGRICULTURE_GRASS || getlandusetype(stand)==AGRICULTURE_TREE ||
          getlandusetype(stand)==BIOMASS_TREE || getlandusetype(stand)==BIOMASS_GRASS || getlandusetype(stand)==WOODPLANTATION)
       {
@@ -692,7 +692,7 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
     Real irrigstore_end=0;
     foreachstand(stand,s,cell->standlist)
     {
-      if(getlandusetype(stand)==GRASSLAND || getlandusetype(stand)==OTHERS ||
+      if(getlandusetype(stand)==GRASSLAND || getlandusetype(stand)==OTHERS_ANNUAL|| getlandusetype(stand)==OTHERS_PERENNIAL ||
          getlandusetype(stand)==AGRICULTURE || getlandusetype(stand)==AGRICULTURE_GRASS || getlandusetype(stand)==AGRICULTURE_TREE ||
          getlandusetype(stand)==BIOMASS_TREE || getlandusetype(stand)==BIOMASS_GRASS || getlandusetype(stand)==WOODPLANTATION)
       {
