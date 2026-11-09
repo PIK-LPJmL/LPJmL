@@ -29,6 +29,7 @@ void freeconfig(Config *config /**< LPJmL configuration */
                )
 {
   int i;
+  free(config->others_alias);
   free(config->climate);
   free(config->landuse);
   freeconfig_netcdf(&config->netcdf);

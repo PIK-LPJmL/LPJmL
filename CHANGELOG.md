@@ -26,7 +26,7 @@ of `major.minor.patch` with
 ### Added
 
 - Integrate regression tests into the Ceedling/Unity suite in `src/test` for analytical SOM carbon and nitrogen equilibrium, rejected adaptive decomposition steps, methane reaction controls, and water-table drainage with water and nitrate accounting.
-- Add the monthly output `soilo2_layer` (mean daily soil oxygen stock per land area in each layer, with methane) and increase `NOUT` to 386. Write the existing `wd_gw` output.
+- Add the monthly output `soilo2_layer` (mean daily soil oxygen stock per land area in each layer, with methane) and increase `NOUT` to 387. Write the existing `wd_gw` output.
 - Add `SoilC_fast` and `LitC_bg` (below-ground litter carbon) to the `globalflux` CSV output; `SoilC` is replaced by `SoilC_fast`, `SoilC_slow` is kept. The coupler payload keeps its original length (`FLUX_COUPLER_SIZE`).
 
 ### Changed
@@ -80,6 +80,55 @@ of `major.minor.patch` with
 - Report the withdrawn groundwater in `WD_GW`: zero `dmass_gw` before the output and balance updates.
 - Treat non-finite soil water and ice as floating point exceptions in `waterbalance`.
 - Move the unallocated annual NPP `bm_inc.carbon` into the litter (and `LITFALLC`) in `litter_update_grass` and `litter_update_tree`, in proportion to the killed fraction, as already done for `bm_inc.nitrogen`. Without this, carbon was lost when `update_wetland` converted a peatland PFT absent in the natural stand to litter, causing `CHECK_BALANCE` failures (for example at pixels 9576 and 18778, with and without methane).
+
+
+## [6.2.0] - 2026-11-06
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de), Sebastian Ostberg (ostberg@pik-potsdam.de)
+- code review: Sebastian Ostberg (ostberg@pik-potsdam.de), Sibyll Schaphoff (sibylls@pik-potsdam.de)
+
+### Added
+
+- Land-use band `"fallow"` added.
+- Warning added if title cannot be found in the global attributes of input files.
+- String `"others_alias"` added in `lpjml_config.cjson` to define alias for deprecated `"others"` land-use type.
+
+### Changed
+
+- The `others` land-use type is split into `others_annual` and `others_perennial`. The `others_annual` are represented by crop specified by `"cft_temp"` and `"cft_tropic"` in the configuration file while `others_perennial` are represented by managed grasslands. Therefore it is possible to have additional bands in the land use input file to have both land use types present.
+
+Instead of the flag `"others_to_crop"` the others type has to be set in the land use map:
+```java
+"landusemap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
+                "temperate roots", "tropical roots", "oil crops sunflower",
+                "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
+                "sugarcane","annual others","grassland","biomass grass","biomass tree","urban"],
+```
+The following land use map allows 2 different type of others in the input file:
+```java
+"landusemap" : ["temperate cereals","rice", "maize", "tropical cereals", "pulses",
+                "temperate roots", "tropical roots", "oil crops sunflower",
+                "oil crops soybean", "oil crops groundnut", "oil crops rapeseed",
+                "sugarcane","annual others","perennial others","grassland","biomass grass","biomass tree","urban"],
+```
+- Landuse related input files updated for 2 cell test case.
+- Preciptitation on urban area is going directly to runoff, N deposition is leached.
+- New landuse dataset includig urban, fallow, annual others and perennial others areas used.
+- Use consistent precipitation threshold `climbuf.aprec` for establishment of natural PFTs in `annual_natural.c`, `daily_natural.c` and `landusechange.c` instead of dummy `PREC_MAX` in `landusechange.c` and `balance.aprec` in `annual_natural.c` and `daily_natural.c`.
+
+### Removed
+
+- Macro `PREC_MAX` removed from `pft.h` since it is no longer used.
+
+### Fixed
+
+- Arguments to `openinputfile()` in `initproductinit.c` corrected.
+- Missing help text for `-map` option added in `cdf2clm.c`.
+- Urban land-use change handling corrected in `landusechange.c`.
+- Order of land-use band names in warnings of `defaultcftmap.c` and `getcftmap.c` now reflects the actual band layout (agriculture trees before urban).
+- Data alignment for skipped grid cells corrected in `landuse.c` for prescribed sowing dates and crop PHUs. Without this fix, data of all cells following a skipped cell were read from wrong bands.
 
 
 ## [6.1.14] - 2026-10-28

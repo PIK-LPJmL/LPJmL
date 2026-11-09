@@ -85,7 +85,7 @@ Bool readpopdens(Popdens popdens,     /**< pointer to population data */
   if(config->ispopulation==NUM_POPULATION)
     for(cell=0;cell<config->ngridcell;cell++)
       popdens->npopdens[cell]/=grid[cell].coord.area*1e-6;
-  return FALSE; 
+  return FALSE;
 } /* of 'readpopdens' */
 
 Real getpopdens(const Popdens popdens,int cell)

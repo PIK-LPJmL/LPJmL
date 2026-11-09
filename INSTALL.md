@@ -1,4 +1,4 @@
-# Installation of LPJmL C Version 6.1.14
+# Installation of LPJmL C Version 6.2.0
 
 ## Overview
 
@@ -16,6 +16,7 @@ After extracting the source files, the directory structure will look like this:
 ```plaintext
 --lpjml
   |
+  +-benchmark      : R scripts for benchmarking, requires lpjmlkit and lpjmlstat packages
   +-config         : OS- and compiler-specific Makefiles
   +-bin            : Directory for executables and shell scripts
   +-man            : Manual pages root directory
@@ -59,7 +60,7 @@ After extracting the source files, the directory structure will look like this:
 ```bash
 mkdir lpjml
 cd lpjml
-gzip -cd lpjml-6.1.14.tar.gz | tar -xf -
+gzip -cd lpjml-6.2.0.tar.gz | tar -xf -
 ```
 
 ---

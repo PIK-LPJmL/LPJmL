@@ -27,7 +27,7 @@
 #include "wetland.h"
 #include "grass.h"
 
-typedef enum {PASTURE=1, OTHER_PASTURE, BIOMASS_TREE_PLANTATION, BIOMASS_GRASS_PLANTATION, AGRICULTURE_TREE_PLANTATION, WOOD_PLANTATION,URBAN_AREA } Cultivation_type;
+typedef enum {PASTURE=1, OTHER_PERENNIAL,BIOMASS_TREE_PLANTATION, BIOMASS_GRASS_PLANTATION, AGRICULTURE_TREE_PLANTATION, WOOD_PLANTATION, URBAN_SITE } Cultivation_type;
 
 #ifdef IMAGE
 #define minnatfrac_luc 0.0002
@@ -163,7 +163,7 @@ void deforest(Cell *cell,          /**< pointer to cell */
         difffrac=stand->frac-minnatfrac;
       cutstand->frac=difffrac;
 
-      reclaim_land(stand,cutstand,cell,config->luc_timber,npft+ncft,config);
+      reclaim_land(stand,cutstand,cell,year>=param.luc_burn_startyear ? FALSE: config->luc_timber,npft+ncft,config);
       if(difffrac+epsilon>=stand->frac)
       {
         difffrac-=stand->frac;
@@ -294,7 +294,7 @@ void deforest_for_timber(Cell *cell,     /**< pointer to cell */
       cutstand = getstand(cell->standlist, pos);
       cutstand->frac = difffrac;
 
-      reclaim_land(natstand, cutstand, cell, luc_timber, npft + ncft,config);
+      reclaim_land(natstand, cutstand, cell, year>=param.luc_burn_startyear ? FALSE: config->luc_timber, npft + ncft,config);
 
       /* merge natstand and cutstand following procedures in regrowth */
       if (difffrac + epsilon >= natstand->frac)
@@ -401,7 +401,7 @@ static void regrowth(Cell *cell, /* pointer to cell */
         pos=addstand(irrig==TRUE ? &setaside_ir_stand :&setaside_rf_stand,cell)-1; /*setaside big enough for regrowth*/
       mixstand=getstand(cell->standlist,pos);
       mixstand->frac= -difffrac;
-      reclaim_land(setasidestand,mixstand,cell,config->luc_timber,npft+ncft,config);
+      reclaim_land(setasidestand,mixstand,cell,year>=param.luc_burn_startyear ? FALSE: config->luc_timber,npft+ncft,config);
       setasidestand->frac+=difffrac;
 #else
     setasidestand=getstand(cell->standlist,s);
@@ -423,7 +423,7 @@ static void regrowth(Cell *cell, /* pointer to cell */
         pos=addstand(irrig==TRUE ? &setaside_ir_stand :&setaside_rf_stand,cell)-1; /*setaside big enough for regrowth*/
       mixstand=getstand(cell->standlist,pos);
       mixstand->frac= -difffrac;
-      reclaim_land(setasidestand,mixstand,cell,config->luc_timber,npft+ncft,config);
+      reclaim_land(setasidestand,mixstand,cell,year>=param.luc_burn_startyear ? FALSE: config->luc_timber,npft+ncft,config);
       setasidestand->frac+=difffrac;
 #ifdef CHECK_BALANCE
       where=2;
@@ -667,7 +667,7 @@ static void landexpansion(Cell *cell,            /* cell pointer */
         mixstand=getstand(cell->standlist,pos);
         mixstand->frac= -difffrac;
         mixstand->type=&kill_stand;
-        reclaim_land(setasidestand,mixstand,cell,config->luc_timber,npft+ncft,config);
+        reclaim_land(setasidestand,mixstand,cell,year>=param.luc_burn_startyear ? FALSE: config->luc_timber,npft+ncft,config);
         setasidestand->frac+=difffrac;
       }
 #else
@@ -689,7 +689,7 @@ static void landexpansion(Cell *cell,            /* cell pointer */
         mixstand->type=&kill_stand;
         mixstand->frac=-difffrac;
         difffrac2=-mixstand->frac;
-        reclaim_land(setasidestand,mixstand,cell,config->luc_timber,npft+ncft,config);
+        reclaim_land(setasidestand,mixstand,cell,year>=param.luc_burn_startyear ? FALSE: config->luc_timber,npft+ncft,config);
         setasidestand->frac+=difffrac;
         difffrac=0;
       }
@@ -756,7 +756,7 @@ static void landexpansion(Cell *cell,            /* cell pointer */
               mixstand->type=&kill_stand;
               mixstand->soil.iswetland=FALSE;
               mixstand->frac=-difffrac;
-              reclaim_land(wetstand,mixstand,cell,config->luc_timber,npft+ncft,config);
+              reclaim_land(wetstand,mixstand,cell,year>=param.luc_burn_startyear ? FALSE: config->luc_timber,npft+ncft,config);
               wetstand->frac+=difffrac;
               cell->hydrotopes.wetland_area_runmean=runmean_add(cell->hydrotopes.wetland_area_runmean, cell->hydrotopes.wetland_area_runmean+difffrac, (float)HYD_AV_TIME);
               cell->hydrotopes.wetland_area=cell->hydrotopes.wetland_area_runmean;
@@ -769,7 +769,7 @@ static void landexpansion(Cell *cell,            /* cell pointer */
               mixstand2->type=&kill_stand;
               mixstand2->soil.iswetland=FALSE;
               mixstand2->frac=-difffrac;
-              reclaim_land(wetstand,mixstand2,cell,config->luc_timber,npft+ncft,config);
+              reclaim_land(wetstand,mixstand2,cell,year>=param.luc_burn_startyear ? FALSE: config->luc_timber,npft+ncft,config);
               wetstand->frac+=difffrac;
             }
           }
@@ -854,22 +854,19 @@ static void landexpansion(Cell *cell,            /* cell pointer */
           data=mixstand->data;
           data->irrigation=irrigation;
           break;
-        case OTHER_PASTURE:
-          if(!config->others_to_crop)
-          {
-            for(p=0;p<npft;p++)
-              if(establish(cell->gdd[p],config->pftpar+p,&cell->climbuf,getlandusetype(mixstand)==WETLAND || getlandusetype(mixstand)==SETASIDE_WETLAND) &&
-                 config->pftpar[p].type==GRASS && config->pftpar[p].cultivation_type==NONE && strcmp(config->pftpar[p].name,"Sphagnum moss"))
-              {
-                addpft(mixstand,config->pftpar+p,year,0,config);
-                n_est[config->pftpar[p].type]++;
-              }
-            mixstand->type->freestand(mixstand);
-            mixstand->type=&others_stand;
-            mixstand->type->newstand(mixstand);
-            data=mixstand->data;
-            data->irrigation=irrigation;
-          }
+       case OTHER_PERENNIAL:
+          for(p=0;p<npft;p++)
+            if(establish(cell->gdd[p],config->pftpar+p,&cell->climbuf,getlandusetype(mixstand)==WETLAND || getlandusetype(mixstand)==SETASIDE_WETLAND) &&
+               config->pftpar[p].type==GRASS && config->pftpar[p].cultivation_type==NONE && strcmp(config->pftpar[p].name,"Sphagnum moss"))
+            {
+              addpft(mixstand,config->pftpar+p,year,0,config);
+              n_est[config->pftpar[p].type]++;
+            }
+          mixstand->type->freestand(mixstand);
+          mixstand->type=&others_perennial_stand;
+          mixstand->type->newstand(mixstand);
+          data=mixstand->data;
+          data->irrigation=irrigation;
           break;
         case BIOMASS_TREE_PLANTATION:
           for(p=0;p<npft;p++)
@@ -956,7 +953,7 @@ static void landexpansion(Cell *cell,            /* cell pointer */
             mixstand->fires=NULL;
           mixstand->type->newstand(mixstand);
           break;
-        case URBAN_AREA:
+        case URBAN_SITE:
           mixstand->type->freestand(mixstand);
           freequeue(mixstand->fires);
           mixstand->type = &urban_stand;
@@ -1084,7 +1081,7 @@ static void grasslandreduction(Cell *cell,            /* cell pointer */
   fluxes_prod.nitrogen=(cell->balance.deforest_emissions.nitrogen+cell->balance.prod_turnover.fast.nitrogen+cell->balance.prod_turnover.slow.nitrogen+cell->balance.trad_biofuel.nitrogen);
 #endif
 
-  index=data->irrigation*getnirrig(ncft,config)+(getlandusetype(grassstand)==GRASSLAND ? rmgrass(ncft) : rothers(ncft));
+  index=data->irrigation*getnirrig(ncft,config)+(getlandusetype(grassstand)==GRASSLAND ? rmgrass(ncft) : rothers_perennial(ncft));
 
   if(grassstand->frac<=difffrac+epsilon)
   {
@@ -1139,7 +1136,7 @@ static void grasslandreduction(Cell *cell,            /* cell pointer */
     pos=addstand(&natural_stand,cell)-1;
     cutstand=getstand(cell->standlist,pos);
     cutstand->frac=difffrac;
-    reclaim_land(grassstand,cutstand,cell,config->luc_timber,npft+ncft,config);
+    reclaim_land(grassstand,cutstand,cell,year>=param.luc_burn_startyear ? FALSE: config->luc_timber,npft+ncft,config);
     grassstand->frac-=difffrac;
     /*force one tillage event on new stand upon cultivation of previous grassland */
     tillage(&cutstand->soil, param.residue_frac);
@@ -1247,7 +1244,7 @@ void set_irrigsystem(Stand *stand,          /**< stand pointer */
       break;
     case GRASSLAND:
       if(data->irrigation)
-        if(data->irrig_system!=stand->cell->ml.irrig_system->grass[1])
+        if(data->irrig_system!=stand->cell->ml.irrig_system->grassland)
         {
           /* empty irrig_stor and pay back conveyance losses before changing irrigation system */
           stand->cell->discharge.dmass_lake+=(data->irrig_stor+data->irrig_amount)*stand->cell->coord.area*stand->frac;
@@ -1281,52 +1278,56 @@ void set_irrigsystem(Stand *stand,          /**< stand pointer */
           data->irrig_stor=0;
           data->irrig_amount=0;
           /* change irrig_system */
-          data->irrig_system=stand->cell->ml.irrig_system->grass[1];
+          data->irrig_system=stand->cell->ml.irrig_system->grassland;
         }
       if(!data->irrigation)
         data->irrig_system=NOIRRIG;
       break;
-    case OTHERS:
+    case OTHERS_PERENNIAL:
       if(data->irrigation)
-        if(data->irrig_system!=stand->cell->ml.irrig_system->grass[0])
+        if(data->irrig_system!=stand->cell->ml.irrig_system->others_perennial)
         {
-          if(!config->others_to_crop)
-          {
             /* empty irrig_stor and pay back conveyance losses before changing irrigation system */
-            stand->cell->discharge.dmass_lake+=(data->irrig_stor+data->irrig_amount)*stand->cell->coord.area*stand->frac;
-            stand->cell->balance.awater_flux-=(data->irrig_stor+data->irrig_amount)*stand->frac;
-            getoutput(output,STOR_RETURN,config)+=(data->irrig_stor+data->irrig_amount)*stand->frac;
-            stand->cell->discharge.dmass_lake+=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap*stand->cell->coord.area*stand->frac;
-            stand->cell->balance.awater_flux-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap*stand->frac;
-            getoutput(output,CONV_LOSS_EVAP,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap*stand->frac;
-            stand->cell->balance.aconv_loss_evap-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap*stand->frac;
-            getoutput(output,CONV_LOSS_DRAIN,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap)*stand->frac;
-            stand->cell->balance.aconv_loss_drain-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap)*stand->frac;
+          stand->cell->discharge.dmass_lake+=(data->irrig_stor+data->irrig_amount)*stand->cell->coord.area*stand->frac;
+          stand->cell->balance.awater_flux-=(data->irrig_stor+data->irrig_amount)*stand->frac;
+          getoutput(output,STOR_RETURN,config)+=(data->irrig_stor+data->irrig_amount)*stand->frac;
+          stand->cell->discharge.dmass_lake+=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap*stand->cell->coord.area*stand->frac;
+          stand->cell->balance.awater_flux-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap*stand->frac;
+          getoutput(output,CONV_LOSS_EVAP,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap*stand->frac;
+          stand->cell->balance.aconv_loss_evap-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap*stand->frac;
+          getoutput(output,CONV_LOSS_DRAIN,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap)*stand->frac;
+          stand->cell->balance.aconv_loss_drain-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap)*stand->frac;
 #if defined IMAGE && defined COUPLED
-            if(stand->cell->ml.image_data!=NULL)
-            {
-              stand->cell->ml.image_data->mirrwatdem[0]-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*stand->frac;
-              stand->cell->ml.image_data->mevapotr[0]-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*stand->frac;
-            }
+          if(stand->cell->ml.image_data!=NULL)
+          {
+            stand->cell->ml.image_data->mirrwatdem[0]-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*stand->frac;
+            stand->cell->ml.image_data->mevapotr[0]-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*stand->frac;
+          }
 #endif
 
-            if(config->pft_output_scaled)
-            {
-              getoutputindex(output,CFT_CONV_LOSS_EVAP,rothers(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap*stand->frac;
-              getoutputindex(output,CFT_CONV_LOSS_DRAIN,rothers(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap)*stand->frac;
-            }
-            else
-            {
-              getoutputindex(output,CFT_CONV_LOSS_EVAP,rothers(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap;
-              getoutputindex(output,CFT_CONV_LOSS_DRAIN,rothers(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap);
-            }
-
-            data->irrig_stor=0;
-            data->irrig_amount=0;
+          if(config->pft_output_scaled)
+          {
+            getoutputindex(output,CFT_CONV_LOSS_EVAP,rothers_perennial(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap*stand->frac;
+            getoutputindex(output,CFT_CONV_LOSS_DRAIN,rothers_perennial(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap)*stand->frac;
           }
+          else
+          {
+            getoutputindex(output,CFT_CONV_LOSS_EVAP,rothers_perennial(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap;
+            getoutputindex(output,CFT_CONV_LOSS_DRAIN,rothers_perennial(ncft)+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap);
+          }
+
+          data->irrig_stor=0;
+          data->irrig_amount=0;
           /* change irrig_system */
-          data->irrig_system=stand->cell->ml.irrig_system->grass[0];
+          data->irrig_system=stand->cell->ml.irrig_system->others_perennial;
         }
+      if(!data->irrigation)
+        data->irrig_system=NOIRRIG;
+      break;
+    case OTHERS_ANNUAL:
+      if(data->irrigation)
+        if(data->irrig_system!=stand->cell->ml.irrig_system->others_annual)
+          data->irrig_system=stand->cell->ml.irrig_system->others_annual;
       if(!data->irrigation)
         data->irrig_system=NOIRRIG;
       break;
@@ -1352,13 +1353,13 @@ void set_irrigsystem(Stand *stand,          /**< stand pointer */
 #endif
         if(config->pft_output_scaled)
         {
-          getoutputindex(output,CFT_CONV_LOSS_EVAP,agtree(ncft,config->nwptype)+data->pft_id-npft+config->nagtree+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap*stand->frac;
-          getoutputindex(output,CFT_CONV_LOSS_DRAIN,agtree(ncft,config->nwptype)+data->pft_id-npft+config->nagtree+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap)*stand->frac;
+          getoutputindex(output,CFT_CONV_LOSS_EVAP,agtree(ncft,config)+data->pft_id-npft+config->nagtree+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap*stand->frac;
+          getoutputindex(output,CFT_CONV_LOSS_DRAIN,agtree(ncft,config)+data->pft_id-npft+config->nagtree+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap)*stand->frac;
         }
         else
         {
-          getoutputindex(output,CFT_CONV_LOSS_EVAP,agtree(ncft,config->nwptype)+data->pft_id-npft+config->nagtree+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap;
-          getoutputindex(output,CFT_CONV_LOSS_DRAIN,agtree(ncft,config->nwptype)+data->pft_id-npft+config->nagtree+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap);
+          getoutputindex(output,CFT_CONV_LOSS_EVAP,agtree(ncft,config)+data->pft_id-npft+config->nagtree+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*data->conv_evap;
+          getoutputindex(output,CFT_CONV_LOSS_DRAIN,agtree(ncft,config)+data->pft_id-npft+config->nagtree+nirrig,config)-=(data->irrig_stor+data->irrig_amount)*(1/data->ec-1)*(1-data->conv_evap);
         }
 
         data->irrig_stor=0;
@@ -1735,7 +1736,7 @@ void landusechange(Cell *cell,          /**< pointer to cell */
    }
 #endif
     /* pasture */
-    grassfrac=cell->ml.landfrac[i].grass[1]; /* pasture */
+    grassfrac=cell->ml.landfrac[i].grassland; /* pasture */
     cultivation_type=PASTURE;
     irrigation=i;
     s=findstand(cell->standlist,GRASSLAND,irrigation);
@@ -1770,35 +1771,24 @@ void landusechange(Cell *cell,          /**< pointer to cell */
         fprintf(stdout,"stand': %s frac: %g\n",stand->type->name, stand->frac);
 #endif
 
-    if(!config->others_to_crop)
+    /* other perennial plantations */
+    grassfrac=cell->ml.landfrac[i].others_perennial;
+    cultivation_type=OTHER_PERENNIAL;
+    irrigation=i;
+    s=findstand(cell->standlist,OTHERS_PERENNIAL,irrigation);
+    if(s!=NOT_FOUND)
     {
-      grassfrac=cell->ml.landfrac[i].grass[0]; /* other */
-      /* other */
-      cultivation_type=OTHER_PASTURE;
-      irrigation=i;
-      s=findstand(cell->standlist,OTHERS,irrigation);
-      if(s!=NOT_FOUND)
-      {
-        stand=getstand(cell->standlist,s);
-        difffrac=stand->frac-grassfrac;
-        if(difffrac>epsilon)
-          grasslandreduction(cell,difffrac,intercrop,npft,s,stand,ncft,year,config);
-        else if(difffrac<-epsilon)
-          landexpansion(cell,difffrac,npft,stand,irrigation,cultivation_type,0,ncft,year,config);
-#ifdef DEBUG4
-        fprintf(stderr,"3landexp./grassred difffrac: %g grassfrac: %g s= %d\n",
-                difffrac,grassfrac,s);
-#endif
-      }
-      else if(grassfrac>epsilon)
-      {
-        difffrac= -grassfrac;
-        landexpansion(cell,difffrac,npft,NULL,irrigation,cultivation_type,0,ncft,year,config);
-#ifdef DEBUG4
-        fprintf(stderr,"4landexp./grassred difffrac: %g grassfrac: %g s= %d irrigation: %d \n",
-                difffrac,grassfrac,s,i);
-#endif
-      }
+      stand=getstand(cell->standlist,s);
+      difffrac=stand->frac-grassfrac;
+      if(difffrac>epsilon)
+        grasslandreduction(cell,difffrac,intercrop,npft,s,stand,ncft,year,config);
+      else if(difffrac<-epsilon)
+        landexpansion(cell,difffrac,npft,stand,irrigation,cultivation_type,0,ncft,year,config);
+    }
+    else if(grassfrac>epsilon)
+    {
+      difffrac= -grassfrac;
+      landexpansion(cell,difffrac,npft,NULL,irrigation,cultivation_type,0,ncft,year,config);
     }
 #ifdef DEBUG4
     foreachstand(stand,s,cell->standlist)
@@ -1806,7 +1796,7 @@ void landusechange(Cell *cell,          /**< pointer to cell */
         fprintf(stdout,"stand': %s frac: %g\n",stand->type->name, stand->frac);
 #endif
     check_stand_fracs(cell,cell->lakefrac+cell->ml.reservoirfrac,TRUE);
-   /* Biomass plantations */
+    /* Biomass tree plantations */
     cultivation_type=BIOMASS_TREE_PLANTATION;
     irrigation=i;
     s=findstand(cell->standlist,BIOMASS_TREE,irrigation);
@@ -1826,7 +1816,7 @@ void landusechange(Cell *cell,          /**< pointer to cell */
       landexpansion(cell,difffrac,npft,NULL,
                     irrigation,cultivation_type,0,ncft,year,config);
     }
-    /* End biomass plantations */
+    /* end biomass tree plantations */
 
     /* agriculture tree plantations */
     cultivation_type=AGRICULTURE_TREE_PLANTATION;
@@ -1853,6 +1843,7 @@ void landusechange(Cell *cell,          /**< pointer to cell */
                       irrigation,cultivation_type,p+npft-config->nagtree,ncft,year,config);
       }
     }
+    /* biomass grass plantations */
     cultivation_type=BIOMASS_GRASS_PLANTATION;
     irrigation=i;
     s=findstand(cell->standlist,BIOMASS_GRASS,irrigation);
@@ -1894,7 +1885,7 @@ void landusechange(Cell *cell,          /**< pointer to cell */
       landexpansion(cell,difffrac,npft,NULL,
                     irrigation,cultivation_type,0,ncft,year,config);
     }
-    cultivation_type=URBAN_AREA;
+    cultivation_type=URBAN_SITE;
     irrigation=i;
     s=findstand(cell->standlist,URBAN,irrigation);
     if(s!=NOT_FOUND)
@@ -1903,9 +1894,11 @@ void landusechange(Cell *cell,          /**< pointer to cell */
       difffrac=stand->frac-cell->ml.landfrac[i].urban;
       stand->frac_change = -difffrac;
       if(difffrac>epsilon)
-        deforest(cell,difffrac,intercrop,npft,FALSE,i,FALSE,ncft,year,minnatfrac_luc,config);  /*deforestation*/
+        grasslandreduction(cell,difffrac,intercrop,npft,s,stand,ncft,year,config);
       else if(difffrac<-epsilon)
-        regrowth(cell,difffrac,npft,i,FALSE,ncft,year,config);        /*regrowth*/
+        landexpansion(cell,difffrac,npft,stand,irrigation,
+                      cultivation_type,0,ncft,year,config);
+
     }
     else if (cell->ml.landfrac[i].urban>epsilon)
     {
@@ -1917,13 +1910,13 @@ void landusechange(Cell *cell,          /**< pointer to cell */
   check_stand_fracs(cell,cell->lakefrac+cell->ml.reservoirfrac,TRUE);
 
   foreachstand(stand,s,cell->standlist)
-    if(getlandusetype(stand)==GRASSLAND || 
+    if(getlandusetype(stand)==GRASSLAND ||
        getlandusetype(stand)==BIOMASS_GRASS ||
        getlandusetype(stand)==BIOMASS_TREE ||
        getlandusetype(stand)==AGRICULTURE_TREE ||
        getlandusetype(stand)==AGRICULTURE_GRASS ||
        getlandusetype(stand)==WOODPLANTATION ||
-       (!config->others_to_crop && stand->type->landusetype==OTHERS)) /* do not update for crops, must be done in sowing functions */
+       getlandusetype(stand)==OTHERS_PERENNIAL)
       set_irrigsystem(stand,0,npft,ncft,config); /* no CFT index needed for non-agricultural stands */
 #ifdef SAFE
   check_stand_fracs(cell,cell->lakefrac+cell->ml.reservoirfrac,TRUE);

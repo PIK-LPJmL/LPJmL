@@ -151,7 +151,7 @@ Real daily_agriculture_tree(Stand *stand,                /**< stand pointer */
      so that the first element in ag_tree fertilizer vector (indexed as 0)
      is read for the first ag_tree in pftpar list */
   nnat=getnnat(npft,config);
-  index=agtree(ncft,config->nwptype)+data->irrigation.pft_id-npft+config->nagtree+data->irrigation.irrigation*getnirrig(ncft,config);
+  index=agtree(ncft,config)+data->irrigation.pft_id-npft+config->nagtree+data->irrigation.irrigation*getnirrig(ncft,config);
 
   /* Apply fertilizers */
   fertilize_tree(stand,
@@ -417,7 +417,7 @@ Real daily_agriculture_tree(Stand *stand,                /**< stand pointer */
     }
     else
       fprintf(stderr,"ERROR124: Cotton PFT not found in cell %s.\n",sprintcoord(line,&stand->cell->coord));
-    update_irrig(stand,agtree(ncft,config->nwptype)+data->irrigation.pft_id-npft,ncft,config);
+    update_irrig(stand,agtree(ncft,config)+data->irrigation.pft_id-npft,ncft,config);
   }
   if(data->irrigation.irrigation && stand->pftlist.n>0) /*second element to avoid irrigation on just harvested fields */
     calc_nir(stand,&data->irrigation,gp_stand,wet,eeq,config);

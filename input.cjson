@@ -2,7 +2,7 @@
 /**                                                                                \n**/
 /**                       i  n  p  u  t  .  c  j  s  o  n                          \n**/
 /**                                                                                \n**/
-/** Configuration file for input dataset for LPJ C Version 6.1.14                  \n**/
+/** Configuration file for input dataset for LPJ C Version 6.2.0                   \n**/
 /**                                                                                \n**/
 /** (C) Potsdam Institute for Climate Impact Research (PIK), see COPYRIGHT file    \n**/
 /** authors, and contributors see AUTHORS file                                     \n**/
@@ -40,11 +40,11 @@
   "no3deposition" : { "id" : 17, "fmt" : "meta",  "name" : "no3-deposition_isimip3a_histsoc_1850-2021.clm.json"},
   "nh4deposition" : { "id" : 16, "fmt" : "meta",  "name" : "nh4-deposition_isimip3a_histsoc_1850-2021.clm.json"},
   "soilpH" :        { "id" : 46, "fmt" : "meta",  "name" : "soil_pH_30arcmin.clm.json"},
-  "landuse" :      { "id" : 6, "fmt" : "meta",  "name" : "cft_default_cft_aggregation_30min_1500-2017_fallow_to_others_64bands.clm.json"},
-  "fertilizer_nr" : { "id" : 18, "fmt" :"meta",  "name" : "fert_N_default_cft_aggregation_30min_1860-2017.clm.json"},
-  "manure_nr" :    { "id" : 19, "fmt" : "meta", "name" : "manure_N_default_cft_aggregation_30min_1860-2017.clm.json"},
+  "landuse" :      { "id" : 6, "fmt" : "meta",  "name" : "cft_split_others_cft_aggregation_including_fallow_including_urban_30min_1500-2017_76bands.clm.json"},
+  "fertilizer_nr" : { "id" : 18, "fmt" :"meta",  "name" : "fert_N_split_others_cft_aggregation_30min_1860-2017.clm.json"},
+  "manure_nr" :    { "id" : 19, "fmt" : "meta", "name" : "manure_N_split_others_cft_aggregation_30min_1860-2017.clm.json"},
   "with_tillage" : { "id" : 7, "fmt" : "meta", "name" : "tillage_1973_1974-2010_1973_as_till_everywhere.clm.json"},
-  "residue_on_field" : { "id" : 8, "fmt" : "meta", "name" : "residues_madrat_1850-2015_16bands.clm.json"},
+  "residue_on_field" : { "id" : 8, "fmt" : "meta", "name" : "residues_madrat_1850-2015_18bands.clm.json"},
   "sdate" : { "id" : 25,"fmt" : "meta", "name" : "sdate_24_bands.clm.json"},
   "crop_phu" : {"id": 26,"fmt" : "meta", "name" : "phusum_gswp3-w5e5_obsclim_24_bands_annual_1901-2019.clm.json"},
   "grassland_lsuha" : { "id" : 24, "fmt" : "meta",  "name" : "grassland_lsuha_gswp3_2000-2000.clm.json"},

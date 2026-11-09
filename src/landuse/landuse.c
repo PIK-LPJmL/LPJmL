@@ -69,15 +69,6 @@ static void checkyear(const char *name,const Climatefile *file,const Config *con
   }
 } /* of 'checkyear' */
 
-static Bool isurban(const int *landusemap,int landusemap_size,int ncft,const Config *config)
-{
-  int i;
-  for(i=0;i<landusemap_size;i++)
-    if(landusemap[i]==ncft+NGRASS+NBIOMASSTYPE+config->nwptype+config->nagtree)
-       return TRUE;
-  return FALSE;
-} /* of 'isurban' */
-
 Landuse initlanduse(int npft,      /**< number of natural PFTs */
                     int ncft,      /**< number of crop PFTs */
                     Config *config /**< LPJ configuration */
@@ -108,7 +99,7 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
     freelanduse(landuse,config);
     return NULL;
   }
-  if(getmap(metadata.map,config->landuse_filename.name,"landusemap",FALSE,TRUE,
+  if(getmap(metadata.map,config->landuse_filename.name,"landusemap",FALSE,TRUE,TRUE,
             &config->landusemap,&config->landusemap_size,npft,ncft,config))
   {
     freemetadata(&metadata);
@@ -117,9 +108,7 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
   }
   freemetadata(&metadata);
   if(config->landusemap==NULL)
-    config->landusemap=defaultcftmap(&config->landusemap_size,"landusemap",FALSE,TRUE,npft,ncft,config);
-  if(isroot(*config) && isurban(config->landusemap,config->landusemap_size,ncft,config))
-    fprintf(stderr,"REMARK004: Land use data file contains urban area, is paramaterized as bare soil and is converted from natural stands only, not tested for global runs.\n");
+    config->landusemap=defaultcftmap(&config->landusemap_size,"landusemap",FALSE,TRUE,TRUE,npft,ncft,config);
   if(landuse->landuse.var_len!=2*config->landusemap_size && landuse->landuse.var_len!=4*config->landusemap_size)
   {
     if(isroot(*config))
@@ -142,7 +131,7 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
       freelanduse(landuse,config);
       return NULL;
     }
-    if(getmap(metadata.map,config->sdate_filename.name,"sdatemap",TRUE,FALSE,
+    if(getmap(metadata.map,config->sdate_filename.name,"sdatemap",TRUE,FALSE,FALSE,
               &config->sdatemap,&config->sdatemap_size,npft,ncft,config))
     {
       freemetadata(&metadata);
@@ -150,7 +139,7 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
       return NULL;
     }
     if(config->sdatemap==NULL)
-      config->sdatemap=defaultcftmap(&config->sdatemap_size,"sdatemap",TRUE,FALSE,npft,ncft,config);
+      config->sdatemap=defaultcftmap(&config->sdatemap_size,"sdatemap",TRUE,FALSE,FALSE,npft,ncft,config);
     freemetadata(&metadata);
     if(landuse->sdate.var_len!=2*config->sdatemap_size)
     {
@@ -204,7 +193,7 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
       if(isroot(*config))
         fprintf(stderr,"WARNING044: No climate source defined in crop PHU file.\n");
     }
-    if(getmap(metadata.map,config->crop_phu_filename.name,"crop_phumap",TRUE,FALSE,
+    if(getmap(metadata.map,config->crop_phu_filename.name,"crop_phumap",TRUE,FALSE,FALSE,
               &config->crop_phumap,&config->crop_phumap_size,npft,ncft,config))
     {
       freemetadata(&metadata);
@@ -212,7 +201,7 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
       return NULL;
     }
     if(config->crop_phumap==NULL)
-      config->crop_phumap=defaultcftmap(&config->crop_phumap_size,"crop_phumap",TRUE,FALSE,npft,ncft,config);
+      config->crop_phumap=defaultcftmap(&config->crop_phumap_size,"crop_phumap",TRUE,FALSE,FALSE,npft,ncft,config);
     if(landuse->crop_phu.var_len!=2*config->crop_phumap_size)
     {
       if(isroot(*config))
@@ -278,7 +267,7 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
       freelanduse(landuse,config);
       return NULL;
     }
-    if(getmap(metadata.map,config->fertilizer_nr_filename.name,"fertilizermap",FALSE,FALSE,
+    if(getmap(metadata.map,config->fertilizer_nr_filename.name,"fertilizermap",FALSE,FALSE,FALSE,
               &config->fertilizermap,&config->fertilizermap_size,npft,ncft,config))
     {
       freemetadata(&metadata);
@@ -287,7 +276,7 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
     }
     freemetadata(&metadata);
     if(config->fertilizermap==NULL)
-      config->fertilizermap=defaultcftmap(&config->fertilizermap_size,"fertilizermap",FALSE,FALSE,npft,ncft,config);
+      config->fertilizermap=defaultcftmap(&config->fertilizermap_size,"fertilizermap",FALSE,FALSE,FALSE,npft,ncft,config);
     if(config->fertilizer_nr_filename.fmt!=SOCK)
       checkyear("fertilizer",&landuse->fertilizer_nr,config);
     if(landuse->fertilizer_nr.var_len!=2*config->fertilizermap_size)
@@ -316,7 +305,7 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
       freelanduse(landuse,config);
       return NULL;
     }
-    if(getmap(metadata.map,config->manure_nr_filename.name,"manuremap",FALSE,FALSE,
+    if(getmap(metadata.map,config->manure_nr_filename.name,"manuremap",FALSE,FALSE,FALSE,
               &config->manuremap,&config->manuremap_size,npft,ncft,config))
     {
       freemetadata(&metadata);
@@ -325,7 +314,7 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
     }
     freemetadata(&metadata);
     if(config->manuremap==NULL)
-      config->manuremap=defaultcftmap(&config->manuremap_size,"manuremap",FALSE,FALSE,npft,ncft,config);
+      config->manuremap=defaultcftmap(&config->manuremap_size,"manuremap",FALSE,FALSE,FALSE,npft,ncft,config);
     if(landuse->manure_nr.var_len!=2*config->manuremap_size)
     {
       if(isroot(*config))
@@ -359,7 +348,7 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
       freelanduse(landuse,config);
       return NULL;
     }
-    if(getmap(metadata.map,config->residue_data_filename.name,"residuemap",FALSE,FALSE,
+    if(getmap(metadata.map,config->residue_data_filename.name,"residuemap",FALSE,TRUE,FALSE,
               &config->residuemap,&config->residuemap_size,npft,ncft,config))
     {
       freemetadata(&metadata);
@@ -368,7 +357,7 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
     }
     freemetadata(&metadata);
     if(config->residuemap==NULL)
-      config->residuemap=defaultcftmap(&config->residuemap_size,"residuemap",FALSE,FALSE,npft,ncft,config);
+      config->residuemap=defaultcftmap(&config->residuemap_size,"residuemap",FALSE,TRUE,FALSE,npft,ncft,config);
     if(landuse->residue_on_field.var_len!=config->residuemap_size)
     {
       if(isroot(*config))
@@ -459,14 +448,25 @@ Landuse initlanduse(int npft,      /**< number of natural PFTs */
 static Real reducelanduse(Cell *cell,Real sum,int ncft,int nagtree)
 {
   int i,j;
-  if(cell->ml.landfrac[0].grass[1]>sum)
+  /* reduce fallow before any actual landuse */
+  if(cell->ml.landfrac[0].fallow>sum)
   {
-    cell->ml.landfrac[0].grass[1]-=sum;
+    cell->ml.landfrac[0].fallow-=sum;
     return 0.0;
   }
-  if(cell->ml.landfrac[1].grass[1]>sum)
+  if(cell->ml.landfrac[1].fallow>sum)
   {
-    cell->ml.landfrac[1].grass[1]-=sum;
+    cell->ml.landfrac[1].fallow-=sum;
+    return 0.0;
+  }
+  if(cell->ml.landfrac[0].grassland>sum)
+  {
+    cell->ml.landfrac[0].grassland-=sum;
+    return 0.0;
+  }
+  if(cell->ml.landfrac[1].grassland>sum)
+  {
+    cell->ml.landfrac[1].grassland-=sum;
     return 0.0;
   }
   for(j=0; j<2; j++)
@@ -483,12 +483,16 @@ static Real reducelanduse(Cell *cell,Real sum,int ncft,int nagtree)
         cell->ml.landfrac[j].ag_tree[i]-=sum;
         return 0;
       }
-    for(i=0; i<NGRASS; i++)
-      if(cell->ml.landfrac[j].grass[i]>sum)
-      {
-        cell->ml.landfrac[j].grass[i]-=sum;
-        return 0;
-      }
+    if(cell->ml.landfrac[j].others_annual>sum)
+    {
+      cell->ml.landfrac[j].others_annual-=sum;
+      return 0;
+    }
+    if(cell->ml.landfrac[j].others_perennial>sum)
+    {
+      cell->ml.landfrac[j].others_perennial-=sum;
+      return 0;
+    }
     if(cell->ml.landfrac[j].biomass_tree>sum)
     {
       cell->ml.landfrac[j].biomass_tree-=sum;
@@ -548,12 +552,12 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
         for(j=0;j<2*ncft;j++)
           grid[cell].ml.sdate_fixed[j]=0;
         for(j=0;j<config->sdatemap_size;j++)
-          if(config->sdatemap[j]==NOT_FOUND)
+          if(config->sdatemap[j]==NOT_FOUND || config->sdatemap[j]==FALLOW)
             count++; /* ignore data */
           else
             grid[cell].ml.sdate_fixed[config->sdatemap[j]]=dates[count++];
         for(j=0;j<config->sdatemap_size;j++)
-          if(config->sdatemap[j]==NOT_FOUND)
+          if(config->sdatemap[j]==NOT_FOUND || config->sdatemap[j]==FALLOW)
             count++; /* ignore data */
           else
             grid[cell].ml.sdate_fixed[config->sdatemap[j]+ncft]=dates[count++];
@@ -571,7 +575,7 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
         }
       }
       else
-        count+=2*ncft;
+        count+=2*config->sdatemap_size;
     free(dates);
   }
   if(config->crop_phu_option>=PRESCRIBED_CROP_PHU)
@@ -587,12 +591,12 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
         for(j=0; j<2*ncft; j++)
           grid[cell].ml.crop_phu_fixed[j]=0;
         for(j=0;j<config->crop_phumap_size;j++)
-          if(config->crop_phumap[j]==NOT_FOUND)
+          if(config->crop_phumap[j]==NOT_FOUND || config->crop_phumap[j]==FALLOW)
             count++; /* ignore data */
           else
             grid[cell].ml.crop_phu_fixed[config->crop_phumap[j]]=data[count++];
         for(j=0;j<config->crop_phumap_size;j++)
-          if(config->crop_phumap[j]==NOT_FOUND)
+          if(config->crop_phumap[j]==NOT_FOUND || config->crop_phumap[j]==FALLOW)
             count++; /* ignore data */
           else
             grid[cell].ml.crop_phu_fixed[config->crop_phumap[j]+ncft]=data[count++];
@@ -610,7 +614,7 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
         }
       }
       else
-        count+=2*ncft;
+        count+=2*config->crop_phumap_size;
     free(data);
   } /* end crop_phu*/
   /* read landuse data */
@@ -690,16 +694,30 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
             {
               if(config->landusemap[j]==NOT_FOUND)
                 count++; /* ignore data */
+              else if(config->landusemap[j]==FALLOW)
+              {
+                grid[cell].ml.landfrac[i].fallow+=data[count++];
+              }
               else if(config->landusemap[j]<ncft)
               {
                 grid[cell].ml.landfrac[i].crop[config->landusemap[j]]+=data[count++];
                 grid[cell].ml.irrig_system->crop[config->landusemap[j]]=p;
                 grid[cell].ml.irrig_system->crop[config->rice_pft-npft]=SURF;                               //TODO this should be a flag
               }
-              else if(config->landusemap[j]<ncft+NGRASS)
+              else if(config->landusemap[j]==ncft)
               {
-                grid[cell].ml.landfrac[i].grass[config->landusemap[j]-ncft]+=data[count++];
-                grid[cell].ml.irrig_system->grass[config->landusemap[j]-ncft]=p;
+                grid[cell].ml.landfrac[i].others_annual+=data[count++];
+                grid[cell].ml.irrig_system->others_annual=p;
+              }
+              else if(config->landusemap[j]==ncft+1)
+              {
+                grid[cell].ml.landfrac[i].others_perennial+=data[count++];
+                grid[cell].ml.irrig_system->others_perennial=p;
+              }
+              else if(config->landusemap[j]==ncft+2)
+              {
+                grid[cell].ml.landfrac[i].grassland+=data[count++];
+                grid[cell].ml.irrig_system->grassland=p;
               }
               else if(config->landusemap[j]==ncft+NGRASS)
               {
@@ -716,10 +734,14 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
                 grid[cell].ml.landfrac[i].woodplantation+=data[count++];
                 grid[cell].ml.irrig_system->woodplantation=p;
               }
-              else
+              else if(config->landusemap[j]<ncft+NGRASS+NBIOMASSTYPE+config->nwptype+config->nagtree)
               {
                 grid[cell].ml.landfrac[i].ag_tree[config->landusemap[j]-ncft-NGRASS-NBIOMASSTYPE-config->nwptype]+=data[count++];
-                grid[cell].ml.irrig_system[i].ag_tree[config->landusemap[j]-ncft-NGRASS-NBIOMASSTYPE-config->nwptype]=p;
+                grid[cell].ml.irrig_system->ag_tree[config->landusemap[j]-ncft-NGRASS-NBIOMASSTYPE-config->nwptype]=p;
+              }
+              else
+              {
+                grid[cell].ml.landfrac[i].urban+=data[count++];
               }
             }
             else
@@ -734,64 +756,40 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
         for (j = 0; j < ncft; j++)
         {
           grid[cell].ml.landfrac[0].crop[j] += grid[cell].ml.landfrac[1].crop[j];
-          grid[cell].ml.landfrac[1].crop[j] = 0;
-          grid[cell].ml.irrig_system->crop[j] = NOIRRIG;
         }
-        for (j = 0; j < NGRASS; j++)
-        {
-          grid[cell].ml.landfrac[0].grass[j] += grid[cell].ml.landfrac[1].grass[j];
-          grid[cell].ml.landfrac[1].grass[j] = 0;
-          grid[cell].ml.irrig_system->grass[j] = NOIRRIG;
-        }
+        grid[cell].ml.landfrac[0].grassland += grid[cell].ml.landfrac[1].grassland;
+        grid[cell].ml.landfrac[0].others_annual += grid[cell].ml.landfrac[1].others_annual;
+        grid[cell].ml.landfrac[0].others_perennial += grid[cell].ml.landfrac[1].others_perennial;
         grid[cell].ml.landfrac[0].biomass_grass += grid[cell].ml.landfrac[1].biomass_grass;
-        grid[cell].ml.landfrac[1].biomass_grass = 0;
-        grid[cell].ml.irrig_system->biomass_grass = NOIRRIG;
         grid[cell].ml.landfrac[0].biomass_tree += grid[cell].ml.landfrac[1].biomass_tree;
-        grid[cell].ml.landfrac[1].biomass_tree = 0;
-        grid[cell].ml.irrig_system->biomass_tree = NOIRRIG;
         for (j = 0; j < config->nagtree; j++)
         {
           grid[cell].ml.landfrac[0].ag_tree[j] += grid[cell].ml.landfrac[1].ag_tree[j];
-          grid[cell].ml.landfrac[1].ag_tree[j] = 0;
-          grid[cell].ml.irrig_system->ag_tree[j] = NOIRRIG;
         }
         grid[cell].ml.landfrac[0].woodplantation += grid[cell].ml.landfrac[1].woodplantation;
-        grid[cell].ml.landfrac[1].woodplantation=0;
-        grid[cell].ml.irrig_system->woodplantation = NOIRRIG;
+        grid[cell].ml.landfrac[0].fallow += grid[cell].ml.landfrac[1].fallow;
+        initlandfracitem(grid[cell].ml.landfrac+1,0,ncft,config->nagtree);
+        initirrigsystem(grid[cell].ml.irrig_system,NOIRRIG,ncft,config->nagtree);
         break;
       case ALL_IRRIGATION:
         for (j = 0; j < ncft; j++)
         {
           grid[cell].ml.landfrac[1].crop[j] += grid[cell].ml.landfrac[0].crop[j];
-          grid[cell].ml.landfrac[0].crop[j] = 0;
-          if (!grid[cell].skip)
-            grid[cell].ml.irrig_system->crop[j] = grid[cell].ml.manage.par->default_irrig_system; /*default national irrigation system (Rohwer & Gerten 2007)*/
         }
-        for (j = 0; j < NGRASS; j++)
-        {
-          grid[cell].ml.landfrac[1].grass[j] += grid[cell].ml.landfrac[0].grass[j];
-          grid[cell].ml.landfrac[0].grass[j] = 0;
-          if (!grid[cell].skip)
-            grid[cell].ml.irrig_system->grass[j] = grid[cell].ml.manage.par->default_irrig_system;
-        }
+        grid[cell].ml.landfrac[1].grassland += grid[cell].ml.landfrac[0].grassland;
+        grid[cell].ml.landfrac[1].others_annual += grid[cell].ml.landfrac[0].others_annual;
+        grid[cell].ml.landfrac[1].others_perennial += grid[cell].ml.landfrac[0].others_perennial;
         grid[cell].ml.landfrac[1].biomass_grass += grid[cell].ml.landfrac[0].biomass_grass;
-        grid[cell].ml.landfrac[0].biomass_grass = 0;
-        if (!grid[cell].skip)
-          grid[cell].ml.irrig_system->biomass_grass = grid[cell].ml.manage.par->default_irrig_system;
         grid[cell].ml.landfrac[1].biomass_tree += grid[cell].ml.landfrac[0].biomass_tree;
-        grid[cell].ml.landfrac[0].biomass_tree = 0;
-        grid[cell].ml.irrig_system->biomass_tree = grid[cell].ml.manage.par->default_irrig_system;
         for (j = 0; j < config->nagtree; j++)
         {
           grid[cell].ml.landfrac[1].ag_tree[j] += grid[cell].ml.landfrac[0].ag_tree[j];
-          grid[cell].ml.landfrac[0].ag_tree[j] = 0;
-          if (!grid[cell].skip)
-            grid[cell].ml.irrig_system->ag_tree[j] = grid[cell].ml.manage.par->default_irrig_system; /*default national irrigation system (Rohwer & Gerten 2007)*/
         }
         grid[cell].ml.landfrac[1].woodplantation += grid[cell].ml.landfrac[0].woodplantation;
-        grid[cell].ml.landfrac[0].woodplantation = 0;
+        grid[cell].ml.landfrac[1].fallow += grid[cell].ml.landfrac[0].fallow;
+        initlandfracitem(grid[cell].ml.landfrac,0,ncft,config->nagtree);
         if (!grid[cell].skip)
-          grid[cell].ml.irrig_system->woodplantation = grid[cell].ml.manage.par->default_irrig_system;
+          initirrigsystem(grid[cell].ml.irrig_system,grid[cell].ml.manage.par->default_irrig_system,ncft,config->nagtree);
         break;
     } /* of switch(...) */
 
@@ -834,11 +832,12 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
         grid[cell].ml.landfrac[0].crop[j]=grid[cell].ml.landfrac[1].crop[j]=0;
       for(j=0; j<config->nagtree; j++)
         grid[cell].ml.landfrac[0].ag_tree[j]=grid[cell].ml.landfrac[1].ag_tree[j]=0;
-      grid[cell].ml.landfrac[0].grass[0]=grid[cell].ml.landfrac[1].grass[0]=0;
+      grid[cell].ml.landfrac[0].others_annual=grid[cell].ml.landfrac[1].others_annual=0;
+      grid[cell].ml.landfrac[0].others_perennial=grid[cell].ml.landfrac[1].others_perennial=0;
       grid[cell].ml.landfrac[0].biomass_grass=grid[cell].ml.landfrac[1].biomass_grass=
       grid[cell].ml.landfrac[0].biomass_tree=grid[cell].ml.landfrac[1].biomass_tree=0;
       grid[cell].ml.landfrac[0].woodplantation=grid[cell].ml.landfrac[1].woodplantation=0;
-
+      grid[cell].ml.landfrac[0].fallow=grid[cell].ml.landfrac[1].fallow=0;
     }
 
     /* force tinyfrac for all crops only on pixels with valid soil */
@@ -862,14 +861,23 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
         }
         if (grid[cell].ml.landfrac[0].ag_tree[j] < param.tinyfrac) grid[cell].ml.landfrac[0].ag_tree[j] = param.tinyfrac;
       }
-      for(j=0; j<NGRASS; j++)
+      if (grid[cell].ml.landfrac[0].grassland < param.tinyfrac) grid[cell].ml.landfrac[0].grassland = param.tinyfrac;
+      if (grid[cell].ml.landfrac[1].grassland < param.tinyfrac)
       {
-        if (grid[cell].ml.landfrac[0].grass[j] < param.tinyfrac) grid[cell].ml.landfrac[0].grass[j] = param.tinyfrac;
-        if (grid[cell].ml.landfrac[1].grass[j] < param.tinyfrac)
-        {
-          grid[cell].ml.landfrac[1].grass[j] = param.tinyfrac;
-          grid[cell].ml.irrig_system->grass[j] = grid[cell].ml.manage.par->default_irrig_system;
-        }
+        grid[cell].ml.landfrac[1].grassland = param.tinyfrac;
+        grid[cell].ml.irrig_system->grassland = grid[cell].ml.manage.par->default_irrig_system;
+      }
+      if (grid[cell].ml.landfrac[0].others_annual < param.tinyfrac) grid[cell].ml.landfrac[0].others_annual = param.tinyfrac;
+      if (grid[cell].ml.landfrac[1].others_annual < param.tinyfrac)
+      {
+        grid[cell].ml.landfrac[1].others_annual = param.tinyfrac;
+        grid[cell].ml.irrig_system->others_annual = grid[cell].ml.manage.par->default_irrig_system;
+      }
+      if (grid[cell].ml.landfrac[0].others_perennial < param.tinyfrac) grid[cell].ml.landfrac[0].others_perennial = param.tinyfrac;
+      if (grid[cell].ml.landfrac[1].others_perennial < param.tinyfrac)
+      {
+        grid[cell].ml.landfrac[1].others_perennial = param.tinyfrac;
+        grid[cell].ml.irrig_system->others_perennial = grid[cell].ml.manage.par->default_irrig_system;
       }
       if (grid[cell].ml.landfrac[1].biomass_tree < param.tinyfrac)
       {
@@ -935,11 +943,12 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
           grid[cell].ml.landfrac[0].crop[j] /= sum;
           grid[cell].ml.landfrac[1].crop[j] /= sum;
         }
-        for (j = 0; j < NGRASS; j++)
-        {
-          grid[cell].ml.landfrac[0].grass[j] = 0;
-          grid[cell].ml.landfrac[1].grass[j] = 0;
-        }
+        grid[cell].ml.landfrac[0].grassland = 0;
+        grid[cell].ml.landfrac[1].grassland = 0;
+        grid[cell].ml.landfrac[0].others_annual = 0;
+        grid[cell].ml.landfrac[1].others_annual = 0;
+        grid[cell].ml.landfrac[0].others_perennial = 0;
+        grid[cell].ml.landfrac[1].others_perennial = 0;
         for (j = 0; j < config->nagtree; j++)
         {
           grid[cell].ml.landfrac[0].ag_tree[j] = 0;
@@ -951,6 +960,8 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
         grid[cell].ml.landfrac[1].biomass_tree = 0;
         grid[cell].ml.landfrac[0].woodplantation=0;
         grid[cell].ml.landfrac[1].woodplantation=0;
+        grid[cell].ml.landfrac[0].fallow=0;
+        grid[cell].ml.landfrac[1].fallow=0;
       }
     }
 /** temporary set everything to irrigated maize */
