@@ -98,8 +98,10 @@ void update_wetland(Cell *cell,          /**< pointer to cell */
   Real wtable_use, lambda;
   Real cti_min, cti_max, p_min, p_max;
   Bool iswetland_change, iswetland;
+#ifdef ADJUST_CSHIFT
   Pool ctotal;
   Poolpar kmean_pft, cshift;
+#endif
   Real crop_wetland;
   Real frac;
 #ifdef CHECK_BALANCE
