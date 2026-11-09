@@ -37,10 +37,7 @@ Stocks sowing_prescribe(Cell *cell,          /**< pointer to cell */
   s3=findlandusetype(cell->standlist,SETASIDE_WETLAND);
   if (s!=NOT_FOUND||s2!=NOT_FOUND||s3!=NOT_FOUND)
   {
-    if(config->others_to_crop)
-       cft_other=(fabs(cell->coord.lat)>30) ? config->cft_temp : config->cft_tropic;
-    else
-       cft_other=-1;
+    cft_other=(fabs(cell->coord.lat)>30) ? config->cft_temp : config->cft_tropic;
     for (cft=0; cft<ncft; cft++)
     {
       croppar=config->pftpar[npft+cft].data;

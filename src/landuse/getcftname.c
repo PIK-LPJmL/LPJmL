@@ -24,6 +24,8 @@ const char *getcftname(int index,           /**< index of band */
                        const Config *config /**< LPJmL configuration */
                       )                     /** \return name of band or NULL */
 {
+  if(index==FALLOW)
+    return fallow_names[0];
   if(index>=0 && index<ncft)
     return config->pftpar[npft+index].name;
   index-=ncft;

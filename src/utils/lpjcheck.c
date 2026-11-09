@@ -28,7 +28,7 @@
 #include "urban.h"
 
 #define NTYPES 3 /* number of PFT types: grass, tree, crop */
-#define NSTANDTYPES 16 /* number of stand types / land use types as defined in landuse.h*/
+#define NSTANDTYPES 17 /* number of stand types / land use types as defined in landuse.h*/
 
 #define USAGE "\nUsage: %s [-h] [-v] [-q] [-nocheck] [-ofiles] [-param] [-vv]\n"\
               "       [-couple hostname[:port]] [-pedantic]\n"\
@@ -61,7 +61,8 @@ int main(int argc,char **argv)
   standtype[AGRICULTURE]=&agriculture_stand;
   standtype[MANAGEDFOREST]=&managedforest_stand;
   standtype[GRASSLAND]=&grassland_stand;
-  standtype[OTHERS]=&others_stand;
+  standtype[OTHERS_ANNUAL]=&others_annual_stand;
+  standtype[OTHERS_PERENNIAL]=&others_perennial_stand;
   standtype[BIOMASS_TREE]=&biomass_tree_stand;
   standtype[BIOMASS_GRASS]=&biomass_grass_stand;
   standtype[AGRICULTURE_TREE]=&agriculture_tree_stand;

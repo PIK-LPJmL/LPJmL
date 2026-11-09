@@ -33,6 +33,7 @@ void update_annual_cell(Cell *cell,          /**< Pointer to cell */
   Pftcroppar *croppar;
   Real mintemp[N];
   Stocks litter_neg;
+  Real urban_sum=0.0;
   Real natfrac,wetlandfrac,natwetfrac;
 #ifdef CHECK_BALANCE
 //anpp, influx and arh do not change
@@ -121,6 +122,8 @@ void update_annual_cell(Cell *cell,          /**< Pointer to cell */
       natfrac+=stand->frac;
     if(getlandusetype(stand) == WETLAND)
       wetlandfrac+=stand->frac;
+    if(getlandusetype(stand) == URBAN)
+      urban_sum+=stand->frac;
   } /* of foreachstand */
 #ifdef CHECK_BALANCE
   end_w+=cell->balance.excess_water;
@@ -198,6 +201,7 @@ void update_annual_cell(Cell *cell,          /**< Pointer to cell */
     stand->cell->balance.soil_storage+=soilwater(&stand->soil)*stand->frac*stand->cell->coord.area;
   }
   getoutput(&cell->output,LAND_AREA,config)+=cell->coord.area*(1-cell->lakefrac-cell->ml.reservoirfrac);
+  getoutput(&cell->output,URBAN_AREA,config)+=cell->coord.area*urban_sum;
   //cell->output.soil_storage+=cell->balance.excess_water*cell->coord.area; /* now tracked in separate flux */
 #if defined IMAGE && defined COUPLED
   if(config->sim_id==LPJML_IMAGE)

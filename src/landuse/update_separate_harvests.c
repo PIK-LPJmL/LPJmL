@@ -30,7 +30,7 @@ void update_separate_harvests(Output *output,      /**< pointer to output */
   crop=pft->data;
   nnat=getnnat(npft,config);
   nirrig=getnirrig(ncft,config);
-  index=(getlandusetype(pft->stand)==OTHERS) ? rothers(ncft) : pft->par->id-npft;
+  index=(getlandusetype(pft->stand)==OTHERS_ANNUAL) ? rothers_annual(ncft) : pft->par->id-npft;
   if(crop->sh!=NULL)
   {
     if(output->syear[pft->par->id-npft+irrigation*ncft]>epsilon)
@@ -48,16 +48,16 @@ void update_separate_harvests(Output *output,      /**< pointer to output */
     else
       getoutputindex(output,HDATE,pft->par->id-npft+irrigation*ncft,config)=day;
     separate_harvests(output->syear2[pft->par->id-npft+irrigation*ncft],
-                   &getoutputindex(output,CFT_ABOVEGBMC,index+irrigation*(ncft+NGRASS),config),
-                   &getoutputindex(output,CFT_ABOVEGBMC2,index+irrigation*(ncft+NGRASS),config),
+                   &getoutputindex(output,CFT_ABOVEGBMC,index+irrigation*getncrop(ncft),config),
+                   &getoutputindex(output,CFT_ABOVEGBMC2,index+irrigation*getncrop(ncft),config),
                    (crop->ind.leaf.carbon+crop->ind.pool.carbon+crop->ind.so.carbon)*pft->nind);
     separate_harvests(output->syear2[pft->par->id-npft+irrigation*ncft],
-                   &getoutputindex(output,CFT_ABOVEGBMN,index+irrigation*(ncft+NGRASS),config),
-                   &getoutputindex(output,CFT_ABOVEGBMN2,index+irrigation*(ncft+NGRASS),config),
+                   &getoutputindex(output,CFT_ABOVEGBMN,index+irrigation*getncrop(ncft),config),
+                   &getoutputindex(output,CFT_ABOVEGBMN2,index+irrigation*getncrop(ncft),config),
                    (crop->ind.leaf.nitrogen+crop->ind.pool.nitrogen+crop->ind.so.nitrogen)*pft->nind);
     separate_harvests(output->syear2[pft->par->id-npft+irrigation*ncft],
-                   &getoutputindex(output,CFT_PET,(index+irrigation*(ncft+NGRASS)),config),
-                   &getoutputindex(output,CFT_PET2,(index+irrigation*(ncft+NGRASS)),config),
+                   &getoutputindex(output,CFT_PET,(index+irrigation*getncrop(ncft)),config),
+                   &getoutputindex(output,CFT_PET2,(index+irrigation*getncrop(ncft)),config),
                    crop->sh->petsum);
     separate_harvests(output->syear2[pft->par->id-npft+irrigation*ncft],
                    &getoutputindex(output,CFT_NIR,(index+irrigation*nirrig),config),
@@ -76,24 +76,24 @@ void update_separate_harvests(Output *output,      /**< pointer to output */
                    &getoutputindex(output,CFT_INTERC2,(index+irrigation*nirrig),config),
                    crop->sh->intercsum);
     separate_harvests(output->syear2[pft->par->id-npft+irrigation*ncft],
-                   &getoutputindex(output,CFT_PREC,(index+irrigation*(ncft+NGRASS)),config),
-                   &getoutputindex(output,CFT_PREC2,(index+irrigation*(ncft+NGRASS)),config),
+                   &getoutputindex(output,CFT_PREC,(index+irrigation*getncrop(ncft)),config),
+                   &getoutputindex(output,CFT_PREC2,(index+irrigation*getncrop(ncft)),config),
                    crop->sh->precsum);
     separate_harvests(output->syear2[pft->par->id-npft+irrigation*ncft],
-                   &getoutputindex(output,GROWING_PERIOD,(index+irrigation*(ncft+NGRASS)),config),
-                   &getoutputindex(output,GROWING_PERIOD2,(index+irrigation*(ncft+NGRASS)),config),
+                   &getoutputindex(output,GROWING_PERIOD,(index+irrigation*getncrop(ncft)),config),
+                   &getoutputindex(output,GROWING_PERIOD2,(index+irrigation*getncrop(ncft)),config),
                    crop->sh->lgp);
     separate_harvests(output->syear2[pft->par->id-npft+irrigation*ncft],
-                   &getoutputindex(output,CFT_SRAD,(index+irrigation*(ncft+NGRASS)),config),
-                   &getoutputindex(output,CFT_SRAD2,(index+irrigation*(ncft+NGRASS)),config),
+                   &getoutputindex(output,CFT_SRAD,(index+irrigation*getncrop(ncft)),config),
+                   &getoutputindex(output,CFT_SRAD2,(index+irrigation*getncrop(ncft)),config),
                    crop->sh->sradsum);
     separate_harvests(output->syear2[pft->par->id-npft+irrigation*ncft],
                    &getoutputindex(output,CFT_AIRRIG,(index+irrigation*nirrig),config),
                    &getoutputindex(output,CFT_AIRRIG2,(index+irrigation*nirrig),config),
                    crop->sh->irrig_apply);
     separate_harvests(output->syear2[pft->par->id-npft+irrigation*ncft],
-                   &getoutputindex(output,CFT_TEMP,(index+irrigation*(ncft+NGRASS)),config),
-                   &getoutputindex(output,CFT_TEMP2,(index+irrigation*(ncft+NGRASS)),config),
+                   &getoutputindex(output,CFT_TEMP,(index+irrigation*getncrop(ncft)),config),
+                   &getoutputindex(output,CFT_TEMP2,(index+irrigation*getncrop(ncft)),config),
                    crop->sh->tempsum);
     separate_harvests(output->syear2[pft->par->id-npft+irrigation*ncft],
                    &getoutputindex(output,HUSUM,(pft->par->id-npft+irrigation*ncft),config),
@@ -134,9 +134,9 @@ void update_separate_harvests(Output *output,      /**< pointer to output */
   }
   else
   {
-    getoutputindex(output,CFT_ABOVEGBMC,index+irrigation*(ncft+NGRASS),config)=
+    getoutputindex(output,CFT_ABOVEGBMC,index+irrigation*getncrop(ncft),config)=
       (crop->ind.leaf.carbon+crop->ind.pool.carbon+crop->ind.so.carbon)*pft->nind;
-    getoutputindex(output,CFT_ABOVEGBMN,index+irrigation*(ncft+NGRASS),config)=
+    getoutputindex(output,CFT_ABOVEGBMN,index+irrigation*getncrop(ncft),config)=
       (crop->ind.leaf.nitrogen+crop->ind.pool.nitrogen+crop->ind.so.nitrogen)*pft->nind;
     if(getlandusetype(pft->stand)==AGRICULTURE)
     {

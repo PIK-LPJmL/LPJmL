@@ -18,6 +18,7 @@
 #define AGRICULTURE_H
 
 extern Standtype agriculture_stand;
+extern Standtype others_annual_stand;
 extern Standtype managedforest_stand;
 extern Standtype setaside_rf_stand;
 extern Standtype setaside_ir_stand;

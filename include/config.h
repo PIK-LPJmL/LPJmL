@@ -237,7 +237,6 @@ struct config
   Bool param_out;               /**< print LPJmL parameter */
   Bool ofiles;                  /**< list only all output files */
   Bool check_climate;           /**< check climate input data for NetCDF files */
-  Bool others_to_crop;          /**< move PFT type others into PFT crop, cft_tropic for tropical, cft_temp for temperate */
   Bool max_firesize;            /**< input for maximum fire size enabled (TRUE/FALSE) */
   int cft_temp;
   int cft_tropic;
@@ -255,6 +254,7 @@ struct config
   MPI_Comm comm; /**< MPI communicator */
   int offset;
 #endif
+  char *others_alias;     /**< alias for deprecated "others" land-use type */
   char *write_restart_filename; /**< filename of restart file */
   char *checkpoint_restart_filename; /**< filename of checkpoint restart file */
   Bool ischeckpoint;      /**< run from checkpoint file ? (TRUE/FALSE) */

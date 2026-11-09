@@ -21,7 +21,8 @@
 int *defaultcftmap(int *size,           /**< size of CFT map array */
                    const char *name,    /**< name of map */
                    Bool cftonly,        /**< set only crop PFTs */
-                   Bool urban,
+                   Bool isfallow,       /**< include fallow */
+                   Bool urban,          /**< include urban area */
                    int npft,            /**< number of natural PFTs */
                    int ncft,            /**< number of crop PFTs */
                    const Config *config /**< LPJ configuration */
@@ -29,15 +30,26 @@ int *defaultcftmap(int *size,           /**< size of CFT map array */
 {
   int *cftmap;
   int cft;
-  *size=(cftonly) ? ncft : getnirrig(ncft,config)+urban;
+  *size=(cftonly) ? ncft : getnirrig(ncft,config);
+  if(isfallow)
+    (*size)++;
+  if(urban)
+    (*size)++;
   cftmap=newvec(int,*size);
   if(cftmap==NULL)
   {
     printallocerr("cftmap");
     return NULL;
   }
-  for(cft=0;cft<*size;cft++)
-    cftmap[cft]=cft;
+  if(isfallow)
+  {
+    for(cft=0;cft<*size-1;cft++)
+      cftmap[cft]=cft;
+    cftmap[*size-1]=FALLOW;
+  }
+  else
+    for(cft=0;cft<*size;cft++)
+      cftmap[cft]=cft;
   if(isroot(*config))
   {
     fprintf(stderr,"WARNING011: Map '%s' not found, set to [",name);
@@ -48,12 +60,14 @@ int *defaultcftmap(int *size,           /**< size of CFT map array */
         fprintf(stderr,",\"%s\"",grassland_names[cft]);
       for(cft=0;cft<NBIOMASSTYPE;cft++)
         fprintf(stderr,",\"%s\"",biomass_names[cft]);
-      for(cft=0;cft<config->nwft;cft++)
+      for(cft=0;cft<config->nwptype;cft++)
         fprintf(stderr,",\"%s\"",woodplantation_names[cft]);
-      if(urban)
-        fprintf(stderr,",\"%s\"",urban_name);
       for(cft=0;cft<config->nagtree;cft++)
         fprintf(stderr,",\"%s\"",config->pftpar[npft-config->nagtree+cft].name);
+      if(urban)
+        fprintf(stderr,",\"%s\"",urban_name);
+      if(isfallow)
+        fprintf(stderr,",\"%s\"",fallow_names[0]);
     }
     fputs("].\n",stderr);
   }

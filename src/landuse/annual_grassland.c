@@ -60,7 +60,7 @@ Bool annual_grassland(Stand *stand,         /**< Pointer to stand */
   grassland=stand->data;
 
   nnat=getnnat(npft,config);
-  index=(getlandusetype(stand)==GRASSLAND) ? rmgrass(ncft) : rothers(ncft);
+  index=(getlandusetype(stand)==GRASSLAND) ? rmgrass(ncft) : rothers_perennial(ncft);
   nirrig=getnirrig(ncft,config);
   foreachpft(pft,p,&stand->pftlist)
   {
