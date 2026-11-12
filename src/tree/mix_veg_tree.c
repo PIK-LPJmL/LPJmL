@@ -39,7 +39,7 @@ Bool mix_veg_stock_tree(Pft *pft1,Pft *pft2,Real frac1, Real frac2,const Config 
   Pfttree *tree1;
   Pfttree *tree2;
   Bool isdead=FALSE;
-  Real nind,test;
+  Real nind,test,standfrac;
   tree1=pft1->data;
   tree2=pft2->data;
   nind=(pft1->nind*frac1+pft2->nind*frac2)/(frac1+frac2);
@@ -75,8 +75,14 @@ Bool mix_veg_stock_tree(Pft *pft1,Pft *pft2,Real frac1, Real frac2,const Config 
   }
   else
   {
+    standfrac=pft1->stand->frac;
+    pft1->stand->frac=frac1+frac2;
     litter_update(&pft1->stand->soil.litter,pft1,pft1->nind*frac1/(frac1+frac2),config);
+    pft1->stand->frac=standfrac;
+    standfrac=pft2->stand->frac;
+    pft2->stand->frac=frac1+frac2;
     litter_update(&pft1->stand->soil.litter,pft2,pft2->nind*frac2/(frac1+frac2),config);
+    pft2->stand->frac=standfrac;
     isdead=TRUE;
   }
   return isdead;

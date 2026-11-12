@@ -15,7 +15,7 @@
 ################################################################################
 
 # Purge all modules to start from clean environment
-#module purge
+module purge
 
 # Add piam module path if not present
 if [[ ":$MODULEPATH:" != *":/p/system/lenovo/ctt/modulefiles/defaults:"* ]]; then
@@ -23,8 +23,7 @@ if [[ ":$MODULEPATH:" != *":/p/system/lenovo/ctt/modulefiles/defaults:"* ]]; the
 fi
 
 # Load required modules
-#module load piam/1.27
-source /p/system/modulefiles/defaults/piam/module_load_piam_fast
+module load piam/1.27
 module unload json-c
 module load json-c/0.17
 module load intel/oneAPI/2024.0.0

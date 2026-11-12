@@ -52,7 +52,7 @@ of `major.minor.patch` with
 - Disable `ADJUST_CSHIFT` in `update_wetland`.
 - In `regrowth`, establish natural PFTs on the new stand before it is merged into the natural stand, using the annual precipitation of the cell instead of `PREC_MAX` (removed). Merge PFTs with `mix_veg_stock`, then update tree allometry and foliage cover and reduce tree and grass cover above their limits. Update the foliage cover after scaling in `deforest_for_timber`, `landexpansion` and `mixsetaside`.
 - Scale the individual density `nind` instead of the per-individual pools in `mix_veg_tree`.
-- Set the incoming biomass carbon `bm_inc.carbon` to zero in `mortality_tree` before `litter_update_tree` is called, because it was already allocated to the tissue pools.
+- Set the incoming biomass carbon `bm_inc.carbon` to zero in `mortality_tree`.
 - Read the sowing date and crop heat-unit data of the requested year instead of the actual year in `getlanduse`.
 - Remove the unused `landuse_year_const` entry from `lpjml_config_pnv.cjson`.
 
@@ -79,7 +79,9 @@ of `major.minor.patch` with
 - Kill grass PFTs at an inundation stress of 3 or more (previously above 3).
 - Report the withdrawn groundwater in `WD_GW`: zero `dmass_gw` before the output and balance updates.
 - Treat non-finite soil water and ice as floating point exceptions in `waterbalance`.
-- Move the unallocated annual NPP `bm_inc.carbon` into the litter (and `LITFALLC`) in `litter_update_grass` and `litter_update_tree`, in proportion to the killed fraction, as already done for `bm_inc.nitrogen`. Without this, carbon was lost when `update_wetland` converted a peatland PFT absent in the natural stand to litter, causing `CHECK_BALANCE` failures (for example at pixels 9576 and 18778, with and without methane).
+- Move the unallocated annual NPP `bm_inc.carbon` into the litter and `LITFALLC` in `update_wetland` before `litter_update` is called for a peatland PFT absent in the natural stand. Fixes `CHECK_BALANCE` failures (for example at pixels 9576 and 18778).
+- Scale `LITFALLC` and `LITFALLN` in `mix_veg_stock_tree` with the merged stand fraction when a PFT dies during mixing.
+- Use `Real` instead of `int` for the accumulated fraction `w` in `hydrotopes`.
 
 
 ## [6.2.0] - 2026-11-06

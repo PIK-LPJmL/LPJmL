@@ -46,10 +46,6 @@ void litter_update_tree(Litter *litter, /**< Litter pool */
     litter->item[pft->litter].agtop.leaf.nitrogen+=(pft->bm_inc.nitrogen+tree->fruit.nitrogen)/pft->nind*frac;
     getoutput(output,LITFALLN,config)+=(pft->bm_inc.nitrogen+tree->fruit.nitrogen)/pft->nind*frac*pft->stand->frac;
     getoutput(output,LITFALLC,config)+=tree->fruit.carbon/pft->nind*frac*pft->stand->frac;
-    /* unallocated annual NPP is not part of the PFT pools, so it has to be moved into the litter as well */
-    litter->item[pft->litter].agtop.leaf.carbon+=pft->bm_inc.carbon/pft->nind*frac;
-    getoutput(output,LITFALLC,config)+=pft->bm_inc.carbon/pft->nind*frac*pft->stand->frac;
-    pft->bm_inc.carbon-=pft->bm_inc.carbon/pft->nind*frac;
   }
   litter->item[pft->litter].agtop.leaf.carbon+=tree->ind.leaf.carbon*frac;
   getoutput(output,LITFALLC,config)+=tree->ind.leaf.carbon*frac*pft->stand->frac;

@@ -395,6 +395,13 @@ void update_wetland(Cell *cell,          /**< pointer to cell */
                 }
                 else
                 {
+                  /* unallocated annual NPP is not part of the PFT pools, so it has to be moved into the litter as well */
+                  if(pft->nind>0)
+                  {
+                    natstand->soil.litter.item[pft->litter].agtop.leaf.carbon+=pft->bm_inc.carbon/pft->nind*pft->nind;
+                    getoutput(&natstand->cell->output,LITFALLC,config)+=pft->bm_inc.carbon/pft->nind*pft->nind*pft->stand->frac;
+                    pft->bm_inc.carbon-=pft->bm_inc.carbon/pft->nind*pft->nind;
+                  }
                   litter_update(&natstand->soil.litter, pft,pft->nind,config);
                   delpft(&natstand->pftlist,natstand->pftlist.n-1);
                 }

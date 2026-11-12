@@ -96,31 +96,19 @@ wtime <- parsed_args$wtime
 # Define simulation runs
 # =============================================================================
 
-# runs <- tibble::tibble(
-#   sim_name = c(
-#     "spinup_methane", "spinup_no_methane", "transient_methane_pnv",
-#     "transient_no_methane_pnv", "transient_methane_lu",
-#     "transient_no_methane_lu"
-#   ),
-#   dependency = c(
-#     NA, NA, "spinup_methane", "spinup_no_methane", "spinup_methane",
-#     "spinup_no_methane"
-#   ),
-#   with_methane = c(NA, FALSE, NA, FALSE, NA, FALSE),
-#   landuse = c(NA, NA, "no", "no", NA, NA),
-#   wateruse = c(NA, NA, "no", "no", NA, NA)
-# )
-
 runs <- tibble::tibble(
-  sim_name = c("spinup_methane",
-    "transient_methane_lu"
+  sim_name = c(
+    "spinup_methane", "spinup_no_methane", "transient_methane_pnv",
+    "transient_no_methane_pnv", "transient_methane_lu",
+    "transient_no_methane_lu"
   ),
   dependency = c(
-    NA, "spinup_methane"
+    NA, NA, "spinup_methane", "spinup_no_methane", "spinup_methane",
+    "spinup_no_methane"
   ),
-  with_methane = c(NA, NA),
-  landuse = c("no", NA),
-  wateruse = c("no", NA)
+  with_methane = c(NA, FALSE, NA, FALSE, NA, FALSE),
+  landuse = c(NA, NA, "no", "no", NA, NA),
+  wateruse = c(NA, NA, "no", "no", NA, NA)
 )
 
 # =============================================================================

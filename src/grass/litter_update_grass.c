@@ -57,10 +57,6 @@ void litter_update_grass(Litter *litter, /**< Litter pool */
   getoutput(output,LITFALLN,config)+=grass->ind.leaf.nitrogen*frac*pft->stand->frac;
   litter->item[pft->litter].agtop.leaf.nitrogen+=pft->bm_inc.nitrogen*frac;
   getoutput(output,LITFALLN,config)+=pft->bm_inc.nitrogen*frac*pft->stand->frac;
-  /* unallocated annual NPP is not part of the PFT pools, so it has to be moved into the litter as well */
-  litter->item[pft->litter].agtop.leaf.carbon+=pft->bm_inc.carbon*frac;
-  getoutput(output,LITFALLC,config)+=pft->bm_inc.carbon*frac*pft->stand->frac;
-  pft->bm_inc.carbon-=pft->bm_inc.carbon*frac;
   update_fbd_grass(litter,pft->par->fuelbulkdensity,
                    grass->ind.leaf.carbon*frac);
   litter->item[pft->litter].bg.carbon+=grass->ind.root.carbon*frac;
