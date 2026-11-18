@@ -169,8 +169,8 @@ Bool phenology_crop(Pft *pft,            /**< pointer to PFT variables */
   else
   {
     crop->hu_history[crop->hu_index]=max(0.0,crop->husum-husum_before);
-    crop->hu_index=(crop->hu_index+1)%7;
-    crop->hu_count=min(7,crop->hu_count+1);
+    crop->hu_index=(crop->hu_index+1)%HU_HISTORY_SIZE;
+    crop->hu_count=min(HU_HISTORY_SIZE,crop->hu_count+1);
     hu_mean=0;
     for(i=0;i<crop->hu_count;i++)
       hu_mean+=crop->hu_history[i];

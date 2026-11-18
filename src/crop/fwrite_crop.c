@@ -27,7 +27,7 @@ Bool fwrite_crop(Bstruct file,  /**< pointer to file data */
   bstruct_writeint(file,"wtype",crop->wtype);
   bstruct_writeint(file,"growingdays",crop->growingdays);
   bstruct_writebool(file,"isdrainage",crop->isdrainage);
-  bstruct_writerealarray(file,"hu_history",crop->hu_history,7);
+  bstruct_writerealarray(file,"hu_history",crop->hu_history,HU_HISTORY_SIZE);
   bstruct_writeint(file,"hu_count",crop->hu_count);
   bstruct_writeint(file,"hu_index",crop->hu_index);
   bstruct_writereal(file,"pvd",crop->pvd);

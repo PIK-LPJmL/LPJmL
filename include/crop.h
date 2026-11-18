@@ -23,6 +23,7 @@
 #define MINLGP 4              /* minimum length of growing period, used in calc_seasonality */
 #define DEFAULT_MONTH 1       /* default setting if no sowing month can be found in calc_seasonality*/
 #define MIN_PREC 0.1          /* minimum daily precipitation (mm) at a wet day - definition from CRU*/
+#define HU_HISTORY_SIZE 7     /* size of hu_history */
 
 /* Declaration of datatypes */
 
@@ -108,7 +109,7 @@ typedef struct
 {
   Bool isdrainage;          /**< Normal drainage; used for rice water-table calculation
                                 and irrigation cutoff. FALSE only before rice drainage. */
-  Real hu_history[7];       /**< actual daily heat-unit increments, last seven days */
+  Real hu_history[HU_HISTORY_SIZE];  /**< actual daily heat-unit increments, last HU_HISTORY_SIZE days */
   int hu_count,hu_index;
   Bool wtype;               /**< distinguish between winter and summer crop */
   int growingdays;          /**< counter for the days of the crop cycle */

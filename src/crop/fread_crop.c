@@ -80,11 +80,11 @@ Bool fread_crop(Bstruct file,          /**< file pointer */
     return TRUE;
   }
   if(bstruct_readbool(file,"isdrainage",&crop->isdrainage) ||
-     bstruct_readrealarray(file,"hu_history",crop->hu_history,7))
+     bstruct_readrealarray(file,"hu_history",crop->hu_history,HU_HISTORY_SIZE))
     return TRUE;
   readint(file,hu_count,crop);
   readint(file,hu_index,crop);
-  if(crop->hu_count<0 || crop->hu_count>7 || crop->hu_index<0 || crop->hu_index>=7)
+  if(crop->hu_count<0 || crop->hu_count>HU_HISTORY_SIZE || crop->hu_index<0 || crop->hu_index>=HU_HISTORY_SIZE)
     return TRUE;
   readreal(file,pvd,crop);
   readreal(file,phu,crop);
