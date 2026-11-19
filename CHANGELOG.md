@@ -33,7 +33,6 @@ of `major.minor.patch` with
 
 ### Changed
 
-- Adjust PFT parameters
 - Restart files written by earlier versions cannot be read and must be regenerated. Reading stops with an error message if the following fields are missing: soil `som_n_input` (SOM nitrogen input per layer and pool), `pond_water`, `pond_green`, `pond_energy`, `pond_no3` and `pond_nh4` (rice pond state), and rice crop `isdrainage`, `hu_history`, `hu_count` and `hu_index` (irrigation cutoff and drainage state).
 - Estimate the analytical SOM nitrogen equilibrium with the same decay rate as carbon, using the measured litter and immobilized nitrogen entering each SOM layer and pool. Preserve this measurement during natural wetland transitions.
 - Account for the enthalpy of lateral inflow to wetland stands: lateral water enters as liquid at air temperature, mass-weighted with the rain and melt enthalpy. Fix the enthalpy weighting in `daily_grassland()`.
@@ -45,8 +44,8 @@ of `major.minor.patch` with
 - Restructure `infil_perc` around daily substeps with equal infiltration pulses of at most 4 mm, replacing repeated full-day slug calculations.
 - Adapt infiltration enthalpy accounting to the POEM donor/receiver approach, preserving supplied inflow enthalpy and mixed source fractions and energy of accumulated outflux during subsequent transfers.
 - Recalculate soil hydraulic properties (`pedotransfer`) at the end of `equilsom` instead of in `update_daily_cell` before the litter update, so the equilibrated carbon stocks enter the pedotransfer functions. `equilsom` now receives the year and the configuration.
-- Re-calibrate global parameters in `par/lpjparam.cjson`: `k_mort` 0.1 to 0.2, `theta` 0.99 to 0.98, `pch4` 801 to 808.2 ppb, `veg_equil_year` 900 to 1000, `nequilsoil` 20 to 30, `equisoil_interval` 60 to 40.
-- Re-calibrate PFT parameters in `par/pft.cjson`: `MORT_MAX` 0.04 to 0.03; higher `beta_root` for tropical, temperate summergreen, temperate C3 grass, moss and rice PFTs; lower `respcoeff` for grasses and moss and higher `respcoeff` for tropical trees and tropical C4 grass; `temp_photos.high` of tropical trees 30 to 35 and `temp_photos.low` of boreal trees 15/10 to 18/14 degC; `temp_co2.low` of temperate, boreal and polar PFTs -4 to -2 degC; changed phenology, `longevity`, `sla`, `lightextcoeff` and temperature limits of Sphagnum moss.
+- Re-calibrate global parameters in `par/lpjparam.cjson`
+- Re-calibrate PFT parameters in `par/pft.cjson`
 - Set the spinup of `lpjml_config.cjson` to fixed CO2 and CH4 at year 1700 values
 - shorten the output file names (for example `output/npp` instead of `output/mnpp`)
 - Define the aquifer capacity once as `WA_MAX` (5000 mm) in `soil.h`
