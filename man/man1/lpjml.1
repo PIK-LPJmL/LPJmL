@@ -98,6 +98,19 @@ Start simulation from restart file with floating point exceptions enabled:
 For running the MPI version of the program on more than one task the
 .B lpjsubmit
 script has to be used.
+.SH TREE CARBON OUTPUTS
+The annual output \fBtreec\fP reports total carbon in living tree PFTs
+in kgC/m2. All land uses are included and weighted by stand fraction
+on the same area basis as \fBvegc\fP; grasses and herbaceous crops
+are excluded, while agricultural tree PFTs are included.
+These are end-of-year stocks, not annual mean stocks.
+.PP
+\fBtreec\fP uses the tree vegetation carbon accounting, including debt,
+excess carbon, fruit and the correction for material already transferred
+to litter. Use \fBtreec\fP for total live woody vegetation carbon references
+such as Xu/Saatchi. Reference dates, forest masks and area denominators
+must also match. The existing \fBagb_tree\fP output retains its original
+definition.
 .SH ENVIRONMENT
 .TP
 LPJNOPP

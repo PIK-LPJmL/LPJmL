@@ -31,7 +31,7 @@
 #define HEIGHT_MAX 100.0  /* maximum height of trees */
 #define REPROD_COST 0.1 /* reproduction cost */
 #define K_EST 0.12 /* maximum overall sapling establishment rate (indiv/m2) */
-#define MORT_MAX 0.03
+#define MORT_MAX 0.035
 #define MORT_MAX_GRASS 0.00
 #define FN_TURNOVER 0.5      /* fraction of N not recovered before turnover */
 #define FN_TURNOVER_CROP 0.30      /* fraction of N not recovered before turnover */
@@ -40,7 +40,7 @@
 #else
 #define FN_TURNOVER_BMGR 0.69    /* 0.68 for green harvest + specific harvest dates */
 #endif
-#define ALPHAA 0.70
+#define ALPHAA 0.8
 #define RATIO_SAPW 13.5 /* relative C:N ratio of sapwood */
 #define CN_BL_EG_MX 41.6
 #define CN_BL_EG_MN 14.8
@@ -103,7 +103,7 @@
       "beta_root" : 0.962,    /* beta_root original 0.962*/
       "minwscal" : 0.0,       /* minwscal 3*/
       "gmin"  : 1.6,          /* gmin 4*/
-      "respcoeff" : 0.6,      /* respcoeff 5*/
+      "respcoeff" : 0.45,      /* respcoeff 5*/
       "nmax" : 100.0,         /* nmax 7*/
       "resist" : 0.3,        /* resist 8*/
       "longevity" : 1.6,      /* leaf longevity 10*/
@@ -149,7 +149,7 @@
         "base": 4.997,        /* new phenology: inflection point of water limiting function (% water availability)  */
         "tau" : 0.44          /* new phenology: change rate of actual to previous day water limiting function */
       },
-      "mort_max" : MORT_MAX,  /* asymptotic maximum mortality rate (1/year) */
+      "mort_max" : 0.04,  /* asymptotic maximum mortality rate (1/year) */
       "phenology" : "evergreen",/* phenology */
       "path" : "C3",            /* pathway */
       "temp_co2" : { "low" : 2.0, "high" : 55.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
@@ -228,7 +228,7 @@
       "beta_root" : 0.952,    /* beta_root original 0.962*/
       "minwscal" : 0.0,       /* minwscal 3*/
       "gmin"  : 1.6,          /* gmin 4*/
-      "respcoeff" : 0.6,      /* respcoeff 5*/
+      "respcoeff" : 0.45,      /* respcoeff 5*/
       "nmax" : 100.0,         /* nmax 7*/
       "resist" : 0.3,        /* resist 8*/
       "longevity" : 1.6,      /* leaf longevity 10*/
@@ -274,7 +274,7 @@
         "base": 4.997,        /* new phenology: inflection point of water limiting function (% water availability)  */
         "tau" : 0.44          /* new phenology: change rate of actual to previous day water limiting function */
       },
-      "mort_max" : MORT_MAX,  /* asymptotic maximum mortality rate (1/year) */
+      "mort_max" : 0.04,  /* asymptotic maximum mortality rate (1/year) */
       "phenology" : "evergreen",/* phenology */
       "path" : "C3",            /* pathway */
       "temp_co2" : { "low" : 2.0, "high" : 55.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
@@ -352,7 +352,7 @@
       "beta_root" : 0.99,     /* beta_root  original 0.962*/
       "minwscal" : 0.35,      /* minwscal 3*/
       "gmin"  : 1.8,          /* gmin 4*/
-      "respcoeff" : 0.5,      /* respcoeff 5*/
+      "respcoeff" : 0.4,      /* respcoeff 5*/
       "nmax" : 100.0,         /* nmax 7*/
       "resist" : 0.5,         /* resist 8*/
       "longevity" : 0.5,      /* leaf longevity 10*/
@@ -398,7 +398,7 @@
         "base" : 25.21,       /* new phenology: inflection point of water limiting function (% water availability)  */
         "tau" : 0.1348        /* new phenology: change rate of actual to previous day water limiting function */
       },
-      "mort_max" : MORT_MAX,  /* asymptotic maximum mortality rate (1/year) */
+      "mort_max" : 0.04,  /* asymptotic maximum mortality rate (1/year) */
       "phenology" : "raingreen",/* phenology */
       "path" : "C3",            /* pathway */
       "temp_co2" : { "low" : 2.0, "high" : 55.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
@@ -853,7 +853,7 @@
       "beta_root" : 0.95,    /* beta_root original 0.943*/
       "minwscal" : 0.00,      /* minwscal 3*/
       "gmin"  : 0.8,          /* gmin 4*/
-      "respcoeff" : 1.0,      /* respcoeff 5*/
+      "respcoeff" : 0.8,      /* respcoeff 5*/
       "nmax" : 100.0,          /* nmax 7*/
       "resist" : 0.12,        /* resist 8*/
       "longevity" : 4.0,      /* leaf longevity 10*/
@@ -870,7 +870,7 @@
       "emax": 7.0, //7.0,            /* emax 35*/
       "intc" : 0.06,          /* intc 36*/
       "alphaa" : ALPHAA, /* alphaa, fraction of PAR assimilated at ecosystem level, relative to leaf level */
-      "albedo_leaf" : 0.18,   /* albedo of green leaves */
+      "albedo_leaf" : 0.12,   /* albedo of green leaves */
       "albedo_stem" : 0.1,    /* albedo of stems */
       "albedo_litter" : 0.1,  /* albedo of litter */
       "snowcanopyfrac" : 0.15, /* maximum snow coverage in green canopy */
@@ -903,7 +903,7 @@
       "phenology" : "evergreen",/* phenology */
       "path" : "C3",            /* pathway */
       "temp_co2" : { "low" : -2.0, "high" : 38.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
-      "temp_photos" : { "low" : 18.0, "high" : 25.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
+      "temp_photos" : { "low" : 17.0, "high" : 25.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
       "b":  BC3, /* leaf respiration as fraction of Vmax for C3 plants */
       "temp" : { "low" : -32.5, "high" : -5.0 }, /* lower and upper coldest monthly mean temperature(deg C) 28 29*/
       "soc_k" : 0.28670,     /* shape factor for soil organic matter vertical distribution*/
@@ -994,7 +994,7 @@
       "emax": 7.0,            /* emax 35*/
       "intc" : 0.04,          /* intc 36*/
       "alphaa" : ALPHAA, /* alphaa, fraction of PAR assimilated at ecosystem level, relative to leaf level */
-      "albedo_leaf" : 0.18,   /* albedo of green leaves */
+      "albedo_leaf" : 0.14,   /* albedo of green leaves */
       "albedo_stem" : 0.1,    /* albedo of stems */
       "albedo_litter" : 0.1,  /* albedo of litter */
       "snowcanopyfrac" : 0.15,/* maximum snow coverage in green canopy */
@@ -1120,7 +1120,7 @@
       "emax": 5.0,             /* emax 35*/
       "intc" : 0.06,          /* intc 36*/
       "alphaa" : ALPHAA, /* alphaa, fraction of PAR assimilated at ecosystem level, relative to leaf level */
-      "albedo_leaf" : 0.12,   /* albedo of green leaves */
+      "albedo_leaf" : 0.14,   /* albedo of green leaves */
       "albedo_stem" : 0.05,   /* albedo of stems */
       "albedo_litter" : 0.01, /* albedo of litter */
       "snowcanopyfrac" : 0.15,/* maximum snow coverage in green canopy */
@@ -1128,7 +1128,7 @@
       "tmin" :
       {
         "slope" : 0.13,       /* new phenology: slope of cold-temperature limiting function 0.15 */
-        "base" : -7.79,      /* new phenology: inflection point of cold-temperature limiting function (deg C) -4.165*/
+        "base" : 0,      /* new phenology: inflection point of cold-temperature limiting function (deg C) -4.165*/
         "tau" : 0.2           /* new phenology: change rate of actual to previous day cold-temperature limiting fct */
       },
       "tmax" :
@@ -1153,7 +1153,7 @@
       "phenology" : "summergreen",/* phenology */
       "path" : "C3",            /* pathway */
       "temp_co2" : { "low" : -2.0, "high" : 38.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
-      "temp_photos" : { "low" : 14.0, "high" : 25.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
+      "temp_photos" : { "low" : 15.0, "high" : 25.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
       "b":  BC3, /* leaf respiration as fraction of Vmax for C3 plants */
       "temp" : { "low" : -1000, "high" : -7.4 }, /* lower and upper coldest monthly mean temperature(deg C) 28 29*/
       "soc_k" : 0.28670,     /* shape factor for soil organic matter vertical distribution*/
@@ -1227,7 +1227,7 @@
       "beta_root" : 0.972,    /* beta_root */
       "minwscal" : 0.20,      /* minwscal 3*/
       "gmin"  : 1.5,          /* gmin 4*/
-      "respcoeff" : 0.5,      /* respcoeff 5*/
+      "respcoeff" : 0.4,      /* respcoeff 5*/
       "nmax" : 100.0,          /* nmax 7*/
       "resist" : 0.01,        /* resist 8*/
       "longevity" : 0.4,      /* leaf longevity 10*/
@@ -1241,7 +1241,7 @@
       "twmax_daily" : 1000.0,  /* twmax_daily 31*/
       "gddbase" : 5.0,        /* gddbase (deg C) 33*/
       "min_temprange" : -1000.0,/* min_temprange 34*/
-      "emax": 10.0,            /* emax 35*/
+      "emax": 6.0,            /* emax 35*/
       "intc" : 0.02,          /* intc 36*/
       "alphaa" : ALPHAA, /* alphaa, fraction of PAR assimilated at ecosystem level, relative to leaf level */
       "albedo_leaf" : 0.21,   /* albedo of green leaves */
@@ -1352,7 +1352,7 @@
       "emax": 7.0,            /* emax 35*/
       "intc" : 0.02,          /* intc 36*/
       "alphaa" : ALPHAA, /* alphaa, fraction of PAR assimilated at ecosystem level, relative to leaf level */
-      "albedo_leaf" : 0.23,   /* albedo of green leaves */
+      "albedo_leaf" : 0.22,   /* albedo of green leaves */
       "albedo_stem" : 0.15,   /* albedo of stems */
       "albedo_litter" : 0.15,  /* albedo of litter */
       "snowcanopyfrac" : 0.4, /* maximum snow coverage in green canopy */
