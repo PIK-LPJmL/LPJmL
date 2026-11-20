@@ -239,7 +239,7 @@ Real daily_agriculture(Stand *stand,                /**< [inout] stand pointer *
         data->irrig_amount=0;
       }
       /* A killed stand releases only its pond to surface runoff. */
-      runoff+=pond_runoff(stand,stand->soil.pond_water,config);
+      runoff+=pond_runoff(stand,stand->soil.pond.water,config);
       /* delete PFT from list */
       delpft(&stand->pftlist,p);
       /* adjust index */
@@ -368,16 +368,16 @@ Real daily_agriculture(Stand *stand,                /**< [inout] stand pointer *
 
   if(ispftinstand(&stand->pftlist,config->rice_pft))
   {
-    pond_add(&stand->soil,rainmelt+rw_apply+irrig_apply,rainmelt+rw_apply,vol_water_enth);
+    pond_add(&stand->soil.pond,rainmelt+rw_apply+irrig_apply,rainmelt+rw_apply,vol_water_enth);
     runoff+=infil_perc(stand,0,0,0,&return_flow_b,npft,ncft,config);
     /* One daily release of 10% of excess pond storage; independent of the
      * pre-harvest flag, which controls irrigation and soil drainage. */
     runoff+=pond_runoff(stand,RICE_POND_DRAIN_FRACTION*
-                       max(0.0,stand->soil.pond_water-RICE_POND_TARGET),config);
-    runoff+=pond_runoff(stand,max(0.0,stand->soil.pond_water-RICE_POND_MAX),config);
+                       max(0.0,stand->soil.pond.water-RICE_POND_TARGET),config);
+    runoff+=pond_runoff(stand,max(0.0,stand->soil.pond.water-RICE_POND_MAX),config);
   }
   else
-  runoff+=infil_perc(stand,rainmelt+rw_apply+irrig_apply, vol_water_enth,climate->prec+rw_apply+irrig_apply,&return_flow_b,npft,ncft,config);
+    runoff+=infil_perc(stand,rainmelt+rw_apply+irrig_apply, vol_water_enth,climate->prec+rw_apply+irrig_apply,&return_flow_b,npft,ncft,config);
 
   foreachpft(pft,p,&stand->pftlist)
   {
@@ -495,7 +495,7 @@ Real daily_agriculture(Stand *stand,                /**< [inout] stand pointer *
         data->irrig_amount=0;
         data->irrigation=FALSE;
       } /* of if(data->irrigation) */
-      runoff+=pond_runoff(stand,stand->soil.pond_water,config);
+      runoff+=pond_runoff(stand,stand->soil.pond.water,config);
       delpft(&stand->pftlist,p);
       stand->type=&kill_stand;
       stand->growing_days=0;

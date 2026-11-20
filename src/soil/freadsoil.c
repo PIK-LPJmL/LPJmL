@@ -186,24 +186,28 @@ Bool freadsoil(Bstruct file,           /**< pointer to restart file */
   soil->YEDOMA=0;
 //  soil->snowheight=soil->snowfraction=0;
   readreal(file,"wtable",&soil->wtable);
-  if(!bstruct_isdefined(file,"pond_water"))
+  if(!bstruct_isdefined(file,"pond"))
   {
     fprintf(stderr,"ERROR273: Pond restart state missing; regenerate restart with pond support.\n");
     return TRUE;
   }
-  readreal(file,"pond_water",&soil->pond_water);
-  readreal(file,"pond_green",&soil->pond_green);
-  readreal(file,"pond_energy",&soil->pond_energy);
-  readreal(file,"pond_no3",&soil->pond_no3);
-  readreal(file,"pond_nh4",&soil->pond_nh4);
-  checkvalue(soil->pond_water);
-  checkvalue(soil->pond_green);
-  checkvalue(soil->pond_no3);
-  checkvalue(soil->pond_nh4);
-  if(soil->pond_green>soil->pond_water+epsilon)
+  if(bstruct_readbeginstruct(file,"pond"))
+    return TRUE;
+  readreal(file,"water",&soil->pond.water);
+  readreal(file,"green",&soil->pond.green);
+  readreal(file,"energy",&soil->pond.energy);
+  readreal(file,"no3",&soil->pond.no3);
+  readreal(file,"nh4",&soil->pond.nh4);
+  if(bstruct_readendstruct(file,"pond"))
+    return TRUE;
+  checkvalue(soil->pond.water);
+  checkvalue(soil->pond.green);
+  checkvalue(soil->pond.no3);
+  checkvalue(soil->pond.nh4);
+  if(soil->pond.green>soil->pond.water+epsilon)
   {
-    fprintf(stderr,"ERROR271: pond_green=%g must less or equal pond_water=%g\n",
-            soil->pond_green,soil->pond_water+epsilon);
+    fprintf(stderr,"ERROR271: pond.green=%g must less or equal pond.water=%g\n",
+            soil->pond.green,soil->pond.water+epsilon);
     return TRUE;
   }
   readreal(file,"wa",&soil->wa);

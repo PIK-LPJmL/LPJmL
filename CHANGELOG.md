@@ -33,7 +33,7 @@ of `major.minor.patch` with
 
 ### Changed
 
-- Restart files written by earlier versions cannot be read and must be regenerated. Reading stops with an error message if the following fields are missing: soil `som_n_input` (SOM nitrogen input per layer and pool), `pond_water`, `pond_green`, `pond_energy`, `pond_no3` and `pond_nh4` (rice pond state), and rice crop `isdrainage`, `hu_history`, `hu_count` and `hu_index` (irrigation cutoff and drainage state).
+- Restart files written by earlier versions cannot be read and must be regenerated. Reading stops with an error message if the following fields are missing: soil `som_n_input` (SOM nitrogen input per layer and pool), `pond` (nested structure with `water`, `green`, `energy`, `no3` and `nh4`; rice pond state), and rice crop `isdrainage`, `hu_history`, `hu_count` and `hu_index` (irrigation cutoff and drainage state).
 - Estimate the analytical SOM nitrogen equilibrium with the same decay rate as carbon, using the measured litter and immobilized nitrogen entering each SOM layer and pool. Preserve this measurement during natural wetland transitions.
 - Account for the enthalpy of lateral inflow to wetland stands: lateral water enters as liquid at air temperature, mass-weighted with the rain and melt enthalpy. Fix the enthalpy weighting in `daily_grassland()`.
 - Limit lateral inflow into wetland stands by their capacity (saturation deficit of the root layers plus the remaining height of standing water, after the rain and melt water of the same day) and by 300 mm per day (`LATERAL_IN_MAX`). Lateral water above this leaves the cell as surface runoff to the discharge instead of remaining in the lateral buffer. Add `lateral_capacity()`.

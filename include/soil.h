@@ -234,6 +234,15 @@ typedef struct
 
 typedef struct
 {
+  Real water;  /**< surface pond water, (mm) */
+  Real green;  /**< green component of pond water, (mm) */
+  Real energy; /**< advected pond enthalpy, (J/m2) */
+  Real no3;    /**< pond nitrate, (g N/m2) */
+  Real nh4;    /**< pond ammonium, (g N/m2) */
+} Pond;
+
+typedef struct
+{
   const Soilpar *par;            /**< pointer to soil parameters */
   Pool pool[LASTLAYER];          /**< fast and slow carbon pool for all layers*/
   Poolpar k_mean[LASTLAYER];     /**< fast and slow decay constant */
@@ -288,11 +297,7 @@ typedef struct
   Real YEDOMA;       /**< g/m2 */
   Litter litter;     /**< Litter pool */
   Real rw_buffer;    /**< available rain water amount in buffer (mm) */
-  Real pond_water; /**< surface pond water, mm */
-  Real pond_green; /**< green component of pond water, mm */
-  Real pond_energy; /**< advected pond enthalpy, J/m2 */
-  Real pond_no3; /**< pond nitrate, g N/m2 */
-  Real pond_nh4; /**< pond ammonium, g N/m2 */
+  Pond pond;         /**< surface pond state */
   Real wa;           /**< water in the unconfined aquifer (mm) */
   Real wtable;       /**< mm below surface*/
   Real snowdens;
@@ -321,10 +326,6 @@ typedef enum {ALL_BELOW_0, MIXED_SIGN, ALL_ABOVE_0, UNKNOWN} Uniform_temp_sign;
 
 struct Pftpar; /* forward declaration */
 struct Dailyclimate; /* forward declaration */
-typedef struct
-{
-  Real water,green,energy,no3,nh4;
-} Pondflux;
 
 /* Declaration of functions
  * NOTE: initsoiltemp() in cell.h */
@@ -378,8 +379,8 @@ extern void laketemp(Cell*, const struct Dailyclimate *);
 extern Real soilcarbon(const Soil *);
 extern Real soilcarbon_slow(const Soil *);
 extern Stocks soilstocks(const Soil *);
-extern void pond_add(Soil *,Real,Real,Real);
-extern Pondflux pond_take(Soil *,Real,Bool);
+extern void pond_add(Pond *,Real,Real,Real);
+extern Pond pond_take(Soil *,Real,Bool);
 extern Real pond_runoff(Stand *,Real,const Config *);
 extern Real soilwater(const Soil *);
 extern Real rootwater(const Soil *);

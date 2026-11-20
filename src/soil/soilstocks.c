@@ -27,7 +27,7 @@ Stocks soilstocks(const Soil *soil)
     stocks.nitrogen+=soil->pool[l].slow.nitrogen+soil->pool[l].fast.nitrogen
                      +soil->NO3[l]+soil->NH4[l];
   }
-  stocks.nitrogen+=soil->pond_no3+soil->pond_nh4;
+  stocks.nitrogen+=soil->pond.no3+soil->pond.nh4;
   stocks.carbon+=soil->YEDOMA;
   return stocks;
 } /* of 'soilstocks' */
