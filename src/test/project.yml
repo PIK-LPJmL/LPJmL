@@ -96,6 +96,7 @@
     - ../tree/**
     - ../grass/**
     - ../crop/**
+    - ../spitfire/**
     - ../tools/**
     - ../bstruct/**
     - ../numeric/**
