@@ -34,12 +34,39 @@ void mix_veg_tree(Pft *pft,Real scaler)
   tree->turn_litt.root.nitrogen*=scaler;
 } /* of 'mix_veg_tree' */
 
+/* Convert only the transferred vegetation; the original PFT remains intact. */
+static void litter_mix_tree(Pft *receiver,const Pft *source,Real weight,
+                            const Config *config)
+{
+  Pft copy=*source;
+  Pfttree tree=*(const Pfttree *)source->data;
+  if(weight<=0)
+    return;
+  copy.data=&tree;
+  copy.stand=receiver->stand;
+  copy.litter=receiver->litter;
+  mix_veg_tree(&copy,weight);
+  if(copy.nind==0)
+  {
+    /* Area-based increments and fruit can outlive the last individual. */
+    memset(&tree.ind,0,sizeof(tree.ind));
+    memset(&tree.turn,0,sizeof(tree.turn));
+    tree.excess_carbon=0;
+    copy.nind=1;
+  }
+  /* The litter routine handles vegetation pools, not unallocated carbon. */
+  receiver->stand->soil.litter.item[copy.litter].agtop.leaf.carbon+=copy.bm_inc.carbon;
+  getoutput(&receiver->stand->cell->output,LITFALLC,config)+=copy.bm_inc.carbon*receiver->stand->frac;
+  copy.bm_inc.carbon=0;
+  litter_update_tree(&receiver->stand->soil.litter,&copy,copy.nind,config);
+}
+
 Bool mix_veg_stock_tree(Pft *pft1,Pft *pft2,Real frac1, Real frac2,const Config *config)
 {
   Pfttree *tree1;
   Pfttree *tree2;
   Bool isdead=FALSE;
-  Real nind,test,standfrac;
+  Real nind,test;
   tree1=pft1->data;
   tree2=pft2->data;
   nind=(pft1->nind*frac1+pft2->nind*frac2)/(frac1+frac2);
@@ -75,14 +102,12 @@ Bool mix_veg_stock_tree(Pft *pft1,Pft *pft2,Real frac1, Real frac2,const Config 
   }
   else
   {
-    standfrac=pft1->stand->frac;
+    Real standfrac=pft1->stand->frac;
+    /* Litter densities refer to the merged area, as do the recorded fluxes. */
     pft1->stand->frac=frac1+frac2;
-    litter_update(&pft1->stand->soil.litter,pft1,pft1->nind*frac1/(frac1+frac2),config);
+    litter_mix_tree(pft1,pft1,frac1/(frac1+frac2),config);
+    litter_mix_tree(pft1,pft2,frac2/(frac1+frac2),config);
     pft1->stand->frac=standfrac;
-    standfrac=pft2->stand->frac;
-    pft2->stand->frac=frac1+frac2;
-    litter_update(&pft1->stand->soil.litter,pft2,pft2->nind*frac2/(frac1+frac2),config);
-    pft2->stand->frac=standfrac;
     isdead=TRUE;
   }
   return isdead;

@@ -48,16 +48,21 @@ Real satwater(const Soil *soil /**< pointer to soil data */
   return totw;
 } /* of 'satwater' */
 
-/* Surface water is stored per stand area. Inputs have no dissolved N here. */
-void pond_add(Soil *soil,Real water,Real green,Real vol_enthalpy)
+void pond_add(Soil *soil,        /**< pointer to soil data */
+              Real water,        /**< water input (mm) */
+              Real green,        /**< green water input (mm) */
+              Real vol_enthalpy  /**< volumetric enthalpy (J/m3) */
+             )
 {
   soil->pond_water+=water;
   soil->pond_green+=max(0.0,min(water,green));
   soil->pond_energy+=water/1000*vol_enthalpy;
 }
 
-/* Evaporation leaves dissolved N behind; infiltration/runoff carries it. */
-Pondflux pond_take(Soil *soil,Real amount,Bool solutes)
+Pondflux pond_take(Soil *soil,  /**< pointer to soil data */
+                   Real amount, /**< water withdrawal (mm) */
+                   Bool solutes /**< withdraw dissolved nitrogen */
+                  )             /** \return removed pond flux per stand area */
 {
   Pondflux flux={0,0,0,0,0};
   Real fraction;
@@ -88,8 +93,10 @@ Pondflux pond_take(Soil *soil,Real amount,Bool solutes)
   return flux;
 }
 
-/* Caller routes returned stand-mm through its normal surface-water path. */
-Real pond_runoff(Stand *stand,Real amount,const Config *config)
+Real pond_runoff(Stand *stand,        /**< pointer to stand data */
+                 Real amount,         /**< requested runoff (mm) */
+                 const Config *config /**< pointer to configuration */
+                )                     /** \return pond runoff (mm) */
 {
   Pondflux flux=pond_take(&stand->soil,amount,TRUE);
   if(stand->soil.wtable<0)
@@ -101,9 +108,8 @@ Real pond_runoff(Stand *stand,Real amount,const Config *config)
   return flux.water;
 }
 
-/* Capacity of a stand to take up lateral water (mm of stand area): saturation
- * deficit of the root layers plus the remaining height of standing water */
-Real lateral_capacity(const Soil *soil)
+Real lateral_capacity(const Soil *soil /**< pointer to soil data */
+                     )                 /** \return lateral water capacity (mm) */
 {
   Real cap=0;
   int l;

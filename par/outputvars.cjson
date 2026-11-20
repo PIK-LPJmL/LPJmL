@@ -61,7 +61,7 @@
     { "id" : FIREC, "name": "firec", "timestep" : "monthly", "var" : "FireC", "long_name" : "fire carbon emission", "unit" : "gC/m2/month", "scale" : 1.0, "offset" : 0.0},
     { "id" : FIREF, "name": "firef", "timestep" : "annual", "var" : "Firef", "long_name" : "burned fraction of natural vegetation", "unit" : "1", "scale" : 1.0, "offset" : 0.0},
     { "id" : VEGC, "name": "vegc", "timestep" : "annual", "var" : "VegC", "long_name" : "vegetation carbon", "unit" : "gC/m2", "scale" : 1.0, "offset" : 0.0},
-    { "id" : TREEC, "name": "treec", "timestep" : "annual", "var" : "treec", "long_name" : "total living tree vegetation carbon on all land uses", "unit" : "kgC/m2", "scale" : 0.001, "offset" : 0.0},
+    { "id" : TREEC, "name": "treec", "timestep" : "annual", "var" : "treec", "long_name" : "living tree vegetation carbon excluding fruit on all land uses", "unit" : "kgC/m2", "scale" : 0.001, "offset" : 0.0},
     { "id" : SOILC, "name": "soilc", "timestep" : "annual", "var" : "SoilC", "long_name" : "Soil Carbon in top 3 m", "unit" : "gC/m2", "scale" : 1.0, "offset" : 0.0},
     { "id" : SOILC_1m, "name": "soilc_1m", "timestep" : "annual", "var" : "cSoilAbove1m", "long_name" : "Soil Carbon in top 1 m", "unit" : "kgC/m2", "scale" : 0.001, "offset" : 0.0},
     { "id" : LITC, "name": "litc", "timestep" : "annual", "var" : "LitC", "long_name" : "above-ground and sub litter carbon", "unit" : "gC/m2", "scale" : 1.0, "offset" : 0.0},

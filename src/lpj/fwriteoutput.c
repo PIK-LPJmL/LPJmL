@@ -720,7 +720,7 @@ Bool fwriteoutput(Outputfile *output,  /**< output file array */
   writeoutputarray(RESPONSE_LAYER_NV,1);
   writeoutputarray(CSHIFT_FAST_NV,ndate1);
   writeoutputarray(CSHIFT_SLOW_NV,ndate1);
-  /* TREEC includes all land uses on the VEGC area basis. */
+  /* TREEC excludes fruit and includes all land uses on the VEGC area basis. */
   if(isopen(output,TREEC))
   {
     if(iswrite2(TREEC,timestep,year,config) || (timestep==ANNUAL && config->outnames[TREEC].timestep>0))
@@ -729,7 +729,7 @@ Bool fwriteoutput(Outputfile *output,  /**< output file array */
           foreachstand(stand,s,grid[cell].standlist)
             foreachpft(pft,p,&stand->pftlist)
               if(istree(pft))
-                getoutput(&grid[cell].output,TREEC,config)+=vegc_sum_tree(pft)*stand->frac;
+                getoutput(&grid[cell].output,TREEC,config)+=(vegc_sum_tree(pft)-((const Pfttree *)pft->data)->fruit.carbon)*stand->frac;
     writeoutputvar(TREEC,1);
   }
   if(isopen(output,VEGC))

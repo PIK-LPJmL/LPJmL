@@ -17,7 +17,7 @@ include ../../Makefile.inc
 
 OBJS    = lai_crop.$O npp_crop.$O phenology_crop.$O fwritecropdates.$O\
           freadcropdates.$O litter_update_crop.$O calc_cropdates.$O\
-          fpc_crop.$O new_crop.$O fwrite_crop.$O fscanpft_crop.$O\
+          fpc_crop.$O new_crop.$O rice_isdrainage.$O fwrite_crop.$O fscanpft_crop.$O\
           fprint_crop.$O fread_crop.$O free_crop.$O veg_sum_crop.$O\
           phen_variety.$O fpar_crop.$O freecropdates.$O\
           init_cropdates.$O fprintcropdates.$O leafc_crop.$O getb_crop.$O\

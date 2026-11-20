@@ -168,7 +168,7 @@ void update_wetland(Cell *cell,          /**< pointer to cell */
     if (cti_min > cell->hydrotopes.cti_mu)
      p_min = gammp(cell->hydrotopes.cti_phi, ((cti_min - cell->hydrotopes.cti_mu) / cell->hydrotopes.cti_chi));
     else
-     p_min = p_max;
+     p_min = 0;
 
     wetlandarea_new = (p_max - p_min)*(1-cell->lakefrac);
 

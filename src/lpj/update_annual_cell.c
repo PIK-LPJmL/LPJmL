@@ -99,7 +99,9 @@ void update_annual_cell(Cell *cell,          /**< Pointer to cell */
   fluxes_prod.carbon=(cell->balance.deforest_emissions.carbon+cell->balance.prod_turnover.fast.carbon+cell->balance.prod_turnover.slow.carbon);
   fluxes_prod.nitrogen=(cell->balance.deforest_emissions.nitrogen+cell->balance.prod_turnover.fast.nitrogen+cell->balance.prod_turnover.slow.nitrogen);
 #endif
-   if((year<config->firstyear && config->sdate_option<PRESCRIBED_SDATE) || config->sdate_option==NO_FIXED_SDATE)
+  cell->hydrotopes.wetland_wtable_mean /= NMONTH;
+  cell->hydrotopes.wtable_mean /= NMONTH;
+  if((year<config->firstyear && config->sdate_option<PRESCRIBED_SDATE) || config->sdate_option==NO_FIXED_SDATE)
      update_cropdates(cell->ml.cropdates,ncft);
   if(cell->lakefrac<1 && (year>(config->firstyear-config->nspinup+1000) || config->from_restart))
     update_wetland(cell, npft + ncft,year,config);
@@ -159,8 +161,6 @@ void update_annual_cell(Cell *cell,          /**< Pointer to cell */
 #endif
   getoutputindex(&cell->output,FPC,0,config) += natfrac+wetlandfrac;
   getoutputindex(&cell->output,WPC,0,config) += wetlandfrac;
-  cell->hydrotopes.wetland_wtable_mean /= NMONTH;
-  cell->hydrotopes.wtable_mean /= NMONTH;
 
 #ifdef CHECK_BALANCE
   end.carbon=end.nitrogen = end_w=0;

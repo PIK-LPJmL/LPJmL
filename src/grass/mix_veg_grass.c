@@ -43,6 +43,36 @@ void mix_veg_grass(Pft *pft,Real scaler)
   grass->max_leaf*=scaler;
 } /* of 'mix_veg_grass' */
 
+/* Convert only the transferred vegetation; the original PFT remains intact. */
+static void litter_mix_grass(Pft *receiver,const Pft *source,Real weight,
+                             const Config *config)
+{
+  Pft copy=*source;
+  Pftgrass grass=*(const Pftgrass *)source->data;
+  if(weight<=0)
+    return;
+  copy.data=&grass;
+  copy.stand=receiver->stand;
+  copy.litter=receiver->litter;
+  /* Express individual pools per area; increments and turn_litt already are. */
+  grass.ind.leaf.carbon*=copy.nind;
+  grass.ind.leaf.nitrogen*=copy.nind;
+  grass.ind.root.carbon*=copy.nind;
+  grass.ind.root.nitrogen*=copy.nind;
+  grass.turn.leaf.carbon*=copy.nind;
+  grass.turn.leaf.nitrogen*=copy.nind;
+  grass.turn.root.carbon*=copy.nind;
+  grass.turn.root.nitrogen*=copy.nind;
+  grass.excess_carbon*=copy.nind;
+  copy.nind=1;
+  mix_veg_grass(&copy,weight);
+  /* The litter routine handles vegetation pools, not unallocated carbon. */
+  receiver->stand->soil.litter.item[copy.litter].agtop.leaf.carbon+=copy.bm_inc.carbon;
+  getoutput(&receiver->stand->cell->output,LITFALLC,config)+=copy.bm_inc.carbon*receiver->stand->frac;
+  copy.bm_inc.carbon=0;
+  litter_update_grass(&receiver->stand->soil.litter,&copy,1,config);
+}
+
 Bool mix_veg_stock_grass(Pft *pft1, Pft *pft2, Real frac1, Real frac2,const Config *config)  /*mix pft1 into pft2*/
 {
   Pftgrass *grass1;
@@ -77,8 +107,12 @@ Bool mix_veg_stock_grass(Pft *pft1, Pft *pft2, Real frac1, Real frac2,const Conf
   }
   else
   {
-    litter_update(&pft1->stand->soil.litter,pft1,pft1->nind,config);
-    litter_update(&pft2->stand->soil.litter,pft2,pft2->nind,config);
+    Real standfrac=pft1->stand->frac;
+    /* Litter densities refer to the merged area, as do the recorded fluxes. */
+    pft1->stand->frac=frac1+frac2;
+    litter_mix_grass(pft1,pft1,frac1/(frac1+frac2),config);
+    litter_mix_grass(pft1,pft2,frac2/(frac1+frac2),config);
+    pft1->stand->frac=standfrac;
     isdead=TRUE;
   }
   return isdead;

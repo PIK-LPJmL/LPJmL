@@ -321,6 +321,10 @@ typedef enum {ALL_BELOW_0, MIXED_SIGN, ALL_ABOVE_0, UNKNOWN} Uniform_temp_sign;
 
 struct Pftpar; /* forward declaration */
 struct Dailyclimate; /* forward declaration */
+typedef struct
+{
+  Real water,green,energy,no3,nh4;
+} Pondflux;
 
 /* Declaration of functions
  * NOTE: initsoiltemp() in cell.h */
@@ -374,10 +378,6 @@ extern void laketemp(Cell*, const struct Dailyclimate *);
 extern Real soilcarbon(const Soil *);
 extern Real soilcarbon_slow(const Soil *);
 extern Stocks soilstocks(const Soil *);
-typedef struct
-{
-  Real water,green,energy,no3,nh4;
-} Pondflux;
 extern void pond_add(Soil *,Real,Real,Real);
 extern Pondflux pond_take(Soil *,Real,Bool);
 extern Real pond_runoff(Stand *,Real,const Config *);

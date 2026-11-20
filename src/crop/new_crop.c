@@ -25,6 +25,7 @@ void new_crop(Pft *pft, /**< pointer to PFT data */
 {
   Pftcrop *crop;
   Pftcroppar *par;
+  int i;
   crop=new(Pftcrop);
   check(crop);
   pft->data=crop;
@@ -35,7 +36,8 @@ void new_crop(Pft *pft, /**< pointer to PFT data */
 
   crop->isdrainage=(pft->par->id!=config->rice_pft);
   crop->hu_count=crop->hu_index=0;
-  memset(crop->hu_history,0,sizeof(crop->hu_history));
+  for(i=0;i<HU_HISTORY_SIZE;i++)
+    crop->hu_history[i]=0;
   crop->growingdays=0;
   crop->basetemp=par->basetemp.low;
   crop->vdsum=crop->husum=crop->fphu=0.0;
@@ -97,14 +99,3 @@ void new_crop(Pft *pft, /**< pointer to PFT data */
 - provides memory place for specific crop variables
   -> initialisation of specific crop variables (see crop.h)
 */
-
-/* Non-rice stands always retain normal drainage and irrigation rules. */
-Bool rice_isdrainage(const Stand *stand,const Config *config)
-{
-  const Pft *pft;
-  int p;
-  foreachpft(pft,p,&stand->pftlist)
-    if(pft->par->id==config->rice_pft)
-      return ((const Pftcrop *)pft->data)->isdrainage;
-  return TRUE;
-}
