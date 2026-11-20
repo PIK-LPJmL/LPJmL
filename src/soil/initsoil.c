@@ -68,11 +68,11 @@ Bool initsoil(Stand *stand,           /**< Pointer to stand data */
 #endif
   soil->w_evap=0.0;
   soil->count=0;
-  soil->pond_water=0;
-  soil->pond_green=0;
-  soil->pond_energy=0;
-  soil->pond_no3=0;
-  soil->pond_nh4=0;
+  soil->pond.water=0;
+  soil->pond.green=0;
+  soil->pond.energy=0;
+  soil->pond.no3=0;
+  soil->pond.nh4=0;
   soil->wa = WA_MAX;
   soil->wtable = layerbound[BOTTOMLAYER-1]+soildepth[0];
   soil->iswetland = FALSE;

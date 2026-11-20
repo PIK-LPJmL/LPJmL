@@ -110,15 +110,15 @@ void waterbalance(Stand *stand,           /**< Stand pointer */
     }
   }
 #endif
-  if(soil->pond_water>0)
+  if(soil->pond.water>0)
   {
-    Pondflux flux=pond_take(soil,min(soil->pond_water,max(0.0,eeq*PRIESTLEY_TAYLOR*(1-wet_all)-aet)),FALSE);
+    Pond flux=pond_take(soil,min(soil->pond.water,max(0.0,eeq*PRIESTLEY_TAYLOR*(1-wet_all)-aet)),FALSE);
     evap_pond=flux.water;
     *evap=evap_pond;
     *evap_blue+=flux.water-flux.green;
     *frac_g_evap=flux.water>0 ? flux.green/flux.water : 1;
-    if(soil->pond_water>0)
-      soil->wtable=-soil->pond_water;
+    if(soil->pond.water>0)
+      soil->wtable=-soil->pond.water;
     else if(soil->wtable<0)
       soil->wtable=0;
   }

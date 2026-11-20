@@ -134,7 +134,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
   Real infil_start=infil;
 #endif
   Bool isrice=FALSE,isdrainage=TRUE;
-  Pondflux pond_flux;
+  Pond pond_flux;
   Real heat_influx,incoming_runoff,inflow_enthalpy;
   (void)dprec1; /* all supplied infiltration enthalpy is accounted, including melt/irrigation */
   Real qcharge_tot2=0;
@@ -178,7 +178,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
   {
     /* Managed rice fills its root-zone saturation deficit from real pond
      * storage. Transfers are internal to soilwater(), including CHECK_BALANCE. */
-    if(soil->pond_water>0)
+    if(soil->pond.water>0)
     {
       forrootsoillayer(l)
       {
@@ -196,8 +196,8 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
       }
     }
     /* Above-ground head is actual pond depth, never a prescribed water gift. */
-    if(soil->pond_water>0)
-      soil->wtable=-soil->pond_water;
+    if(soil->pond.water>0)
+      soil->wtable=-soil->pond.water;
     else if(soil->wtable<0)
       soil->wtable=0;
   }
@@ -1043,7 +1043,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
     }
   }
   if(isrice)
-    soil->wtable=soil->pond_water>0 ? -soil->pond_water : max(0.0,soil->wtable);
+    soil->wtable=soil->pond.water>0 ? -soil->pond.water : max(0.0,soil->wtable);
   if (soil->wtable<maxWTP)
     soil->wtable=maxWTP;
 

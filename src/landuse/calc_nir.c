@@ -51,7 +51,7 @@ void calc_nir(Stand *stand,        /**< pointer to non-natural stand */
     {
       /* Existing pond water supplies the soil deficit before irrigation. */
       demand=max(0.0,satwater(&stand->soil)-rootwater(&stand->soil));
-      nir=max(0.0,demand+RICE_POND_TARGET-stand->soil.pond_water);
+      nir=max(0.0,demand+RICE_POND_TARGET-stand->soil.pond.water);
       dist=0;
     }
     else if(supply<demand && pft->phen>0.0)

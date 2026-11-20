@@ -40,7 +40,7 @@ void killstand(Cell *cell,          /**< cell pointer */
     if(stand->type->landusetype==KILL)
     {
       /* Surface-routing storage; daily runoff has already been booked here. */
-      cell->discharge.dmass_lake+=pond_runoff(stand,stand->soil.pond_water,config)*stand->frac*cell->coord.area;
+      cell->discharge.dmass_lake+=pond_runoff(stand,stand->soil.pond.water,config)*stand->frac*cell->coord.area;
       if(stand->data!=NULL)
       {
         data=stand->data;

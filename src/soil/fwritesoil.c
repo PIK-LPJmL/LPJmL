@@ -99,11 +99,14 @@ Bool fwritesoil(Bstruct file,     /**< pointer to restart file */
   fwritestocksarray(file,"decomp_litter_pft",soil->decomp_litter_pft,ntotpft);
   bstruct_writeint(file,"count",soil->count);
   bstruct_writereal(file,"wtable",soil->wtable);
-  bstruct_writereal(file,"pond_water",soil->pond_water);
-  bstruct_writereal(file,"pond_green",soil->pond_green);
-  bstruct_writereal(file,"pond_energy",soil->pond_energy);
-  bstruct_writereal(file,"pond_no3",soil->pond_no3);
-  bstruct_writereal(file,"pond_nh4",soil->pond_nh4);
+  bstruct_writebeginstruct(file,"pond");
+  bstruct_writereal(file,"water",soil->pond.water);
+  bstruct_writereal(file,"green",soil->pond.green);
+  bstruct_writereal(file,"energy",soil->pond.energy);
+  bstruct_writereal(file,"no3",soil->pond.no3);
+  bstruct_writereal(file,"nh4",soil->pond.nh4);
+  if(bstruct_writeendstruct(file))
+    return TRUE;
   bstruct_writereal(file,"wa",soil->wa);
   bstruct_writebool(file,"iswetland",soil->iswetland);
   bstruct_writereal(file,"snowdens",soil->snowdens);
