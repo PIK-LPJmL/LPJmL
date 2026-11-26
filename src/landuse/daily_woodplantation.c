@@ -191,8 +191,8 @@ Real daily_woodplantation(Stand *stand,       /**< stand pointer */
      getoutputindex(output,PFT_GCGP_COUNT,nnat+index,config)++;
      getoutputindex(output,PFT_GCGP,nnat+index,config)+=gc_pft/gp_pft[getpftpar(pft,id)];
    }
-   npp=npp(pft,gtemp_air,gtemp_soil,gpp-rd-pft->npp_bnf-pft->npp_nrecovery,config);
-   pft->npp_bnf=pft->npp_nrecovery=0.0;
+   npp=npp(pft,gtemp_air,gtemp_soil,gpp-rd-pft->npp_bnf,config);
+   pft->npp_bnf=0.0;
    getoutput(output,NPP,config)+=npp*stand->frac;
    getoutput(output,FAPAR,config)+= pft->fapar * stand->frac * (1.0/(1-stand->cell->lakefrac-stand->cell->ml.reservoirfrac));
    getoutput(output,PHEN_TMIN,config) += pft->fpc * pft->phen_gsi.tmin * stand->frac * (1.0/(1-stand->cell->lakefrac-stand->cell->ml.reservoirfrac));
@@ -200,12 +200,12 @@ Real daily_woodplantation(Stand *stand,       /**< stand pointer */
    getoutput(output,PHEN_LIGHT,config) += pft->fpc * pft->phen_gsi.light * stand->frac * (1.0/(1-stand->cell->lakefrac-stand->cell->ml.reservoirfrac));
    getoutput(output,PHEN_WATER,config) += pft->fpc * pft->phen_gsi.wscal * stand->frac * (1.0/(1-stand->cell->lakefrac-stand->cell->ml.reservoirfrac));
    getoutput(output,WSCAL,config) += pft->fpc * pft->wscal * stand->frac * (1.0/(1-stand->cell->lakefrac-stand->cell->ml.reservoirfrac));
-   stand->cell->balance.anpp+=npp*stand->frac;
+   stand->cell->balance.anpp+=(gpp-pft->ra)*stand->frac;
    stand->cell->balance.agpp+=gpp*stand->frac;
 #if defined IMAGE && defined COUPLED
    stand->cell->npp_wp+=npp*stand->frac;
 #endif
-   output->dcflux-=npp*stand->frac;
+   output->dcflux-=(gpp-pft->ra)*stand->frac;
    getoutput(output,GPP,config)+=gpp*stand->frac;
    getoutputindex(output,CFT_FPAR,index,config) += (fpar(pft)*stand->frac*(1.0 / (1 - stand->cell->lakefrac-stand->cell->ml.reservoirfrac)));
    if (config->pft_output_scaled)

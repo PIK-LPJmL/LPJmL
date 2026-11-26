@@ -31,7 +31,8 @@
 #define NSTANDTYPES 17 /* number of stand types / land use types as defined in landuse.h*/
 
 #define USAGE "\nUsage: %s [-h] [-v] [-q] [-nocheck] [-ofiles] [-param] [-vv]\n"\
-              "       [-couple hostname[:port]] [-pedantic]\n"\
+              "       [-couple hostname[:port]] [-pedantic] [-check_json_read]\n"\
+              "       [-check_json_read_ignore list] [-check_json_read_only list]\n"\
               "       [-outpath dir] [-inpath dir] [-restartpath dir]\n"\
               "       [-nopp] [-pp cmd] [[-Dmacro[=value]] [-Idir] ...] filename\n"
 #define LPJ_USAGE USAGE  "\nTry \"%s --help\" for more information.\n"
@@ -105,6 +106,11 @@ int main(int argc,char **argv)
              "-vv                 verbosely print the actual values during reading of the\n"
              "                    configuration files\n"
              "-pedantic           stops on warnings\n"
+              "-check_json_read    print variables defined in configuration file but never read\n"
+              "-check_json_read_ignore list\n"
+              "                    do not print never-read variables below these config paths\n"
+              "-check_json_read_only list\n"
+              "                    print only never-read variables below these config paths\n"
              "-ofiles             list only all available output variables\n"
              "-param              print LPJ parameter\n"
              "-nopp               disable preprocessing\n"
@@ -151,6 +157,7 @@ int main(int argc,char **argv)
     if(config.ofiles)
     {
       fprintoutputvar(stdout,config.outnames,NOUT,config.npft[GRASS]+config.npft[TREE],config.npft[CROP],&config);
+      freeconfig(&config);
       return EXIT_SUCCESS;
     }
 

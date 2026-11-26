@@ -249,7 +249,7 @@ typedef struct Pft
   Real inun_stress;
   int inun_count;
   Real npp_bnf;
-  Real npp_nrecovery; /**< N recovery from leaf turnover */
+  Real ra;               /**< autotrophic respiration of current day (gC/m2/day) */
 #ifdef DAILY_ESTABLISHMENT
   Bool established;
 #endif

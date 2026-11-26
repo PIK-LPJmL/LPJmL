@@ -28,7 +28,7 @@ Bool fscansize(LPJfile *file,    /**< pointer to LPJ file */
               )                  /** \return TRUE on error */
 {
   struct json_object *item;
-  if(!json_object_object_get_ex(file,name,&item))
+  if(!json_object_object_get_ex(file->json,name,&item))
   {
     if(with_default)
     {
@@ -43,6 +43,7 @@ Bool fscansize(LPJfile *file,    /**< pointer to LPJ file */
       return TRUE;
     }
   }
+  json_mark_read(file,item);
   if(json_object_get_type(item)!=json_type_int)
   {
     if(verb)

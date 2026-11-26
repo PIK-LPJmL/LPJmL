@@ -36,6 +36,8 @@ Bool checkhlimit(const int hlimit[],  /**< array of hlimit to check */
   /* check for indentical values */
   for(cft=0;cft<size;cft++)
   {
+    if(config->crop_phumap[cft]==NOT_FOUND)
+      continue;
     croppar=config->pftpar[npft+config->crop_phumap[cft]].data;
     if(hlimit[cft]!=croppar->hlimit)
     {

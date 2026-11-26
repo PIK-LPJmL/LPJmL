@@ -103,7 +103,7 @@ Bool getobject(Bstruct bstr,struct json_object *obj,const char *name,const char 
   return FALSE;
 } /* of 'getobject' */
 
-Bool parse_object(Bstruct bstr,LPJfile *file,const char *index)
+Bool parse_object(Bstruct bstr,struct json_object *file,const char *index)
 {
   struct json_object_iterator it,it_end;
   struct json_object *obj;
@@ -168,13 +168,13 @@ int main(int argc,char **argv)
   if(bstr==NULL)
     return EXIT_FAILURE;
   initscan(argv[iarg]);
-  lpjfile=parse_json(file,ERR);
+  lpjfile=parse_json(file,FALSE,NULL,ERR);
   fclose(file);
   if(lpjfile==NULL)
     return EXIT_FAILURE;
-  rc=parse_object(bstr,lpjfile,index);
+  rc=parse_object(bstr,lpjfile->json,index);
   bstruct_finish(bstr);
-  json_object_put(lpjfile);
+  free_lpjfile(lpjfile);
   if(index!=NULL && !index_found)
     fprintf(stderr,"No array '%s' found in JSON file '%s' where array index should be written.\n",
             index,argv[iarg]);

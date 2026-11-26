@@ -860,7 +860,7 @@ Bool fscanconfig(Config *config,    /**< LPJ configuration */
     }
     if(config->crop_phu_option>=PRESCRIBED_CROP_PHU)
     {
-      config->crop_phumap=scancftmap(file,&config->crop_phumap_size,"crop_phumap",TRUE,FALSE,FALSE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
+      config->crop_phumap=scancftmap(file,&config->crop_phumap_size,"cropphumap",TRUE,FALSE,FALSE,FALSE,config->npft[GRASS]+config->npft[TREE],config->npft[CROP],config);
       if(config->crop_phumap_size==-1)
         return TRUE;
     }
