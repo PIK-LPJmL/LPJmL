@@ -3,8 +3,8 @@
 /**                        e  n  a  b  l  e  f  p  e  .  c                         \n**/
 /**                                                                                \n**/
 /**     Function enables floating point exceptions. In case of an error            \n**/
-/**     core file is generated. -DWITH_FPE flag is set by the CMake                \n**/
-/**     build if the platform provides feenableexcept().                           \n**/
+/**     core file is generated. -DWITH_FPE flag must be set in                     \n**/
+/**     Makefile.inc.                                                              \n**/
 /**                                                                                \n**/
 /** (C) Potsdam Institute for Climate Impact Research (PIK), see COPYRIGHT file    \n**/
 /** authors, and contributors see AUTHORS file                                     \n**/
