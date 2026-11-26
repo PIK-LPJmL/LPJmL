@@ -52,6 +52,8 @@ of `major.minor.patch` with
 - RA now matches GPP − NPP.
 - Tree RA in `npp_tree.c` omitted the growth respiration on the surplus assimilate. `resp` is now `mresp + (assim−mresp)·r_growth` (previously `mresp·(1−r_growth)`), as in grass and crops.
 - `lpjfiles` no longer lists the human ignition input file if `ispopulation` is not enabled causing a SEGV.
+- On Windows, `enablefpe` now enables floating-point exceptions instead of suppressing them.
+- With Clang and Intel oneAPI `icx`, the `-fpe` option had no effect because `feraiseexcept` was called, which only raises the floating-point flags instead of unmasking the traps;`feenableexcept` is used now.
 
 
 ## [6.2.0] - 2026-11-06
