@@ -47,6 +47,7 @@ struct dupcheck
   String dup_path;           /**< path of duplicate key */
 };
 
+/* realloc with memory failure check via fail() */
 static void *duprealloc(void *ptr,size_t size,const char *name)
 {
   void *p;
@@ -55,6 +56,7 @@ static void *duprealloc(void *ptr,size_t size,const char *name)
   return p;
 } /* of 'duprealloc' */
 
+/* strdup with memory failure check via fail() */
 static char *dupstrdup(const char *s,const char *name)
 {
   char *p;
@@ -63,6 +65,7 @@ static char *dupstrdup(const char *s,const char *name)
   return p;
 } /* of 'dupstrdup' */
 
+/* allocate and initialize a duplicate-key checker */
 Dupcheck *dupcheck_new(void)  /** \return pointer to new duplicate-key checker or NULL on allocation error */
 {
   Dupcheck *d;
@@ -91,6 +94,7 @@ Dupcheck *dupcheck_new(void)  /** \return pointer to new duplicate-key checker o
   return d;
 } /* of 'dupcheck_new' */
 
+/* free all memory allocated by a duplicate-key checker */
 void dupcheck_free(Dupcheck *d     /**< pointer to duplicate-key checker or NULL */
                   )
 {
@@ -112,6 +116,7 @@ void dupcheck_free(Dupcheck *d     /**< pointer to duplicate-key checker or NULL
   free(d);
 } /* of 'dupcheck_free' */
 
+/* open a new object/array level on the stack of open containers */
 static void push_container(Dupcheck *d,Bool isobject)
 {
   char *name=NULL;
@@ -131,6 +136,7 @@ static void push_container(Dupcheck *d,Bool isobject)
   d->set[d->top]=isobject ? json_object_new_object() : NULL;
 } /* of 'push_container' */
 
+/* close innermost container and release its key set */
 static void pop_container(Dupcheck *d)
 {
   if(d->top<0)
@@ -141,6 +147,7 @@ static void pop_container(Dupcheck *d)
   --d->top;
 } /* of 'pop_container' */
 
+/* append a char to the raw string token buffer, growing it as needed */
 static void token_add(Dupcheck *d,char c)
 {
   if(d->n_token+1>=d->size_token)   /* keep space for terminating null */
@@ -175,6 +182,7 @@ static char *decode_token(const Dupcheck *d)
   return decoded;
 } /* of 'decode_token' */
 
+/* discard the decoded token and reset the token buffer */
 static void clear_token(Dupcheck *d)
 {
   free(d->decoded);
@@ -182,6 +190,7 @@ static void clear_token(Dupcheck *d)
   d->n_token=0;
 } /* of 'clear_token' */
 
+/* record duplicate key along with its dotted path */
 static void set_duplicate(Dupcheck *d,const char *key)
 {
   int i;
@@ -200,6 +209,7 @@ static void set_duplicate(Dupcheck *d,const char *key)
   d->duplicate=TRUE;
 } /* of 'set_duplicate' */
 
+/* check whether key already occurs in the current object; register it otherwise */
 static Bool key_is_duplicate(Dupcheck *d,const char *key)
 {
   if(json_object_object_get_ex(d->set[d->top],key,NULL))
@@ -208,11 +218,13 @@ static Bool key_is_duplicate(Dupcheck *d,const char *key)
   return FALSE;
 } /* of 'key_is_duplicate' */
 
+/* check for JSON whitespace character */
 static Bool is_white(char c)
 {
   return c==' ' || c=='\t' || c=='\r' || c=='\n';
 } /* of 'is_white' */
 
+/* process a significant char in normal state: start strings, containers, or comments */
 static void handle_char(Dupcheck *d,char c)
 {
   switch(c)
@@ -239,6 +251,7 @@ static void handle_char(Dupcheck *d,char c)
   }
 } /* of 'handle_char' */
 
+/* scan the next line of JSON text for duplicate object keys */
 const char *dupcheck_feed(Dupcheck *d,     /**< pointer to duplicate-key checker */
                           const char *line /**< next line of JSON text */
                          )                 /** \return path of duplicate key or NULL if none detected */
