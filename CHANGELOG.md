@@ -19,7 +19,9 @@ of `major.minor.patch` with
 
 ## [Unreleased]
 
-+
+
+## [6.2.1] - 2026-11-26
+
 ### Contributors
 
 - author: Werner von Bloh (bloh@pik-potsdam.de), Stephen Wirth (stephen.wirth@pik-potsdam.de)
