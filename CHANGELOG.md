@@ -23,7 +23,7 @@ of `major.minor.patch` with
 ### Contributors
 
 - author: Werner von Bloh (bloh@pik-potsdam.de)
-- code review:
+- code review: Christoph Müller (cmueller@pik-potsdam.de), Sibyll Schaphoff (sibylls@pik-potsdam.de)
 
 ### Added
 
@@ -31,7 +31,7 @@ of `major.minor.patch` with
 
 ### Removed
 
-- Duplicate header file `fscanmetdadata.h` (typo of `fscanmetadata.h`) removed in `src/test/support/header_of_lpjml_files_to_link`.
+- Missspelled header file `fscanmetdadata.h` (typo of `fscanmetadata.h`) removed in `src/test/support/header_of_lpjml_files_to_link`.
 
 
 ## [6.2.1] - 2026-11-26
