@@ -1305,7 +1305,7 @@ Real infil_perc(Stand *stand,        /**< Stand pointer */
     runoff-=stand->cell->discharge.dmass_gw/stand->cell->coord.area;
     stand->cell->discharge.dmass_gw=stand->cell->ground_st_am=stand->cell->ground_st=0;
   }
-  if((stand->type->landusetype!=WETLAND && soil->iswetland!=TRUE) && stand->cell->lateral_water<100 && stand->cell->hydrotopes.skip_cell==FALSE && stand->frac<(1-epsilon))
+  if((stand->type->landusetype!=WETLAND && soil->iswetland!=TRUE) && stand->cell->lateral_water<LATERAL_FLOW_RETENTION && stand->cell->hydrotopes.skip_cell==FALSE && stand->frac<(1-epsilon))
   {
     if(runoff+runoff_neg+runoff_surface+rsub_top>0)
       stand->cell->lateral_water+=(runoff_surface+runoff+runoff_neg+rsub_top)*stand->frac;                         // HERE RUNOFF FROM UPLAND IS COLLECTED FOR LOWLAND INPUT (src/lpj/update_daily.c)

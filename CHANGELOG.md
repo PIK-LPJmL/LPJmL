@@ -28,15 +28,17 @@ of `major.minor.patch` with
 
 - Add annual tree carbon output `treec` across all land uses (kgC/m2).
 - Integrate regression tests into the Ceedling/Unity suite in `src/test` for analytical SOM carbon and nitrogen equilibrium, rejected adaptive decomposition steps, methane reaction controls, and water-table drainage with water and nitrate accounting.
-- Add the monthly output `soilo2_layer` (mean daily soil oxygen stock per land area in each layer, with methane) and increase `NOUT` to 387. Write the existing `wd_gw` output.
+- Add the monthly output `soilo2_layer` (mean daily soil oxygen stock per land area in each layer, with methane) and increase `NOUT` to 388. Write the existing `wd_gw` output.
 - Add `SoilC_fast` and `LitC_bg` (below-ground litter carbon) to the `globalflux` CSV output; `SoilC` is replaced by `SoilC_fast`, `SoilC_slow` is kept. The coupler payload keeps its original length (`FLUX_COUPLER_SIZE`).
 
 ### Changed
 
+- Allow parallel oxic and oxygen-regulated anoxic decomposition below ground. Switch `agtop` leaf litter from oxic to anoxic decay at 200 mm flooding (`wtable <= -200 mm`); reduce the anoxic litter divisor `k_red_litter` from 2 to 1.
 - Restart files written by earlier versions cannot be read and must be regenerated. Reading stops with an error message if the following fields are missing: soil `som_n_input` (SOM nitrogen input per layer and pool), `pond` (nested structure with `water`, `green`, `energy`, `no3` and `nh4`; rice pond state), and rice crop `isdrainage`, `hu_history`, `hu_count` and `hu_index` (irrigation cutoff and drainage state).
 - Estimate the analytical SOM nitrogen equilibrium with the same decay rate as carbon, using the measured litter and immobilized nitrogen entering each SOM layer and pool. Preserve this measurement during natural wetland transitions.
 - Account for the enthalpy of lateral inflow to wetland stands: lateral water enters as liquid at air temperature, mass-weighted with the rain and melt enthalpy. Fix the enthalpy weighting in `daily_grassland()`.
-- Limit lateral inflow into wetland stands by their capacity (saturation deficit of the root layers plus the remaining height of standing water, after the rain and melt water of the same day) and by 300 mm per day (`LATERAL_IN_MAX`). Lateral water above this leaves the cell as surface runoff to the discharge instead of remaining in the lateral buffer. Add `lateral_capacity()`.
+- Limit lateral inflow into wetland stands by their capacity (saturation deficit of the root layers plus the remaining height of standing water, after the rain and melt water of the same day) and by 300 mm per day of stand area (`LATERAL_IN_MAX`). Add `lateral_capacity()`.
+- In `daily_natural()` and `daily_grassland()`, retain unused lateral water up to `LATERAL_FLOW_RETENTION` (100 mm of cell area) and route only the excess as runoff, converting it to stand-area units. This replaces the end-of-day 100 mm limit in `update_daily_cell()`. In `daily_natural()`, lower the minimum wetland stand fraction for lateral uptake from 0.001 to 0.0001; smaller wetlands still release all lateral water as runoff. The separate `LATERAL_FLOOD_MAX` (500 mm of stand area) continues to limit standing-water capacity for lateral uptake.
 - Compute the lateral drainage coefficient of the perched water table as in CLM, `q_perch_max = 1e-5 m-1 * sin(slope)` (here 1e-8 mm-1), without the `maxdrain` scaling and the minimum slope; topographic runoff is unchanged.
 - Derive the layer above the water table in `infil_perc` from the layer containing it.
 - Apply valid analytical SOM carbon and nitrogen equilibrium targets in full, retaining existing stocks when a target cannot be calculated reliably.
@@ -44,8 +46,10 @@ of `major.minor.patch` with
 - Restructure `infil_perc` around daily substeps with equal infiltration pulses of at most 4 mm, replacing repeated full-day slug calculations.
 - Adapt infiltration enthalpy accounting to the POEM donor/receiver approach, preserving supplied inflow enthalpy and mixed source fractions and energy of accumulated outflux during subsequent transfers.
 - Recalculate soil hydraulic properties (`pedotransfer`) at the end of `equilsom` instead of in `update_daily_cell` before the litter update, so the equilibrated carbon stocks enter the pedotransfer functions. `equilsom` now receives the year and the configuration.
-- Re-calibrate global parameters in `par/lpjparam.cjson`
-- Re-calibrate PFT parameters in `par/pft.cjson`
+- Update global parameters: `theta` 0.99 → 0.97, `pch4` 801 → 808.2 ppb
+- Adjust temperate/boreal tree `temp_co2`, `temp_photos`, `temp`, `beta_root`, `respcoeff`, `albedo_leaf`, `fn_turnover` and `tmin.base`; update grass/moss `respcoeff`, `beta_root`, `albedo_leaf`, `emax`, temperature limits and moss `lightextcoeff`. Increase rice `beta_root` from 0.91 to 0.94.
+- In `par/soil.cjson`, reduce `efold` by 0.2 for mineral soil classes except sand (0.8 → 1.4); reduce rock/ice `efold` from 5 to 4.
+- Increase snow albedo `c_albsnow` from 0.65 to 0.70 and bare-soil albedo `c_albedo_bare_soil` from 0.31 to 0.35.
 - Set the spinup of `lpjml_config.cjson` to fixed CO2 and CH4 at year 1700 values
 - shorten the output file names (for example `output/npp` instead of `output/mnpp`)
 - Define the aquifer capacity once as `WA_MAX` (5000 mm) in `soil.h`

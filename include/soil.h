@@ -130,6 +130,7 @@
 #define EQUILSOIL_MIN_DECAY_RATE 1e-12 /* day-1; minimum reliable rate for analytical SOM targets */
 #define LATERAL_IN_MAX 300 /* maximum lateral inflow into a wetland stand per day (mm of stand area) */
 #define LATERAL_FLOOD_MAX 500 /* maximum height of standing water for lateral inflow (mm), as maxWTP in infil_perc() */
+#define LATERAL_FLOW_RETENTION 100 /* maximum retained lateral water (mm of cell area) */
 #define k_N 5e-3 /* Michaelis-Menten parameter k_S,1/2 (gN/m3) */
 #define MAX_SOM_C_DENSITY 130000.0 /* g C m-3 */
 #define K_ORGANIC_SOLID   0.25     /* W m-1 K-1 */

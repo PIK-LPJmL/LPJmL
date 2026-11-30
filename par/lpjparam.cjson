@@ -44,7 +44,7 @@
     "pch4" :  808.2,             /* pre-industrial atmospheric CH4 (801 ppb) */
     "lgm_ch4" : 460,           /* Eemian (460) LGM (466) atmospheric CH4 (ppb) */
     "k" : 0.0548,              /* k    k = 7.4e-7 * atomic_mass_C / atomic_mass_N * seconds_per_day = 0.0548 Sprugel et al. 1996, Eqn 7*/
-    "theta" : 0.98,             /* theta */
+    "theta" : 0.97,             /* theta */
     "alphac3" : 0.058,          /* alphac3 Intrinsic quantum efficiency of CO2 uptake in C3 plants 0.08 Ehleringer & Pearcy 1983 give much lower values for C3 plants*/
     "alphac4" : 0.052,          /* alphac4 Intrinsic quantum efficiency of CO2 uptake in C4 plants */
     "r_growth" : 0.25,         /* r_growthgrowth respiration per unit NPP 0.3*/
@@ -57,7 +57,7 @@
     "bioturbate" : 0.5,        /* bioturbation (0 = no bioturbation) */
     "veg_equil_year" : 1000,
     "veg_equil_unlim" : false, /* enable vegetation spinup without nitrogen limitation */
-    "nequilsoil" : 30 ,         /* number of equisoil calls */
+    "nequilsoil" : 10 ,         /* number of equisoil calls */
     "equisoil_interval" : 40,  /* time interval between equisoil calls */
     "equisoil_years": 30,      /* number of years used in calculation for equisoil */
     "equisoil_fadeout": 0,     /* number of years for equisoil fadeout (for final call of equisoil); set to zero for no fadeout  */

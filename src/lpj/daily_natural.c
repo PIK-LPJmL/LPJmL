@@ -159,7 +159,7 @@ Real daily_natural(Stand *stand,                /**< [inout] stand pointer */
     vol_water_enth=0;
 
   /* soil inflow: infiltration and percolation */
-  if ((stand->type->landusetype!=WETLAND || stand->frac<0.001))
+  if ((stand->type->landusetype!=WETLAND || stand->frac<0.0001))
   {
 #ifdef DEBUG
     if(climate->prec+melt < 0)
@@ -173,7 +173,7 @@ Real daily_natural(Stand *stand,                /**< [inout] stand pointer */
     }
     else
       runoff+=infil_perc(stand,climate->prec+melt-intercep_stand,vol_water_enth,climate->prec,&return_flow_b,npft,ncft,config);
-    if (stand->type->landusetype==WETLAND)     //if stand frac is very small
+    if(stand->type->landusetype==WETLAND)     //if stand frac is very small
     {
       runoff+= stand->cell->lateral_water/stand->frac;
       stand->cell->lateral_water=0;
@@ -181,12 +181,12 @@ Real daily_natural(Stand *stand,                /**< [inout] stand pointer */
   }
   else if(stand->type->landusetype==WETLAND)
   {
-    /* the wetland takes lateral water up to its capacity and at most LATERAL_IN_MAX per day;
-     * the remainder leaves as surface runoff to the discharge */
+    /* The wetland takes lateral water up to its capacity and at most LATERAL_IN_MAX per day;
+     * retain the remainder up to LATERAL_FLOW_RETENTION over the cell area. */
     lateral_avail=stand->cell->lateral_water/stand->frac;
     water_in=max(0.0,climate->prec+melt-intercep_stand);
     lateral_in=min(min(lateral_avail,LATERAL_IN_MAX),max(0.0,lateral_capacity(&stand->soil)-water_in));
-    runoff+=lateral_avail-lateral_in;
+    stand->cell->lateral_water=(lateral_avail-lateral_in)*stand->frac;
 #ifdef DEBUG
     if(climate->prec+melt < 0)
       fprintf(stderr,"WARNING044: Negative water input to infiltration on day %d of year %d in cell (%s): rain=%g, melt=%g\n",
@@ -197,7 +197,14 @@ Real daily_natural(Stand *stand,                /**< [inout] stand pointer */
     if(water_in+lateral_in>0)
       vol_water_enth=(water_in*vol_water_enth+lateral_in*(c_water*climate->temp+c_water2ice))/(water_in+lateral_in);
     runoff+= infil_perc(stand,climate->prec+lateral_in+melt-intercep_stand,vol_water_enth,climate->prec,&return_flow_b,npft,ncft,config);
-    stand->cell->lateral_water=0; /* taken by the stand or released as runoff */
+  }
+
+  /* Only excess lateral storage becomes runoff.
+   * lateral_water is in cell-mm, whereas runoff is in stand-mm. */
+  if(stand->cell->lateral_water>LATERAL_FLOW_RETENTION)
+  {
+    runoff+=(stand->cell->lateral_water-LATERAL_FLOW_RETENTION)/stand->frac;
+    stand->cell->lateral_water=LATERAL_FLOW_RETENTION;
   }
 
   #ifdef PERMUTE

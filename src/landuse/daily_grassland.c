@@ -300,11 +300,11 @@ Real daily_grassland(Stand *stand,                /**< stand pointer */
   if(stand->cell->lateral_water>0 && stand->soil.iswetland==TRUE && stand->frac>0.001)
   {
     /* the wetland takes lateral water up to its capacity and at most LATERAL_IN_MAX per day;
-     * the remainder leaves as surface runoff to the discharge */
+     * retain the remainder up to LATERAL_FLOW_RETENTION over the cell area. */
     lateral_avail=stand->cell->lateral_water/stand->frac;
     water_in=max(0.0,rainmelt+rw_apply+irrig_apply);
     lateral_in=min(min(lateral_avail,LATERAL_IN_MAX),max(0.0,lateral_capacity(&stand->soil)-water_in));
-    runoff+=lateral_avail-lateral_in;
+    stand->cell->lateral_water=(lateral_avail-lateral_in)*stand->frac;
 
 #ifdef DEBUG
     if(rainmelt+rw_apply+irrig_apply < 0)
@@ -316,7 +316,6 @@ Real daily_grassland(Stand *stand,                /**< stand pointer */
     if(water_in+lateral_in>0)
       vol_water_enth=(water_in*vol_water_enth+lateral_in*(c_water*climate->temp+c_water2ice))/(water_in+lateral_in);
     runoff+=infil_perc(stand,rainmelt+rw_apply+irrig_apply+lateral_in, vol_water_enth,climate->prec+rw_apply+irrig_apply,&return_flow_b,npft,ncft,config);
-    stand->cell->lateral_water=0; /* taken by the stand or released as runoff */
   }
   else
   {
@@ -328,6 +327,13 @@ Real daily_grassland(Stand *stand,                /**< stand pointer */
     runoff+=infil_perc(stand,rainmelt+rw_apply+irrig_apply, vol_water_enth,climate->prec+rw_apply+irrig_apply,&return_flow_b,npft,ncft,config);
   }
 
+  /* Only excess lateral storage becomes runoff.
+   * lateral_water is in cell-mm, whereas runoff is in stand-mm. */
+  if(stand->cell->lateral_water>LATERAL_FLOW_RETENTION)
+  {
+    runoff+=(stand->cell->lateral_water-LATERAL_FLOW_RETENTION)/stand->frac;
+    stand->cell->lateral_water=LATERAL_FLOW_RETENTION;
+  }
 
   isphen = FALSE;
 #ifdef PERMUTE

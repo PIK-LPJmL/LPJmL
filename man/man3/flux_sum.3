@@ -23,8 +23,8 @@ Pointer to flux struct. \fBFlux\fP is defined in \fIoutput.h\fP as follows:
   Real rh;       /**< Total heterotrophic respiration (gC/yr) */
   Real ra;       /**< Total autotrophic respiration (gC/yr) */
   Stocks fire;   /**< Total fire (gC/yr,gN/yr) */
-  Stocks estab;  /**< Total extablishment flux (gC/yr,gN/yr) */
-  Stocks harvest;/**< Total harvested carbon (gC/yr,gN/yr) */
+  Stocks estab;  /**< Total establishment flux (gC/yr,gN/yr) */
+  Stocks harvest;/**< Total harvested carbon and nitrogen (gC/yr,gN/yr) */
   Real transp;   /**< Total transpiration (dm3/yr) */
   Real evap;     /**< Total evaporation (dm3/yr) */
   Real interc;   /**< Total interception (dm3/yr) */
@@ -41,24 +41,24 @@ Pointer to flux struct. \fBFlux\fP is defined in \fIoutput.h\fP as follows:
   Real delta_surface_storage; /**< Total change of surface storage (dm3/yr), increase positive */
   Real delta_soil_storage;    /**< Total change of soil storage (dm3/yr), increase positive */
   Real area;                  /**< Total area (m2) */
-  Real total_reservoir_out;   /**< Total water extracted from reservoirs for irrigation */
-  Real total_irrig_from_reservoir; /*Total water added to fields from reservoirs */
+  Real total_reservoir_out;   /**< Total water extracted from reservoirs for irrigation (dm3/yr) */
+  Real total_irrig_from_reservoir; /**< Total water added to fields from reservoirs (dm3/yr) */
   Real n_demand;              /**< total N demand by plants (gN/yr) */
   Real n_uptake;              /**< total N uptake by plants (gN/yr) */
   Stocks influx;              /**< total influx  (gC/yr,gN/yr) */
   Real n_outflux;             /**< total N losses (gN/yr) */
   Real excess_water;          /**< Excess water (dm3) */
-  Real MT_water;              /**< water from methanogenis  (dm3) */
-  Real CH4_emissions;         /**< Total Emissions (gCH4/yr)) positive and negative*/
-  Real CH4_sink;
-  Real CH4_fire;
-  Real CH4_rice;
-  Real CH4_agr;
-  Real CH4_grassland;
-  Real CH4_oxidation;
-  Real soil_CH4;
-  Real soil_NO3;
-  Real soil_NH4;
+  Real MT_water;              /**< Water from methanogenesis (dm3/yr) */
+  Real CH4_emissions;         /**< Total gross methane emissions (gCH4/yr), excludes atmospheric uptake and fire */
+  Real CH4_sink;              /**< Total atmospheric methane uptake (gCH4/yr), negative for uptake; excludes fire */
+  Real CH4_fire;              /**< Total methane emissions from fire (gCH4/yr) */
+  Real CH4_rice;              /**< Total methane emissions attributed to rice and wetland set-aside (gCH4/yr), excludes fire */
+  Real CH4_agr;               /**< Total methane emissions attributed to other agricultural stands (gCH4/yr), excludes fire */
+  Real CH4_grassland;         /**< Total methane emissions attributed to managed grassland (gCH4/yr), excludes fire */
+  Real CH4_oxidation;         /**< Total methane oxidation (gCH4/yr) */
+  Real soil_CH4;              /**< Total methane stock in root-zone soil layers (gCH4) */
+  Real soil_NO3;              /**< Total nitrate stock in root-zone soil layers (gN) */
+  Real soil_NH4;              /**< Total ammonium stock in root-zone soil layers (gN) */
   Real temp;                  /**< global average temperature (celsius) */
   Stocks soil;                /**< soil stocks (gC,gN) */
   Stocks soil_slow;           /**< slow soil stocks (gC,gN) */
@@ -66,11 +66,9 @@ Pointer to flux struct. \fBFlux\fP is defined in \fIoutput.h\fP as follows:
   Stocks veg;                 /**< vegetation stocks (gC,gN) */
   Stocks product;             /**< product pool (gC,gN) */
   Stocks product_turnover;    /**< product pool turnover (gC/yr,gN/yr) */
-  Stocks neg_fluxes;
-  Stocks estab_storage;       /**< Storage for establishment (gC, gN) */
+  Stocks neg_fluxes;          /**< Negative C and N fluxes from negative allocation (gC/yr,gN/yr) */  Stocks estab_storage;       /**< Storage for establishment (gC, gN) */
   Real area_agr;              /**< agriculture area (m2) */
-  Real nat_nbpflux;
-
+  Real nat_nbpflux;           /**< Total natural-vegetation net biome production flux (gC/yr) */
   Real soil_fast;             /**< fast soil carbon stock (gC) */
   Real lit_bg;                /**< below-ground litter carbon stock (gC) */
 

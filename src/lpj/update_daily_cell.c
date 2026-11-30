@@ -563,11 +563,6 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
     } /* of foreachstand */
     if(cell->balance.ricefrac>0.0001)
       getoutput(&cell->output,CH4_RICE_EM,config)+=rice_em/cell->balance.ricefrac;
-    if (cell->lateral_water>100)
-    {
-      cell->discharge.drunoff+=cell->lateral_water-100;
-      cell->lateral_water=100;
-    }
 
     getoutput(&cell->output,CELLFRAC_AGR,config)+=agrfrac;
     getoutput(&cell->output,DECAY_LEAF_NV,config)*=litsum_old_nv[LEAF]>0 ? litsum_new_nv[LEAF]/litsum_old_nv[LEAF] : 1;

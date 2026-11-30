@@ -98,15 +98,15 @@ typedef struct
   Real excess_water;          /**< Excess water (dm3) */
   Real MT_water;              /**< water from methanogenis  (dm3) */
   Real CH4_emissions;         /**< Total Emissions (gCH4/yr)) positive and negative*/
-  Real CH4_sink;
-  Real CH4_fire;
-  Real CH4_rice;
-  Real CH4_agr;
-  Real CH4_grassland;
-  Real CH4_oxidation;
-  Real soil_CH4;
-  Real soil_NO3;
-  Real soil_NH4;
+  Real CH4_sink;              /**< Total CH4 sink i.e. negative emissions (gCH4/yr) */
+  Real CH4_fire;              /**< Total CH4 emissions from fire (gCH4/yr) */
+  Real CH4_rice;              /**< Total CH4 emissions from rice stands (gCH4/yr) */
+  Real CH4_agr;               /**< Total CH4 emissions from agriculture (gCH4/yr) */
+  Real CH4_grassland;         /**< Total CH4 emissions from grassland (gCH4/yr) */
+  Real CH4_oxidation;         /**< Total CH4 oxidation in soil (gCH4/yr) */
+  Real soil_CH4;              /**< Total soil methane stock (gC) */
+  Real soil_NO3;              /**< Total soil NO3 stock (gN) */
+  Real soil_NH4;              /**< Total soil NH4 stock (gN) */
   Real temp;                  /**< global average temperature (celsius) */
   Stocks soil;                /**< soil stocks (gC,gN) */
   Stocks soil_slow;           /**< slow soil stocks (gC,gN) */
@@ -114,10 +114,10 @@ typedef struct
   Stocks veg;                 /**< vegetation stocks (gC,gN) */
   Stocks product;             /**< product pool (gC,gN) */
   Stocks product_turnover;    /**< product pool turnover (gC/yr,gN/yr) */
-  Stocks neg_fluxes;
+  Stocks neg_fluxes;          /**< Negative C and N fluxes from negative allocation (gC/yr,gN/yr) */
   Stocks estab_storage;       /**< Storage for establishment (gC, gN) */
   Real area_agr;              /**< agriculture area (m2) */
-  Real nat_nbpflux;
+  Real nat_nbpflux;           /**< NBP flux of natural vegetation (gC/yr) */
 
   Real soil_fast;             /**< fast soil carbon stock (gC) */
   Real lit_bg;                /**< below-ground litter carbon stock (gC) */

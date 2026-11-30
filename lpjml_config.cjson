@@ -112,7 +112,7 @@
   "reservoir" : true,       /* enables reservoirs (changes discharge and allows for irrigation water source), requires river_routing=true and elevation and reservoir input files  */
   "wateruse" : "all",       /* HIL water withdrawals and return flows, requires wateruse input, options: "no", "yes" (only for years prescribed in input), "all" (use first year for years before and last year of input for years after period prescibed in input file) */
   "equilsoil" : false,      /* enables soil equilibration  (natural vegetation spinup) */
-  "river_routing" : true,   /* enable river routing (requires input matching grid and lakes/reservoirs) */
+  "river_routing" : false,   /* enable river routing (requires input matching grid and lakes/reservoirs) */
 #else
   "methane" : "fixed",      /* methane value prescribed, other values: "fixed", "prescribed", "dynamic" */
   "equilsoil" : true,       /* enables soil equilibration  (natural vegetation spinup) */
@@ -328,7 +328,7 @@ ID                               Fmt                        filename
     { "id" : "urban_area",       "file" : { "name" : "output/urban_area" }},
     { "id" : "fpc",              "file" : { "name" : "output/fpc"}},
     { "id" : "wpc",              "file" : { "name" : "output/wpc"}},
-    { "id" : "albedo",           "file" : { "name" : "output/malbedo"}},
+    { "id" : "albedo",           "file" : { "name" : "output/albedo"}},
     { "id" : "npp",              "file" : { "name" : "output/npp"}},
     { "id" : "gpp",              "file" : { "name" : "output/gpp"}},
     { "id" : "nbp",              "file" : { "name" : "output/nbp"}},
@@ -343,6 +343,7 @@ ID                               Fmt                        filename
     { "id" : "swc1",             "file" : { "name" : "output/swc1"}},
     { "id" : "swc2",             "file" : { "name" : "output/swc2"}},
     { "id" : "vegc",             "file" : { "name" : "output/vegc"}},
+    { "id" : "treec",            "file" : { "name" : "output/treec"}},
     { "id" : "soilc",            "file" : { "name" : "output/soilc"}},
     { "id" : "soilc_1m",         "file" : { "name" : "output/soilc_1m"}},
     { "id" : "litc",             "file" : { "name" : "output/litc"}},
@@ -388,11 +389,11 @@ ID                               Fmt                        filename
     { "id" : "fireduration",     "file" : { "name" : "output/fireduration"}},
     { "id" : "firedurationdays", "file" : { "name" : "output/firedurationdays"}},
     { "id" : "firedi",           "file" : { "name" : "output/firedi"}},
-    { "id" : "burntarea",        "file" : { "name" : "output/burnt_area"}},
+    { "id" : "burntarea",        "file" : { "name" : "output/burntarea"}},
     { "id" : "discharge",        "file" : { "name" : "output/discharge"}},
     { "id" : "harvestc",         "file" : { "name" : "output/flux_harvestc"}},
     { "id" : "pft_harvestc",     "file" : { "name" : "output/pft_harvestc"}},
-    { "id" : "pet",              "file" : { "timestep" : "monthly", "name" : "output/mpet"}},
+    { "id" : "pet",              "file" : { "name" : "output/pet"}},
     { "id" : "maxthaw_depth",    "file" : { "name" : "output/maxthaw_depth"}},
     { "id" : "soiltemp1",        "file" : { "name" : "output/soiltemp1"}},
     { "id" : "soiltemp2",        "file" : { "name" : "output/soiltemp2"}},
@@ -490,25 +491,23 @@ ID                               Fmt                        filename
   "outputyear": 1901, /* first year output is written  */
   "baseyear": 1901, /* base year for output  */
   "restart" :  true, /* start from restart file */
-  "restart_filename" : "restart/restart_1700_nv.lpj", /* filename of restart file */
+  "restart_filename" : "restart/restart_1700_nv_2.lpj", /* filename of restart file */
   "write_restart" : true, /* create restart file */
   "write_restart_filename" : "restart/restart_1900_crop.lpj", /* filename of restart file written */
   "restart_year": 1900 /* write restart at year */
 
 #else
   /* first spinup */
-#ifdef TESTCASE_2CELL
-  "nspinup" : 3799,  /* match the master two-cell reference */
-#else
-  "nspinup" : 4500,  /* spinup years */
-#endif
+  "nspinup" : 2799,  /* spinup years */
   "nspinyear" : 30,  /* cycle length during spinup (yr) */
   "firstyear": 1700, /* first year of simulation */
   "lastyear" : 1700, /* last year of simulation */
   "restart" :  false, /* start from restart file */
   "outputyear" :  -2099,
+  "restart" :  true, /* start from restart file */
+  "restart_filename" : "restart/restart_1700_nv.lpj", /* filename of restart file */
   "write_restart" : true, /* create restart file at year defined in "restart_year" */
-  "write_restart_filename" : "restart/restart_1700_nv.lpj", /* filename of restart file written */
+  "write_restart_filename" : "restart/restart_1700_nv_2.lpj", /* filename of restart file written */
   "restart_year": 1700 /* write restart at year */
 
 #endif

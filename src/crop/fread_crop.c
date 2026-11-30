@@ -93,8 +93,18 @@ Bool fread_crop(Bstruct file,          /**< file pointer */
   }
   readint(file,hu_count,crop);
   readint(file,hu_index,crop);
-  if(crop->hu_count<0 || crop->hu_count>HU_HISTORY_SIZE || crop->hu_index<0 || crop->hu_index>=HU_HISTORY_SIZE)
+  if(crop->hu_count<0 || crop->hu_count>HU_HISTORY_SIZE)
+  {
+    fprintf(stderr,"ERROR275: Variable hu_count=%d not in [0,%d].\n",
+            crop->hu_count,HU_HISTORY_SIZE-1);
     return TRUE;
+  }
+  if(crop->hu_index<0 || crop->hu_index>=HU_HISTORY_SIZE)
+  {
+    fprintf(stderr,"ERROR275: Variable hu_index=%d not in [0,%d].\n",
+            crop->hu_index,HU_HISTORY_SIZE-1);
+    return TRUE;
+  }
   readreal(file,pvd,crop);
   readreal(file,phu,crop);
   readreal(file,basetemp,crop);

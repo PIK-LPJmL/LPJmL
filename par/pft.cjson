@@ -40,7 +40,7 @@
 #else
 #define FN_TURNOVER_BMGR 0.69    /* 0.68 for green harvest + specific harvest dates */
 #endif
-#define ALPHAA 0.8
+#define ALPHAA 0.7
 #define RATIO_SAPW 13.5 /* relative C:N ratio of sapwood */
 #define CN_BL_EG_MX 41.6
 #define CN_BL_EG_MN 14.8
@@ -103,7 +103,7 @@
       "beta_root" : 0.962,    /* beta_root original 0.962*/
       "minwscal" : 0.0,       /* minwscal 3*/
       "gmin"  : 1.6,          /* gmin 4*/
-      "respcoeff" : 0.45,      /* respcoeff 5*/
+      "respcoeff" : 0.3,      /* respcoeff 5*/
       "nmax" : 100.0,         /* nmax 7*/
       "resist" : 0.3,        /* resist 8*/
       "longevity" : 1.6,      /* leaf longevity 10*/
@@ -190,7 +190,7 @@
       "ratio" : {"sapwood" :  RATIO_SAPW, "root" :  1.16}, /* relative C:N ratio of sapwood and root, Friend et al. 1997, Ecological Modeling, Table 4*/
       "crownarea_max" : 25.0, /* crownarea_max 20*/
       "wood_sapl" : 1.2,      /* sapwood sapling 22*/
-      "reprod_cost" : REPROD_COST,  /* reproduction cost */
+      "reprod_cost" : 0.15,  /* reproduction cost , tropical trees have higher cost see Malhi et al 2011 and Ward etal 2025  */
       "allom1" : ALLOM1,      /* allometry */
       "allom2" : ALLOM2,
       "allom3" : ALLOM3,
@@ -228,7 +228,7 @@
       "beta_root" : 0.952,    /* beta_root original 0.962*/
       "minwscal" : 0.0,       /* minwscal 3*/
       "gmin"  : 1.6,          /* gmin 4*/
-      "respcoeff" : 0.45,      /* respcoeff 5*/
+      "respcoeff" : 0.3,      /* respcoeff 5*/
       "nmax" : 100.0,         /* nmax 7*/
       "resist" : 0.3,        /* resist 8*/
       "longevity" : 1.6,      /* leaf longevity 10*/
@@ -315,7 +315,7 @@
       "ratio" : {"sapwood" :  RATIO_SAPW, "root" :  1.16}, /* relative C:N ratio of sapwood and root, Friend et al. 1997, Ecological Modeling, Table 4*/
       "crownarea_max" : 25.0, /* crownarea_max 20*/
       "wood_sapl" : 1.2,      /* sapwood sapling 22*/
-      "reprod_cost" : REPROD_COST,  /* reproduction cost */
+      "reprod_cost" : 0.18,  /* reproduction cost */
       "allom1" : ALLOM1,      /* allometry */
       "allom2" : ALLOM2,
       "allom3" : ALLOM3,
@@ -352,7 +352,7 @@
       "beta_root" : 0.99,     /* beta_root  original 0.962*/
       "minwscal" : 0.35,      /* minwscal 3*/
       "gmin"  : 1.8,          /* gmin 4*/
-      "respcoeff" : 0.4,      /* respcoeff 5*/
+      "respcoeff" : 0.25,      /* respcoeff 5*/
       "nmax" : 100.0,         /* nmax 7*/
       "resist" : 0.5,         /* resist 8*/
       "longevity" : 0.5,      /* leaf longevity 10*/
@@ -441,7 +441,7 @@
       "wood_sapl" : 1.2,      /* sapwood sapling 22*/
       "aphen_min" : APHEN_MIN,
       "aphen_max" : APHEN_MAX,
-      "reprod_cost" : REPROD_COST, /* reproduction cost */
+      "reprod_cost" : 0.1, /* reproduction cost */
       "allom1" : ALLOM1,      /* allometry */
       "allom2" : ALLOM2,
       "allom3" : ALLOM3,
@@ -927,7 +927,7 @@
       },
       "cnratio_leaf": {"low": CN_NL_EG_MN, "median": CN_NL_EG_MD, "high" : CN_NL_EG_MX}, /* cnleaf min max, based on TRY data */
       "knstore" : 0.1,       /* knstore, Smith et al. 2014 */
-      "fn_turnover" : 0.7, /* fraction of N not recovered before turnover */
+      "fn_turnover" : 0.4, /* fraction of N not recovered before turnover */
       "windspeed_dampening" : 0.4,  /* windspeed dampening */
       "roughness_length" : 1.0, /* roughness length */
       "ist_m" : -0.30,             /* inundation stress threshold [m] */
@@ -1029,7 +1029,7 @@
       "temp_co2" : { "low" : -2.0, "high" : 38.0 }, /* lower and upper temperature limit for co2 (deg C) 24 27*/
       "temp_photos" : { "low" : 18.0, "high" : 25.0 },/* lower and upper limit of temperature optimum for photosynthesis(deg C) 25 26*/
       "b":  BC3, /* leaf respiration as fraction of Vmax for C3 plants */
-      "temp" : { "low" : -32.5, "high" : -5.0 }, /* lower and upper coldest monthly mean temperature(deg C) 28 29*/
+      "temp" : { "low" : -32.5, "high" : -3.0 }, /* lower and upper coldest monthly mean temperature(deg C) 28 29*/
       "soc_k" : 0.28670,     /* shape factor for soil organic matter vertical distribution*/
       "alpha_fuelp" : 0.0000667, /* scaling factor nesterov fire danger index */
       "vpd_par" : VPD_PARAM_BOREAL_TREE, /*scaling factor vpd fire danger index*/
@@ -1177,7 +1177,7 @@
       },
       "cnratio_leaf": {"low": CN_NL_DC_MN, "median": CN_NL_DC_MD, "high" : CN_NL_DC_MX}, /* cnleaf min max, based on TRY data */
       "knstore" : 0.15,       /* knstore, Smith et al. 2014 */
-      "fn_turnover" : 0.3, /* fraction of N not recovered before turnover */
+      "fn_turnover" : 0.35, /* fraction of N not recovered before turnover */
       "windspeed_dampening" : 0.4,  /* windspeed dampening */
       "roughness_length" : 1.0,     /* roughness length */
       "ist_m" : -0.3,             /* inundation stress threshold [m] */
@@ -1227,7 +1227,7 @@
       "beta_root" : 0.972,    /* beta_root */
       "minwscal" : 0.20,      /* minwscal 3*/
       "gmin"  : 1.5,          /* gmin 4*/
-      "respcoeff" : 0.4,      /* respcoeff 5*/
+      "respcoeff" : 0.25,      /* respcoeff 5*/
       "nmax" : 100.0,          /* nmax 7*/
       "resist" : 0.01,        /* resist 8*/
       "longevity" : 0.4,      /* leaf longevity 10*/
@@ -1659,11 +1659,11 @@
       "beta_root" : 0.92,     /* beta_root */
       "minwscal" : 0.0,       /* minwscal 3*/
       "gmin"  : 0.2,          /* gmin 4*/
-      "respcoeff" : 0.4,      /* respcoeff 5*/
+      "respcoeff" : 0.5,      /* respcoeff 5*/
       "nmax" : 20.0,          /* nmax 7*/
       "resist" : 0.02,        /* resist 8*/
-      "longevity" : 0.25,     /* leaf longevity 10*/
-      "sla" : 0.05,        /* specific leaf area */
+      "longevity" : 0.2,     /* leaf longevity 10*/
+      "sla" : 0.04,        /* specific leaf area */
       "lmro_ratio" : 0.4,     /* lmro_ratio 18*/
       "lmro_offset" : 0.5,     /* lmro_ratio 18*/
       "ramp" : 75.0,          /* ramp 19*/
@@ -1680,7 +1680,7 @@
       "albedo_stem" : 0.1,    /* albedo of stems */
       "albedo_litter" : 0.1,  /* albedo of litter */
       "snowcanopyfrac" : 0.4, /* maximum snow coverage in green canopy */
-      "lightextcoeff" : 0.6,  /* lightextcoeff, light extinction coeffcient in Lambert-Beer equation */
+      "lightextcoeff" : 0.5,  /* lightextcoeff, light extinction coeffcient in Lambert-Beer equation */
       "tmin" :
       {
         "slope" : 0.13,       /* new phenology: slope of cold-temperature limiting function */
