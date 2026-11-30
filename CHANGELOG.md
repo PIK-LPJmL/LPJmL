@@ -20,6 +20,22 @@ of `major.minor.patch` with
 ## [Unreleased]
 
 
+## [6.2.2] - 2026-11-30
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Christoph Müller (cmueller@pik-potsdam.de), Sibyll Schaphoff (sibylls@pik-potsdam.de)
+
+### Added
+
+- Header file `json_read.h` added in `src/test/support/header_of_lpjml_files_to_link` and included in `test_isfloatcoord.c` so that Ceedling links `json_read.c` and the unit tests build successfully.
+
+### Removed
+
+- Missspelled header file `fscanmetdadata.h` (typo of `fscanmetadata.h`) removed in `src/test/support/header_of_lpjml_files_to_link`.
+
+
 ## [6.2.1] - 2026-11-26
 
 ### Contributors
