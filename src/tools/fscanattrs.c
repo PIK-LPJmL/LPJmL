@@ -39,12 +39,12 @@ Bool fscanattrs(LPJfile *file,    /**< pointer to a LPJ file */
   item=fscanstruct(file,name,verb);
   if(item==NULL)
     return TRUE;
-  *n=json_object_object_length(item);
+  *n=json_object_object_length(item->json);
   *attrs=newvec(Attr,*n);
   checkptr(*attrs);
-  it_end=json_object_iter_end(item);
+  it_end=json_object_iter_end(item->json);
   i=0;
-  for(it=json_object_iter_begin(item);!json_object_iter_equal(&it,&it_end);json_object_iter_next(&it))
+  for(it=json_object_iter_begin(item->json);!json_object_iter_equal(&it,&it_end);json_object_iter_next(&it))
   {
     name2=json_object_iter_peek_name(&it);
     (*attrs)[i].name=strdup(name2);

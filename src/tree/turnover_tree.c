@@ -37,7 +37,6 @@ Stocks turnover_tree(Litter *litter, /**< Litter pool */
   Treephys turn;
   Output *output;
   Real reprod,payback;
-  Real reprod_out=0;
 #ifdef CHECK_BALANCE
   Stocks sum_before,sum_after;
   Stocks turn_diff={0,0};
@@ -58,7 +57,6 @@ Stocks turnover_tree(Litter *litter, /**< Litter pool */
   {
     reprod=pft->bm_inc.carbon*treepar->reprod_cost;
     pft->bm_inc.carbon-=reprod;
-    reprod_out=reprod;
     if(pft->establish.carbon<reprod)
     {
       reprod-=pft->establish.carbon;
@@ -190,7 +188,6 @@ Stocks turnover_tree(Litter *litter, /**< Litter pool */
   
   sum.carbon=turn.leaf.carbon+turn.sapwood.carbon+turn.root.carbon;
   sum.nitrogen=turn.leaf.nitrogen+turn.sapwood.nitrogen+turn.root.nitrogen;
-  getoutput(&pft->stand->cell->output,RA,config)+=(reprod_out)*pft->stand->frac;
 
 #ifdef CHECK_BALANCE
   sum_after=litterstocks(litter);

@@ -24,5 +24,5 @@ Bool iskeydefined(const LPJfile *file, /**< pointer to LPJ file */
                   const char *name     /**< variable name */
                  )                     /** \return TRUE if variable name exists */ 
 {
-  return (json_object_object_get_ex(file,name,NULL));
+  return (json_object_object_get_ex(file->json,name,NULL));
 } /* of 'iskeydefined' */

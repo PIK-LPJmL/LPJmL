@@ -26,15 +26,16 @@ LPJfile *fscanstruct(LPJfile *file,    /**< pointer to LPJ file               */
 {
   struct json_object *item;
   if(name==NULL)
-    item=file;
+    item=file->json;
   else
   {
-    if(!json_object_object_get_ex(file,name,&item))
+    if(!json_object_object_get_ex(file->json,name,&item))
     {
       if(verb)
         fprintf(stderr,"ERROR225: Name '%s' for object not found.\n",name);
       return NULL;
     }
+    json_mark_read(file,item);
   }
   if(json_object_get_type(item)!=json_type_object)
   {
@@ -42,5 +43,5 @@ LPJfile *fscanstruct(LPJfile *file,    /**< pointer to LPJ file               */
       fprintf(stderr,"ERROR226: Type of '%s' is not an object.\n",name);
     return NULL;
   }
-  return item;
+  return (name==NULL) ? file : lpjfile_item(file,item);
 } /* of 'fscanstruct' */

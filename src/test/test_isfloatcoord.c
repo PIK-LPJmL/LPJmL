@@ -23,6 +23,7 @@
 #include "getfilesizep.h"
 #include "closeconfig.h"
 #include "parse_json.h"
+#include "json_read.h"
 #include "fscanfcns.h"
 #include "fscanfloat.h"
 #include "fscandouble.h"

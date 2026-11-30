@@ -36,6 +36,8 @@ Bool checkbasetemp(const Limit basetemp[], /**< array of base temp limits to che
   /* check for indentical values */
   for(cft=0;cft<size;cft++)
   {
+    if(config->crop_phumap[cft]==NOT_FOUND)
+      continue;
     croppar=config->pftpar[npft+config->crop_phumap[cft]].data;
     if(basetemp[cft].low!=croppar->basetemp.low)
     {

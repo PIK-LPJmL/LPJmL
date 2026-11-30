@@ -34,7 +34,6 @@ Stocks turnover_grass(Litter *litter, /**< Litter pool */
   const Pftgrasspar *grasspar;
   Output *output;
   Real reprod=0;
-  Real reprod_out=0;
   Grassphys gturn={{0,0},{0,0}};
   grass=pft->data;
   grasspar=getpftpar(pft,data);
@@ -60,7 +59,6 @@ Stocks turnover_grass(Litter *litter, /**< Litter pool */
     reprod1=reprod;
 #endif
     pft->bm_inc.carbon-=reprod;
-    reprod_out=reprod;
     if(pft->establish.carbon<reprod)
     {
       reprod-=pft->establish.carbon;
@@ -180,7 +178,6 @@ Stocks turnover_grass(Litter *litter, /**< Litter pool */
   grass->excess_carbon-=grass->excess_carbon*grasspar->turnover.root;
   gturn.leaf.carbon+=gturn.root.carbon;
   gturn.leaf.nitrogen+=gturn.root.nitrogen;
-  getoutput(&pft->stand->cell->output,RA,config)+=(reprod_out)*pft->stand->frac;
 #ifdef CHECK_BALANCE
   litter_old=stocks.nitrogen;
   stocks=litterstocks(litter);

@@ -2,7 +2,7 @@
 /**                                                                                \n**/
 /**              p  f  t  .  c  j  s  o  n                                         \n**/
 /**                                                                                \n**/
-/**  PFT and CFT parameter file for LPJmL version 6.2.0                            \n**/
+/**  PFT and CFT parameter file for LPJmL version 6.2.2                            \n**/
 /**  CFTs parameters must be put after PFTs                                        \n**/
 /**                                                                                \n**/
 /** (C) Potsdam Institute for Climate Impact Research (PIK), see COPYRIGHT file    \n**/
@@ -1871,12 +1871,6 @@
       "crown_mort_p" : 3.00,  /* crown damage (p)     */
       "fuelfraction" : [0.045,0.075,0.21,0.67], /* fuel fraction */
       "k_est" : 0.5,          /* k_est,  Giardina, 2002 */
-      "temp_bnf_lim" : {"low" : TEMP_BNF_MIN, "high" : TEMP_BNF_MAX},
-      "temp_bnf_opt" : {"low" : 20, "high" : 35},  /* Yu and Zhuang 2020 tropical forest*/
-      "swc_bnf" : {"low" : SWC_BNF_LOW, "high" : SWC_BNF_HIGH},
-      "nfixpot" : 0.015,  /* Yu and Zhuang 2020 minimum*/
-      "maxbnfcost" : MAXBNFCOSTTR,
-      "bnf_cost" : BNF_COST,
       "rotation" : 8,         /* rotation */
       "max_rotation_length" : 40, /* max_rotation_length */
       "temp_bnf_lim" : {"low" : TEMP_BNF_MIN, "high" : TEMP_BNF_MAX},

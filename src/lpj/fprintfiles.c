@@ -177,7 +177,8 @@ void fprintfiles(FILE *file,          /**< pointer to text output file */
     else
     {
       addfilename(table,&config->lightning_filename,FALSE);
-      addfilename(table,&config->human_ignition_filename,FALSE);
+      if(config->ispopulation)
+        addfilename(table,&config->human_ignition_filename,FALSE);
     }
     if(config->prescribe_burntarea)
       addfilename(table,&config->burntarea_filename,TRUE);

@@ -3,7 +3,7 @@
 lpjcheck \- Checks syntax of LPJmL configuration files
 .SH SYNOPSIS
 .B lpjcheck
-[\-h] [\-v] [\-q] [\-nocheck] [-vv] [\-ofiles] [\-param] [-nopp] [-pp cmd] [\-pedantic] [\-couple host[:port]] [\-outpath \fIdir\fP]
+[\-h] [\-v] [\-q] [\-nocheck] [-vv] [\-ofiles] [\-param] [-nopp] [-pp cmd] [\-pedantic] [-check_json_read] [-check_json_read_ignore list] [-check_json_read_only list] [\-couple host[:port]] [\-outpath \fIdir\fP]
 [\-inpath \fIdir\fP] [\-restartpath \fIdir\fP] [[\-Dmacro[=value]] [\-I\fIdir\fP] ...]
 \fIfilename\fP
 .SH DESCRIPTION
@@ -41,6 +41,18 @@ Set preprocessor program to cmd. Default is \fBcpp\fP.
 \-pedantic
 Return error on warnings.
 .TP
+\-check_json_read
+Print variables defined in the configuration file but never read.
+.TP
+\-check_json_read_ignore \fIlist\fP
+Do not print variables never read below the configuration paths of this comma-separated list,
+e.g. "pftpar,soilpar". Suppression applies to the whole subtree. Enables reporting of
+never-read variables like \-check_json_read.
+.TP
+\-check_json_read_only \fIlist\fP
+Print only variables never read below the configuration paths of this comma-separated list,
+e.g. "param,input". Enables reporting of never-read variables like \-check_json_read.
+.TP
 \-couple host[:port]
 Set host where the coupled model is running. Default is localhost. Port is the port number for ingoing and outgoing data. Default port number is 2224.
 .TP
@@ -74,6 +86,22 @@ Disables preprocessor if set to "true", same as -nopp option.
 .TP
 LPJPEDANTIC
 Enables pedantic mode if set to "true", same as -pedantic option.
+.TP
+LPJCHECK_JSON_READ
+Enables reporting of configuration variables defined in the configuration file but never read if set to "true", same as -check_json_read option.
+.TP
+LPJCHECK_JSON_READ_IGNORE
+Comma-separated list of configuration paths for which variables never read are not reported,
+e.g. "pftpar,soilpar,param". Suppression applies to the whole subtree, so "pftpar[17]"
+suppresses all entries of that PFT parameter set. Same as the -check_json_read_ignore option,
+which also enables the reporting.
+.TP
+LPJCHECK_JSON_READ_ONLY
+Comma-separated list of configuration paths for which variables never read are reported, all
+other unread variables being suppressed, e.g. "param,input". Same as the -check_json_read_only
+option, which also enables the reporting. Paths also listed in LPJCHECK_JSON_READ_IGNORE
+remain suppressed.
+.TP
 LPJPREP
 Defines preprocessor command for LPJmL configuration file, default is \fBcpp\fP. Same as '-pp' option.
 .TP

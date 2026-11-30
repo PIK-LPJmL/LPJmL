@@ -404,19 +404,19 @@ Real daily_agriculture(Stand *stand,                /**< [inout] stand pointer *
       getoutputindex(output,PFT_GCGP_COUNT,nnat+index,config)++;
       getoutputindex(output,PFT_GCGP,nnat+index,config)+=gc_pft/gp_pft[getpftpar(pft,id)];
     }
-    npp=npp_crop(pft,gtemp_air,gtemp_soil,gpp-rd-pft->npp_bnf-pft->npp_nrecovery,&negbm,wdf,config);
-    pft->npp_bnf=pft->npp_nrecovery=0.0;
+    npp=npp_crop(pft,gtemp_air,gtemp_soil,gpp-rd-pft->npp_bnf,&negbm,wdf,config);
+    pft->npp_bnf=0.0;
     getoutput(output,NPP,config)+=npp*stand->frac;
-    stand->cell->balance.anpp+=npp*stand->frac;
+    stand->cell->balance.anpp+=(gpp-pft->ra)*stand->frac;
     stand->cell->balance.agpp+=gpp*stand->frac;
     getoutput(output,NPP_AGR,config) += npp*stand->frac / agrfrac;
-    output->dcflux-=npp*stand->frac;
+    output->dcflux-=(gpp-pft->ra)*stand->frac;
     getoutput(output,GPP,config)+=gpp*stand->frac;
     getoutput(output,FAPAR,config) += pft->fapar * stand->frac * (1.0/(1-stand->cell->lakefrac-stand->cell->ml.reservoirfrac));
     getoutput(output,WSCAL,config) += pft->fpc * pft->wscal * stand->frac * (1.0/(1-stand->cell->lakefrac-stand->cell->ml.reservoirfrac));
     getoutputindex(output,CFT_FPAR,index,config)+=(fpar(pft)*stand->frac*(1.0/(1-stand->cell->lakefrac-stand->cell->ml.reservoirfrac)))*(1-pft->albedo);
 #ifdef CHECK_BALANCE
-    dcflux+=npp;
+    dcflux+=gpp-pft->ra;
 #endif
 
     if(config->pft_output_scaled)

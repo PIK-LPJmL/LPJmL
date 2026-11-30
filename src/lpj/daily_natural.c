@@ -231,11 +231,11 @@ Real daily_natural(Stand *stand,                /**< [inout] stand pointer */
       getoutputindex(output,PFT_GCGP,pft->par->id,config)+=gc_pft/gp_pft[getpftpar(pft,id)];
     }
 
-    npp=npp(pft,gtemp_air,gtemp_soil,gpp-rd-pft->npp_bnf-pft->npp_nrecovery,config);
-    pft->npp_bnf=pft->npp_nrecovery=0.0;
-    output->dcflux-=npp*stand->frac;
+    npp=npp(pft,gtemp_air,gtemp_soil,gpp-rd-pft->npp_bnf,config);
+    pft->npp_bnf=0.0;
+    output->dcflux-=(gpp-pft->ra)*stand->frac;
 #ifdef CHECK_BALANCE
-    dcflux+=npp;
+    dcflux+=gpp-pft->ra;
 #endif
 
 #if defined IMAGE && defined COUPLED
@@ -246,7 +246,7 @@ Real daily_natural(Stand *stand,                /**< [inout] stand pointer */
 #endif
     if(isnatural(stand))
       stand->cell->balance.nat_fluxes+=npp*stand->frac;
-    stand->cell->balance.anpp+=npp*stand->frac;
+    stand->cell->balance.anpp+=(gpp-pft->ra)*stand->frac;
     stand->cell->balance.agpp+=gpp*stand->frac;
     getoutput(output,NPP,config)+=npp*stand->frac;
     getoutput(output,GPP,config)+=gpp*stand->frac;
