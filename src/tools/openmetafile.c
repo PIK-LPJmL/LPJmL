@@ -96,14 +96,14 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
   char *ret;
   Bool endian;
   int format;
-  lpjfile=parse_json(file,verbosity);
+  lpjfile=parse_json(file,FALSE,NULL,verbosity);
   if(lpjfile==NULL)
     return NULL;
   if(metadata!=NULL)
   {
     if(fscanmetadata(lpjfile,metadata,verbosity))
     {
-      closeconfig(lpjfile);
+      free_lpjfile(lpjfile);
       return NULL;
     }
   }
@@ -112,7 +112,7 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
     if(fscankeywords(lpjfile,&format,"format",fmt,N_FMT,FALSE,verbosity))
     {
       freemetadata(metadata);
-      closeconfig(lpjfile);
+      free_lpjfile(lpjfile);
       return NULL;
     }
     if(format!=RAW && format!=CLM && format!=CLM2)
@@ -121,7 +121,7 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
         fprintf(stderr,"ERROR229: Invalid format %s for input file, must be raw, clm or clm2.\n",
                 fmt[format]);
       freemetadata(metadata);
-      closeconfig(lpjfile);
+      free_lpjfile(lpjfile);
       return NULL;
     }
     if(filefmt!=NULL)
@@ -135,14 +135,14 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
       if(item==NULL)
       {
         freemetadata(metadata);
-        closeconfig(lpjfile);
+        free_lpjfile(lpjfile);
         return NULL;
       }
       filename=fscanstring(item,NULL,"filename",verbosity);
       if(filename==NULL)
       {
         freemetadata(metadata);
-        closeconfig(lpjfile);
+        free_lpjfile(lpjfile);
         return NULL;
       }
       gridfile->name=strdup(filename);
@@ -150,14 +150,14 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
       {
         printallocerr("filename");
         freemetadata(metadata);
-        closeconfig(lpjfile);
+        free_lpjfile(lpjfile);
         return NULL;
       }
       if(fscankeywords(item,&gridfile->fmt,"format",fmt,N_FMT,FALSE,verbosity))
       {
         freemetadata(metadata);
         free(gridfile->name);
-        closeconfig(lpjfile);
+        free_lpjfile(lpjfile);
         return NULL;
       }
       if(grid_type!=NULL)
@@ -168,7 +168,7 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
           {
             freemetadata(metadata);
             free(gridfile->name);
-            closeconfig(lpjfile);
+            free_lpjfile(lpjfile);
             return NULL;
           }
           if(*grid_type==LPJ_BYTE || *grid_type==LPJ_INT)
@@ -178,7 +178,7 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
                     typenames[*grid_type]);
             freemetadata(metadata);
             free(gridfile->name);
-            closeconfig(lpjfile);
+            free_lpjfile(lpjfile);
             return NULL;
           }
         }
@@ -196,7 +196,7 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
         freemetadata(metadata);
         if(gridfile!=NULL)
           free(gridfile->name);
-        closeconfig(lpjfile);
+        free_lpjfile(lpjfile);
         return NULL;
       }
     }
@@ -207,7 +207,7 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
         freemetadata(metadata);
         if(gridfile!=NULL)
           free(gridfile->name);
-        closeconfig(lpjfile);
+        free_lpjfile(lpjfile);
         return NULL;
       }
     }
@@ -218,7 +218,7 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
         freemetadata(metadata);
         if(gridfile!=NULL)
           free(gridfile->name);
-        closeconfig(lpjfile);
+        free_lpjfile(lpjfile);
         return NULL;
       }
     }
@@ -229,7 +229,7 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
         freemetadata(metadata);
         if(gridfile!=NULL)
           free(gridfile->name);
-        closeconfig(lpjfile);
+        free_lpjfile(lpjfile);
         return NULL;
       }
       header->nyear-=header->firstyear-1;
@@ -241,7 +241,7 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
         freemetadata(metadata);
         if(gridfile!=NULL)
           free(gridfile->name);
-        closeconfig(lpjfile);
+        free_lpjfile(lpjfile);
         return NULL;
       }
     }
@@ -252,7 +252,7 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
         freemetadata(metadata);
         if(gridfile!=NULL)
           free(gridfile->name);
-        closeconfig(lpjfile);
+        free_lpjfile(lpjfile);
         return NULL;
       }
     }
@@ -263,7 +263,7 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
         freemetadata(metadata);
         if(gridfile!=NULL)
           free(gridfile->name);
-        closeconfig(lpjfile);
+        free_lpjfile(lpjfile);
         return NULL;
       }
       if(header->timestep<1)
@@ -274,7 +274,7 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
         freemetadata(metadata);
         if(gridfile!=NULL)
           free(gridfile->name);
-        closeconfig(lpjfile);
+        free_lpjfile(lpjfile);
         return NULL;
       }
     }
@@ -285,7 +285,7 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
         freemetadata(metadata);
         if(gridfile!=NULL)
           free(gridfile->name);
-        closeconfig(lpjfile);
+        free_lpjfile(lpjfile);
         return NULL;
       }
     }
@@ -296,7 +296,7 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
         freemetadata(metadata);
         if(gridfile!=NULL)
           free(gridfile->name);
-        closeconfig(lpjfile);
+        free_lpjfile(lpjfile);
         return NULL;
       }
       header->order++;
@@ -308,7 +308,7 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
         freemetadata(metadata);
         if(gridfile!=NULL)
           free(gridfile->name);
-        closeconfig(lpjfile);
+        free_lpjfile(lpjfile);
         return NULL;
       }
     }
@@ -319,7 +319,7 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
         freemetadata(metadata);
         if(gridfile!=NULL)
           free(gridfile->name);
-        closeconfig(lpjfile);
+        free_lpjfile(lpjfile);
         return NULL;
       }
     }
@@ -330,7 +330,7 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
         freemetadata(metadata);
         if(gridfile!=NULL)
           free(gridfile->name);
-        closeconfig(lpjfile);
+        free_lpjfile(lpjfile);
         return NULL;
       }
     }
@@ -341,7 +341,7 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
         freemetadata(metadata);
         if(gridfile!=NULL)
           free(gridfile->name);
-        closeconfig(lpjfile);
+        free_lpjfile(lpjfile);
         return NULL;
       }
     }
@@ -353,7 +353,7 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
       freemetadata(metadata);
       if(gridfile!=NULL)
         free(gridfile->name);
-      closeconfig(lpjfile);
+      free_lpjfile(lpjfile);
       return NULL;
     }
   }
@@ -364,7 +364,7 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
       freemetadata(metadata);
       if(gridfile!=NULL)
         free(gridfile->name);
-      closeconfig(lpjfile);
+      free_lpjfile(lpjfile);
       return NULL;
     }
     *swap=(endian) ? !bigendian() : bigendian();
@@ -375,11 +375,11 @@ char *parse_json_metafile(FILE *file,         /**< pointer to JSON file */
     freemetadata(metadata);
     if(gridfile!=NULL)
       free(gridfile->name);
-    closeconfig(lpjfile);
+    free_lpjfile(lpjfile);
     return NULL;
   }
   ret=strdup(filename);
-  closeconfig(lpjfile);
+  free_lpjfile(lpjfile);
   return ret;
 } /* of 'parse_json_metafile' */
 

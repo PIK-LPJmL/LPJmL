@@ -29,6 +29,7 @@ void freeconfig(Config *config /**< LPJmL configuration */
                )
 {
   int i;
+  free_json_read_filter(config->json_read_filter);
   free(config->others_alias);
   free(config->climate);
   free(config->landuse);

@@ -92,7 +92,18 @@ typedef struct
   int version; /* version of clm file */
 } Filename;
 
-typedef  struct json_object LPJfile; /* pointer to JSON object */
+struct json_object;
+struct json_read;
+
+typedef struct json_read_filter *JSON_read_filter;
+
+typedef struct LPJfile
+{
+  struct json_object *json; /* JSON object */
+  struct json_read *read;   /* pointer to read tracking state, shared by all items of one JSON file */
+} LPJfile;
+
+typedef struct dupcheck Dupcheck;   /* duplicate key detection for JSON text */
 
 typedef struct
 {
@@ -129,6 +140,16 @@ extern LPJfile *fscanstruct(LPJfile *,const char *,Verbosity);
 extern LPJfile *fscanarray(LPJfile *,int *,const char *,Verbosity);
 extern LPJfile *fscanarrayindex(const LPJfile *,int);
 extern Bool iskeydefined(const LPJfile *,const char *);
+extern LPJfile *new_lpjfile(struct json_object *,Bool,JSON_read_filter);
+extern LPJfile *lpjfile_item(const LPJfile *,struct json_object *);
+extern void free_lpjfile(LPJfile *);
+extern void json_mark_read(const LPJfile *,struct json_object *);
+extern void json_mark_read_null(const LPJfile *,const char *);
+extern void json_report_unread(const LPJfile *);
+extern JSON_read_filter new_json_read_filter(void);
+extern Bool json_read_set_ignore(JSON_read_filter,const char *);
+extern Bool json_read_set_only(JSON_read_filter,const char *);
+extern void free_json_read_filter(JSON_read_filter);
 extern Bool isboolean(const LPJfile *,const char *);
 extern Bool isint(const LPJfile *,const char *);
 extern Bool isstring(const LPJfile *,const char *);
@@ -195,7 +216,10 @@ extern Bool fscaninteof(FILE *,int *,const char *,Bool *,Bool);
 extern char *sprinttimestep(String,int);
 extern Bool fscantimestep(LPJfile *,int *,Verbosity);
 extern char *getrealfilename(const Filename *);
-extern LPJfile *parse_json(FILE *,Verbosity);
+extern LPJfile *parse_json(FILE *,Bool,JSON_read_filter,Verbosity);
+extern Dupcheck *dupcheck_new(void);
+extern const char *dupcheck_feed(Dupcheck *,const char *);
+extern void dupcheck_free(Dupcheck *);
 extern Bool isdir(const char *);
 extern double mrun(void);
 void mergeattrs(Attr **,int *,const Attr *, int,Bool);

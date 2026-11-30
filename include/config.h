@@ -158,7 +158,9 @@ struct config
   Bool nopp;              /**< no piping thru preprocessor (TRUE/FALSE) */
   Bool print_noread;      /**< print variable names not read from restart file (TRUE/FALSE) */
   Bool pedantic;          /**< enables pedantic mode, stops on some warnings (TRUE/FALSE) */
+  Bool check_json_read;   /**< print variables defined in configuration file but never read (TRUE/FALSE) */
   Bool fail_on_balance;   /**< fail on balance error (TRUE/FALSE) */
+  JSON_read_filter json_read_filter; /**< filter for checking unread JSON onbjects */
   char *sim_name;         /**< Desciption of LPJ simulation */
   char *coupled_model;    /**< name of coupled model or NULL */
   int sim_id;             /**< Simulation type */
