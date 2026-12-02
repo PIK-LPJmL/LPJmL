@@ -1,4 +1,4 @@
-# Installation of LPJmL C Version 6.2.2
+# Installation of LPJmL C Version 6.2.3
 
 ## Overview
 
@@ -60,7 +60,7 @@ After extracting the source files, the directory structure will look like this:
 ```bash
 mkdir lpjml
 cd lpjml
-gzip -cd lpjml-6.2.2.tar.gz | tar -xf -
+gzip -cd lpjml-6.2.3.tar.gz | tar -xf -
 ```
 
 ---
