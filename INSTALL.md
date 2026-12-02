@@ -225,7 +225,17 @@ The containers can be built for two different environments: For a fully performa
 For better portability, an OpenMPI version of the container is also provided in `apptainer_openmpi.def`. It is compiled with gcc against OpenMPI and can run in an OpenMPI environment (provided the versions in the container and on the host are compatible).
 Both containers are built with Rocky Linux (the FOSS fork of the now discontinued CentOS) as a base OS.
 
-To build a container, first make sure your temporary filesystem (e.g. set in `TMPDIR`) is not on a shared parallel filesystem like GPFS, as [this creates problems when building the container](https://apptainer.org/docs/admin/main/installation.html#lustre-gpfs-panfs). If you don’t want to change your `TMPDIR` (though this could create issues when submitting MPI jobs as well), you can also set `APPTAINER_TMPDIR` to a directory in a local filesystem (apptainer does clean up after building). Then, you can run:
+To build a container, first make sure your temporary filesystem (e.g. set in `TMPDIR`) is not on a shared parallel filesystem like GPFS, as [this creates problems when building the container](https://apptainer.org/docs/admin/main/installation.html#lustre-gpfs-panfs). If you don’t want to change your `TMPDIR` (though this could create issues when submitting MPI jobs as well), you can also set `APPTAINER_TMPDIR` to a directory in a local filesystem (apptainer does clean up after building). 
+
+If you run `./configure.sh` with apptainer present, you can simply run
+
+```
+make container
+```
+
+to build a container according to the available MPI (Intel or OpenMPI).
+
+To build the container manually, run:
 
 ```
 apptainer build lpjml_container.sif apptainer_openmpi.def

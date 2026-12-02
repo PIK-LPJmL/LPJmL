@@ -33,3 +33,4 @@ LINKMAIN= mpiicx
 LINK	= icx
 SLASH	= /
 MKDIR	= mkdir -p
+CONTAINER_DEFINTION = apptainer_openmpi.def

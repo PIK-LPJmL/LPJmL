@@ -31,3 +31,4 @@ LINK	= gcc
 LINKMAIN= gcc
 MKDIR	= mkdir -p
 SLASH	= /
+CONTAINER_DEFINTION = apptainer_openmpi.def

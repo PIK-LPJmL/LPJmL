@@ -191,6 +191,11 @@ then
     else
        echo >&2 No batch system found
     fi
+    if which apptainer >/dev/null 2>/dev/null ;
+    then
+      echo "Apptainer is present, adding container target."
+      echo "APPTAINER_EXISTS=1" >> Makefile.inc
+    fi
   fi
   echo "Create executables with 'make all'"
   echo "Invoke 'make clean; make all' after change in configuration"
