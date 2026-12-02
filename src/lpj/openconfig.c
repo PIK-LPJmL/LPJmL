@@ -71,6 +71,9 @@ FILE *openconfig(Config *config,      /**< configuration struct */
   }
   config->param_out=FALSE;
   config->pedantic=FALSE;
+  config->check_json_read=FALSE;
+  config->json_read_filter=new_json_read_filter();
+  checkptr(config->json_read_filter);
   config->print_noread=FALSE;
   config->ofiles=FALSE;
   config->scan_verbose=ERR; /* NO_ERR would suppress also error messages */
@@ -80,6 +83,15 @@ FILE *openconfig(Config *config,      /**< configuration struct */
   pos=getenv(LPJPEDANTIC);
   if(pos!=NULL && !strcmp(pos,"true"))
     config->pedantic=TRUE;
+  pos=getenv(LPJCHECK_JSON_READ);
+  if(pos!=NULL && !strcmp(pos,"true"))
+    config->check_json_read=TRUE;
+  pos=getenv(LPJCHECK_JSON_READ_IGNORE);
+  if(pos!=NULL && json_read_set_ignore(config->json_read_filter,pos))
+    config->check_json_read=TRUE;
+  pos=getenv(LPJCHECK_JSON_READ_ONLY);
+  if(pos!=NULL && json_read_set_only(config->json_read_filter,pos))
+    config->check_json_read=TRUE;
   pos=getenv(LPJWAIT);
   if(pos!=NULL)
   {
@@ -328,6 +340,48 @@ FILE *openconfig(Config *config,      /**< configuration struct */
         config->pedantic=TRUE;
       else if(!strcmp((*argv)[i],"-print_noread"))
         config->print_noread=TRUE;
+      else if(!strcmp((*argv)[i],"-check_json_read"))
+        config->check_json_read=TRUE;
+      else if(!strcmp((*argv)[i],"-check_json_read_ignore"))
+      {
+        if(i==*argc-1)
+        {
+          if(isroot(*config))
+          {
+            fprintf(stderr,
+                    "ERROR164: Argument missing for '-check_json_read_ignore' option.\n");
+            if(usage!=NULL)
+              fprintf(stderr,usage,progname,progname);
+          }
+          free(options);
+          return NULL;
+        }
+        else
+        {
+          if(json_read_set_ignore(config->json_read_filter,(*argv)[++i]))
+            config->check_json_read=TRUE;
+        }
+      }
+      else if(!strcmp((*argv)[i],"-check_json_read_only"))
+      {
+        if(i==*argc-1)
+        {
+          if(isroot(*config))
+          {
+            fprintf(stderr,
+                    "ERROR164: Argument missing for '-check_json_read_only' option.\n");
+            if(usage!=NULL)
+              fprintf(stderr,usage,progname,progname);
+          }
+          free(options);
+          return NULL;
+        }
+        else
+        {
+          if(json_read_set_only(config->json_read_filter,(*argv)[++i]))
+            config->check_json_read=TRUE;
+        }
+      }
       else if(!strcmp((*argv)[i],"-ofiles"))
         config->ofiles=TRUE;
       else if(!strcmp((*argv)[i],"-vv"))

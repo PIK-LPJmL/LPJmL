@@ -21,6 +21,60 @@ of `major.minor.patch` with
 
 - LPJmL is now also released as an apptainer container, which can be run as is without additional compilation. There are two containers build with either the Intel oneAPI or the gcc + OpenMPI build stacks.
 
+## [6.2.2] - 2026-11-30
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de)
+- code review: Christoph Müller (cmueller@pik-potsdam.de), Sibyll Schaphoff (sibylls@pik-potsdam.de)
+
+### Added
+
+- Header file `json_read.h` added in `src/test/support/header_of_lpjml_files_to_link` and included in `test_isfloatcoord.c` so that Ceedling links `json_read.c` and the unit tests build successfully.
+
+### Removed
+
+- Missspelled header file `fscanmetdadata.h` (typo of `fscanmetadata.h`) removed in `src/test/support/header_of_lpjml_files_to_link`.
+
+
+## [6.2.1] - 2026-11-26
+
+### Contributors
+
+- author: Werner von Bloh (bloh@pik-potsdam.de), Stephen Wirth (stephen.wirth@pik-potsdam.de)
+- code review: Stephen Wirth(wirth@pik-potsda.de), Christoph Müller (cmueller@pik-potdam.de)
+
+### Added
+
+- Command line option `-check_json_read` added to print variables that are defined in the configuration file but never read. Such variables are reported as REMARK005.
+- Command line options `-check_json_read_ignore` and `-check_json_read_only` added to restrict which unread configuration variables are reported. Both also enable the reporting.
+- Environment variable `LPJCHECK_JSON_READ` added. If set to `true`, unread configuration variables are reported, same as the `-check_json_read` option.
+- Environment variable `LPJCHECK_JSON_READ_IGNORE` added. Comma-separated list of configuration paths for which unread variables are not reported, e.g. `pftpar,soilpar,param`. Suppression applies to the whole subtree, so `pftpar[17]` hides all entries of that PFT parameter set. Also enables the reporting.
+- Environment variable `LPJCHECK_JSON_READ_ONLY` added. Comma-separated list of configuration paths for which unread variables are reported, all other unread variables being suppressed. Paths also listed in `LPJCHECK_JSON_READ_IGNORE` remain suppressed. Also enables the reporting.
+- Detection of duplicate keys in JSON files added if compiled with `-DSTRICT_JSON` flag.  Duplicate keys are now reported as an error (ERROR222).
+- Variable `pft->ra`: transient daily autotrophic respiration (RD + maintenance + growth + BNF cost).
+
+### Changed
+
+- The carbon balance now uses GPP − RA instead of NPP. `balance.anpp`, `output->dcflux` and the local `dcflux` check use `gpp − pft->ra` in all daily stand functions.
+- The RA output now includes the BNF respiration cost (`npp_bnf`) in all NPP functions.
+
+### Removed
+
+- following version 6.1.10, unused variable `npp_nrecovery` removed from `pft` struct.
+
+### Fixed
+
+- Duplicate entries have been removed in `pft.cjson` file.
+- Keyword for reading the crop PHU map corrected to `cropphumap` in `landuse.c` and `fscanconfig.c` so that the map defined in the configuration file is actually read.
+- Crops not found in the crop PHU map are now skipped in `checkbasetemp.c` and `checkhlimit.c` instead of accessing invalid crop parameters.
+- RA now matches GPP − NPP.
+- Tree RA in `npp_tree.c` omitted the growth respiration on the surplus assimilate. `resp` is now `mresp + (assim−mresp)·r_growth` (previously `mresp·(1−r_growth)`), as in grass and crops.
+- `lpjfiles` no longer lists the human ignition input file if `ispopulation` is not enabled causing a SEGV.
+- On Windows, `enablefpe` now enables floating-point exceptions instead of suppressing them.
+- With Clang and Intel oneAPI `icx`, the `-fpe` option had no effect because `feraiseexcept` was called, which only raises the floating-point flags instead of unmasking the traps;`feenableexcept` is used now.
+
+
 ## [6.2.0] - 2026-11-06
 
 ### Contributors

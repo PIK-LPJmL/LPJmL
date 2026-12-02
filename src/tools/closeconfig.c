@@ -19,5 +19,5 @@
 
 void closeconfig(LPJfile *file)
 {
-  json_object_put(file);
+  free_lpjfile(file);
 } /* of 'closeconfig' */

@@ -33,6 +33,7 @@ Bool readconfig(Config *config,        /**< LPJ configuration */
   LPJfile *lpjfile;
   const char *s;
   Verbosity verbosity;
+  Bool check_unread;
   char *sim_id[]={"lpj","lpjml","lpjml_image","lpjml_fms"};
   config->arglist=catstrvec(*argv,*argc); /* store command line in arglist */
   config->coupled_model=NULL;
@@ -45,7 +46,8 @@ Bool readconfig(Config *config,        /**< LPJ configuration */
   if(file==NULL)
     return TRUE;
   verbosity=(isroot(*config)) ? config->scan_verbose : NO_ERR;
-  lpjfile=parse_json(file,verbosity);
+  check_unread=config->check_json_read && isroot(*config);
+  lpjfile=parse_json(file,check_unread,config->json_read_filter,verbosity);
   if(config->nopp)
     fclose(file);
   else
@@ -117,6 +119,8 @@ Bool readconfig(Config *config,        /**< LPJ configuration */
     closeconfig(lpjfile);
     return TRUE;
   }
+  if(check_unread)
+    json_report_unread(lpjfile);
   closeconfig(lpjfile);
   return FALSE;
 } /* of 'readconfig' */

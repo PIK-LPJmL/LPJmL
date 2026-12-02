@@ -30,7 +30,8 @@
 #define NSTANDTYPES 17 /* number of stand types / land use types as defined in landuse.h*/
 
 #define USAGE "Usage: %s [-h] [-v] [-noinput] [-nooutput] [-outpath dir] [-inpath dir] [-restartpath dir]\n"\
-              "       [-nopp] [-pp cmd] [[-Dmacro[=value]] [-Idir] ...] filename\n"
+              "       [-nopp] [-pp cmd] [-check_json_read] [-check_json_read_ignore list]\n"\
+              "       [-check_json_read_only list] [[-Dmacro[=value]] [-Idir] ...] filename\n"
 #define LPJ_USAGE USAGE "\nTry \"%s --help\" for more information.\n"
 
 int main(int argc,char **argv)
