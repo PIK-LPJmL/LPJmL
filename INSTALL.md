@@ -1,4 +1,4 @@
-# Installation of LPJmL C Version 6.2.2
+# Installation of LPJmL C Version 6.2.3
 
 ## Overview
 
@@ -60,7 +60,7 @@ After extracting the source files, the directory structure will look like this:
 ```bash
 mkdir lpjml
 cd lpjml
-gzip -cd lpjml-6.2.2.tar.gz | tar -xf -
+gzip -cd lpjml-6.2.3.tar.gz | tar -xf -
 ```
 
 ---
@@ -212,6 +212,51 @@ To install the binaries and necessary files to a specific directory, set the `LP
 ```bash
 export LPJROOT=<installation directory>
 make install
+```
+
+---
+
+## Building the apptainer container
+
+LPJmL is also distributed as an [apptainer container](https://apptainer.org/). These containers can be run on HPC infrastructure without installing additional dependencies and are therefore recommended to run LPJmL on different infrastructure.
+
+The containers can be built for two different environments: For a fully performance-optimized run, you can use the Intel OneAPI-based container defined in `apptainer_intel.def`. It is compiled with the Intel compiler against the optimized Intel libraries and needs to be run in an Intel MPI environment.
+
+For better portability, an OpenMPI version of the container is also provided in `apptainer_openmpi.def`. It is compiled with gcc against OpenMPI and can run in an OpenMPI environment (provided the versions in the container and on the host are compatible).
+Both containers are built with Rocky Linux (the FOSS fork of the now discontinued CentOS) as a base OS.
+
+To build a container, first make sure your temporary filesystem (e.g. set in `TMPDIR`) is not on a shared parallel filesystem like GPFS, as [this creates problems when building the container](https://apptainer.org/docs/admin/main/installation.html#lustre-gpfs-panfs). If you don’t want to change your `TMPDIR` (though this could create issues when submitting MPI jobs as well), you can also set `APPTAINER_TMPDIR` to a directory in a local filesystem (apptainer does clean up after building). 
+
+If you run `./configure.sh` with apptainer present, you can simply run
+
+```
+make container
+```
+
+to build a container according to the available MPI (Intel or OpenMPI).
+
+To build the container manually, run:
+
+```
+apptainer build lpjml_container.sif apptainer_openmpi.def
+```
+
+Sometimes, the build can get really slow in the package downloading phase, because, for reproducibility, the package versions are pinned and need to be loaded from the archive (also called vault in rocky lingo). If the default vault mirror is too slow, you can switch to a different one by setting a mirror URL as a build argument. The current default is the official rocky vault mirror, but another fast mirror can be set like this:
+
+```
+apptainer build --build-arg rocky_mirror=https://mirror.netzwerge.de/rocky-vault lpjml_container.sif apptainer_openmpi.def
+```
+
+If you run LPJmL from within the container, make sure all paths LPJmL requires are writable from within the container and, if necessary, bind mount them. You can check if this is the case using `lpjcheck`:
+
+```
+apptainer exec lpjml_container.sif lpjcheck lpjml_config.cjson
+```
+
+For more information on how to start a parallel run with the container, you can also run:
+
+```
+apptainer run-help lpjml_container.sif
 ```
 
 ---
