@@ -98,6 +98,21 @@ of `major.minor.patch` with
 - Refresh stand indices and invalidate deleted stand pointers during wetland transfers. Calculate stand slopes from the resulting fractions with stable interval means, including zero-width intervals and wetland fractions near one.
 - Align the `tws`, `mgrass_litc` and `mgrass_soilc` output filenames with their identifiers in `lpjml_config.cjson`.
 
+## [6.2.3] - 2026-12-03
+
+### Contributors
+
+- author: Lorenz Sieben (sieben@gea.mpg.de)
+- code review: Werner von Bloh (bloh@pik-potsdam.de), Jens Heinke (Jens.Heinke@pik-potsdam.de), Sebastian Ostberg (Sebastian.Ostberg@pik-potsdam.de)
+
+### Added
+
+- Adds apptainer definition files to build LPJmL in an apptainer container. There are separate definitions for Intel oneAPI or OpenMPI support. Apptainer containers can be used to run LPJmL without providing a build environment or runtime dependencies (other than MPI and apptainer).
+
+### Changed
+
+- `Makefile` and `configure.sh` to include targets to build and test the containers.
+- `bin/lpjsubmit_hpc` to generate SLURM job control files for submitting containerized jobs. Added `-container` argument to specify the container to submit the job for, as well as the `-modules` argument to pass environment modules to load in the job control file.
 
 ## [6.2.2] - 2026-11-30
 

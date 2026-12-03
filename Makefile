@@ -128,3 +128,14 @@ tar:
 
 zipfile:
 	zip -l $(ZIPFILE) $(FILES)
+
+ifeq ($(APPTAINER_EXISTS), 1)
+container:
+	apptainer build lpjml.sif $(CONTAINER_DEFINTION)
+
+test_container: lpjml.sif
+	$(MKDIR) output
+	$(MKDIR) restart
+	apptainer exec lpjml.sif lpjml -DTESTCASE_2CELL lpjml_config.cjson > output/testcase_2cell_spinup.log
+	apptainer exec lpjml.sif lpjml -DTESTCASE_2CELL -DFROM_RESTART lpjml_config.cjson > output/testcase_2cell_transient.log
+endif

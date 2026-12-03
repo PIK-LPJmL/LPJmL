@@ -184,8 +184,17 @@ then
     then
        echo SLURM found
        ln -sf lpjsubmit_hpc bin/lpjsubmit
+    elif [ "$APPTAINER_CONTAINER" != "" ] ;
+    then
+       echo Compiling inside an apptainer
+       ln -sf lpjsubmit_hpc bin/lpjsubmit
     else
        echo >&2 No batch system found
+    fi
+    if which apptainer >/dev/null 2>/dev/null ;
+    then
+      echo "Apptainer is present, adding container target."
+      echo "APPTAINER_EXISTS=1" >> Makefile.inc
     fi
   fi
   echo "Create executables with 'make all'"

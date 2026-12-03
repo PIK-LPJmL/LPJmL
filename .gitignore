@@ -4,6 +4,12 @@
 .settings/
 calc_PHU/tmp/
 
+# Generated container images
+*.sif
+
+# Generated job control files
+*.jcf
+
 # Prerequisites
 *.d
 
