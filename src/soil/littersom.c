@@ -32,7 +32,7 @@
 #include "crop.h"
 #include "agriculture.h"
 
-#define k_red 6                           /* anoxic decomposition is much smaller than oxic decomposition*/
+#define k_red 3                            /* anoxic decomposition is much smaller than oxic decomposition*/
 #define k_red_litter 2
 #define DECOM_SLOW  0.000005               /*very slow decomposition rate under ice cover*/
 #define DECOM_FAST  0.00002                /*very slow decomposition rate under ice cover*/

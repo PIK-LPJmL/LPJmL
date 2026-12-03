@@ -18,7 +18,6 @@
 
 #define MINCHANGE 1.e-4
 #define MINSIZE 4.e-6
-////#define ADJUST_CSHIFT
 
 #ifdef CHECK_BALANCE
 
@@ -79,6 +78,98 @@ void updatepresent(Bool present[],int position[],const Pftlist *pftlist,int ntot
   }
 } /* of 'update_present' */
 
+static Real mean_slope_interval(Real lower,Real upper,Real lambda)
+{
+  Real width,z,offset;
+
+  width=upper-lower;
+  if(width<=0.)
+    return lower;
+
+  z=lambda*width;
+
+  if(z<1.e-3)
+  {
+    /*
+     * Series for 1/z - 1/(exp(z)-1).
+     * Also covers lambda==0 without division by zero.
+     */
+    offset=width*(0.5-z/12.
+                  +z*z*z/720.
+                  -z*z*z*z*z/30240.);
+  }
+  else
+  {
+    /*
+     * Equivalent to:
+     *   1/lambda - width/(exp(z)-1)
+     * Negative exponent avoids overflow for large z.
+     */
+    offset=width*(1./z-exp(-z)/(-expm1(-z)));
+  }
+
+  return min(upper,max(lower,lower+offset));
+}
+
+static void update_wetland_slopes(Cell *cell)
+{
+  Stand *stand;
+  int s;
+  Real frac,lambda,slope_max;
+  Real wet_slope,dry_slope;
+
+  frac=0.;
+  foreachstand(stand,s,cell->standlist)
+  {
+    if(getlandusetype(stand)==WETLAND ||
+       getlandusetype(stand)==SETASIDE_WETLAND)
+      frac+=stand->frac;
+  }
+
+  /* Default also applies after complete wetland removal. */
+  wet_slope=dry_slope=cell->slope;
+
+  if(frac>0. &&
+     cell->slope_max-cell->slope_min>epsilon)
+  {
+    lambda=(cell->slope>0.) ? 1./cell->slope : 1000.;
+
+    /*
+     * Preserve the existing epsilon adjustment, but never evaluate
+     * log() with a non-positive argument.
+     */
+    if(frac>=1.-epsilon)
+      slope_max=cell->slope_max;
+    else
+      slope_max=-log1p(-frac-epsilon)/lambda;
+
+    slope_max=min(cell->slope_max,
+                  max(cell->slope_min,slope_max));
+
+    wet_slope=mean_slope_interval(cell->slope_min,
+                                 slope_max,lambda);
+
+    /* Preserve the existing cap on wetland mean slope. */
+    wet_slope=min(cell->slope,wet_slope);
+
+    dry_slope=mean_slope_interval(slope_max,
+                                 cell->slope_max,lambda);
+  }
+
+  foreachstand(stand,s,cell->standlist)
+  {
+    if(getlandusetype(stand)==WETLAND ||
+       getlandusetype(stand)==SETASIDE_WETLAND)
+      stand->slope_mean=wet_slope;
+    else
+      stand->slope_mean=dry_slope;
+
+    stand->Hag_Beta=
+      min(1.,(0.06*log(tan(stand->slope_mean*M_PI/180.)
+                      *100.+0.1)+0.22)/0.43);
+  }
+}
+
 void update_wetland(Cell *cell,          /**< pointer to cell */
                     int ntotpft,         /**< total number of PFTs */
                     int year,            /**< simulation year */
@@ -88,21 +179,17 @@ void update_wetland(Cell *cell,          /**< pointer to cell */
   Stand *stand;
   Pft *pft, *wetpft;
   int p, l;
-  int s,s2, pos;
+  int s,pos;
   int wetlandstandnum,natstandnum;
   int *position;
   Bool *present;
   Real wetlandarea_old, wetlandarea_new, delta_wetland;
-  Stand *natstand, *wetstand, *wetstand2;
-  Real tmp, slope, slope_max;
-  Real wtable_use, lambda;
+  Stand *natstand, *wetstand;
+  Real tmp;
+  Real wtable_use;
   Real cti_min, cti_max, p_min, p_max;
-  Bool iswetland_change, iswetland;
-#ifdef ADJUST_CSHIFT
-  Pool ctotal;
-  Poolpar kmean_pft, cshift;
-#endif
-  Real crop_wetland;
+  Bool iswetland_change;
+  Real crop_wetland,target_wetland,available_wetland;
   Real frac;
 #ifdef CHECK_BALANCE
   Stocks st;
@@ -113,7 +200,6 @@ void update_wetland(Cell *cell,          /**< pointer to cell */
   check(position);
   present = newvec(Bool, ntotpft);
   check(present);
-  s2=NOT_FOUND;
 #ifdef CHECK_BALANCE
   water_before=cell->balance.excess_water;
   foreachstand(stand, s, cell->standlist)
@@ -126,8 +212,7 @@ void update_wetland(Cell *cell,          /**< pointer to cell */
 #endif
   wetlandstandnum=natstandnum=NOT_FOUND;
   wetlandarea_old=wetlandarea_new=crop_wetland=0.;
-  slope=cell->slope_min;
-  iswetland_change = iswetland = FALSE;
+  iswetland_change=FALSE;
   s = findlandusetype(cell->standlist, NATURAL);            /*COULD BE AGRICULTURE AS WELL BUT NOT YET*/
   if(s!=NOT_FOUND)
   {
@@ -138,7 +223,6 @@ void update_wetland(Cell *cell,          /**< pointer to cell */
   if (s != NOT_FOUND)
   {
     wetstand = getstand(cell->standlist, s);
-    iswetland = TRUE;
     wetlandarea_old=wetstand->frac;
     wetlandstandnum=s;
   }
@@ -170,13 +254,12 @@ void update_wetland(Cell *cell,          /**< pointer to cell */
     else
      p_min = 0;
 
-    wetlandarea_new = (p_max - p_min)*(1-cell->lakefrac);
+    wetlandarea_new = max(0.,(p_max - p_min)*(1-cell->lakefrac));
+    //   running mean of wetland area
+    cell->hydrotopes.wetland_area_runmean = runmean_add(cell->hydrotopes.wetland_area_runmean, wetlandarea_new, (Real)HYD_AV_TIME);
 
     if (wetlandarea_new > 0.)
     {
-      //   running mean of wetland area
-      cell->hydrotopes.wetland_area_runmean = runmean_add(cell->hydrotopes.wetland_area_runmean, wetlandarea_new, (float)HYD_AV_TIME);
-
       //   determine CTI index at wetland area mean
       tmp = itersolve(p_min, p_max, cti_min, cti_max, (p_min + p_max) / 2., cell->hydrotopes.cti_phi,
                       cell->hydrotopes.cti_chi, cell->hydrotopes.cti_mu, 0);
@@ -184,7 +267,14 @@ void update_wetland(Cell *cell,          /**< pointer to cell */
       cell->hydrotopes.wetland_cti_runmean = runmean_add(cell->hydrotopes.wetland_cti_runmean, tmp, (Real)HYD_AV_TIME);
     }
 
-    if (cell->hydrotopes.wetland_area > 0.)
+    if(cell->hydrotopes.wetland_area>0. &&
+       cell->hydrotopes.wetland_area_runmean<MINSIZE)
+    {
+      cell->hydrotopes.wetland_area=0.;
+      cell->hydrotopes.wetland_cti=0.;
+      iswetland_change=TRUE;
+    }
+    else if (cell->hydrotopes.wetland_area > 0.)
     {
       //    is change for wetland reached?
       if (fabs(cell->hydrotopes.wetland_area_runmean - cell->hydrotopes.wetland_area) >= MINCHANGE)
@@ -194,14 +284,6 @@ void update_wetland(Cell *cell,          /**< pointer to cell */
         cell->hydrotopes.wetland_cti = cell->hydrotopes.wetland_cti_runmean;
         iswetland_change = TRUE;
         wetlandarea_new = cell->hydrotopes.wetland_area;
-
-        //      remove wetland if too small
-        if (cell->hydrotopes.wetland_area_runmean < MINSIZE)
-        {
-          cell->hydrotopes.wetland_area = 0.;
-          cell->hydrotopes.wetland_cti = 0.;
-          wetlandarea_new = cell->hydrotopes.wetland_area;
-        }
       }
     }
     else
@@ -222,11 +304,18 @@ void update_wetland(Cell *cell,          /**< pointer to cell */
         crop_wetland+=stand->frac;
     }
 
-    delta_wetland = wetlandarea_new - wetlandarea_old-crop_wetland;
-    //iswetland_change = FALSE;
-    // -----------------------------------------------------------------------------------------------
-    //   Size actually changed? change C pools, stand size, etc.
-    if (iswetland_change && (wetlandarea_new>crop_wetland))
+    /* Reconcile the accepted total target with managed wetland area. */
+    wetlandarea_new=max(0.,cell->hydrotopes.wetland_area);
+    available_wetland=wetlandarea_old+natstand->frac;
+    target_wetland=min(available_wetland,
+                      max(0.,wetlandarea_new-crop_wetland));
+    delta_wetland=target_wetland-wetlandarea_old;
+
+    /* Allow complete removal and changes caused by managed wetland. */
+    if(delta_wetland!=0. &&
+       (wetlandarea_old>0. || target_wetland>=MINSIZE) &&
+       (iswetland_change || fabs(delta_wetland)>=MINCHANGE ||
+        target_wetland==0. || wetlandarea_old==0.))
     {
       cell->hydrotopes.changecount++;
       //    check standlist for wetland
@@ -255,10 +344,7 @@ void update_wetland(Cell *cell,          /**< pointer to cell */
             check(wetstand->soil.socfraction[l]);
           }
           frac = natstand->frac;
-          if(frac<(wetlandarea_new-crop_wetland))
-            wetstand->frac = frac;
-          else
-            wetstand->frac = wetlandarea_new-crop_wetland;
+          wetstand->frac=target_wetland;
           delta_wetland=wetstand->frac-wetlandarea_old;
           wetstand->Hag_Beta = natstand->Hag_Beta;
           wetstand->slope_mean = natstand->slope_mean;
@@ -280,7 +366,9 @@ void update_wetland(Cell *cell,          /**< pointer to cell */
             //       remove stand
             //printf("DELETE NATURAL STAND\n");
             delstand(cell->standlist,natstandnum);
+            natstand = NULL;
             natstandnum = NOT_FOUND;
+            wetlandstandnum = findlandusetype(cell->standlist, WETLAND);
           }
         }
         else
@@ -331,12 +419,14 @@ void update_wetland(Cell *cell,          /**< pointer to cell */
 #endif
         }
 
-        if(natstand->frac <= 0.)
+        if(natstand!=NULL && natstand->frac <= 0.)
         {
           //       remove stand
           //printf("DELETE NATURAL STAND\n");
           delstand(cell->standlist,natstandnum);
+          natstand = NULL;
           natstandnum = NOT_FOUND;
+          wetlandstandnum = findlandusetype(cell->standlist, WETLAND);
         }
         if(wetstand->frac <= 0.)
         {
@@ -437,155 +527,19 @@ void update_wetland(Cell *cell,          /**< pointer to cell */
           if (wetstand->frac <= 0.)
           {
             //          remove stand
-            printf("DELETE WETLAND STAND\n");
+            // printf("DELETE WETLAND STAND\n");
             delstand(cell->standlist, wetlandstandnum);
             wetlandstandnum = NOT_FOUND;
           }
         }
       }  // shrink wetland end
-      s = findlandusetype(cell->standlist, WETLAND);            /*COULD BE AGRICULTURE AS WELL BUT NOT YET*/
-      if(s == NOT_FOUND)
-        s = findlandusetype(cell->standlist, SETASIDE_WETLAND);
-      else
-        s2 = findlandusetype(cell->standlist, SETASIDE_WETLAND);
-      if (s != NOT_FOUND)
-      {
-        wetstand = getstand(cell->standlist, s);
-        frac=wetstand->frac;
-        if(s2 != NOT_FOUND)
-        {
-          wetstand2 = getstand(cell->standlist, s);
-          frac+=wetstand2->frac;
-        }
-        iswetland = TRUE;
-
-        if(cell->slope>0)
-          lambda=1/cell->slope;
-        else
-          lambda=1000;
-        slope=cell->slope_min;
-
-        if (iswetland && (fabs(cell->slope_min - cell->slope_max)>epsilon))
-        {
-          slope_max=log(1 - frac - epsilon)/(-lambda);
-          if(slope_max>cell->slope_max) slope_max=cell->slope_max;
-          if (slope_max<cell->slope_min)
-          {
-            slope_max = cell->slope_min;
-            slope = cell->slope_min;
-          }
-          else
-          {
-            slope = (exp(lambda*-slope_max)*(-1 / lambda - slope_max)) - (exp(lambda*-cell->slope_min)*(-1 / lambda - cell->slope_min));  //calculation of the integral of the PDF to get  mean slope
-            slope/= (exp(-lambda * cell->slope_min)- exp(-lambda * slope_max));                                                             //normalising the mean slope for a specific range
-          }
-          if(cell->slope<slope)
-            slope=cell->slope;
-          wetstand->slope_mean = slope;
-          wetstand->Hag_Beta = min(1, (0.06*log(tan(slope*M_PI/180)*100 + 0.1) + 0.22) / 0.43);
-
-          s=findlandusetype(cell->standlist,NATURAL);            /*COULD BE AGRICULTURE AS WELL BUT NOT YET*/
-          if(s == NOT_FOUND)
-            s = findlandusetype(cell->standlist, AGRICULTURE);
-          if(s == NOT_FOUND)
-            s = findlandusetype(cell->standlist, GRASSLAND);
-          if(s!=NOT_FOUND)
-          {
-            natstand = getstand(cell->standlist,s);
-            slope=exp(lambda*-cell->slope_max)*(-1/lambda-cell->slope_max)- exp(lambda*-slope_max)*(-1/lambda-slope_max);  //calculation of the integral of the PDF to get  mean slope
-            slope/=-(exp(-lambda*cell->slope_max)-exp(-lambda*slope_max));                                                 //normalising the mean slope for a specific range
-            natstand->Hag_Beta=min(1,(0.06*log(tan(slope*M_PI/180)*100+0.1)+0.22)/0.43);
-            natstand->slope_mean=slope;
-          }
-        }
-        else
-        {
-          s=findlandusetype(cell->standlist,NATURAL);            /*COULD BE AGRICULTURE AS WELL BUT NOT YET*/
-          if(s == NOT_FOUND)
-            s = findlandusetype(cell->standlist, AGRICULTURE);
-          if(s == NOT_FOUND)
-            s = findlandusetype(cell->standlist, GRASSLAND);
-          if(s!=NOT_FOUND)
-          {
-            natstand = getstand(cell->standlist,s);
-            natstand->slope_mean=cell->slope;
-            natstand->Hag_Beta=min(1,(0.06*log(tan(cell->slope*M_PI/180)*100+0.1)+0.22)/0.43);
-          }
-        }
-        foreachstand(stand, s, cell->standlist)
-        {
-          if(getlandusetype(stand)!=WETLAND && getlandusetype(stand)!=SETASIDE_WETLAND)
-          {
-            if(natstand!=NULL)
-            {
-              stand->slope_mean=natstand->slope_mean;
-              stand->Hag_Beta=min(1,(0.06*log(tan(stand->slope_mean*M_PI/180)*100+0.1)+0.22)/0.43);
-            }
-          }
-          else
-          {
-            if(wetstand!=NULL)
-            {
-              stand->slope_mean=wetstand->slope_mean;
-              stand->Hag_Beta=min(1,(0.06*log(tan(stand->slope_mean*M_PI/180)*100+0.1)+0.22)/0.43);
-            }
-          }
-        } /* of foreachstand() */
-      }
     }
   } /* of' if cell->hydrotopes.skip_cell*/
 
+  update_wetland_slopes(cell);
+
 #ifdef CHECK_BALANCE
   checkbalance(cell,start,water_before);
-#endif
-#ifdef ADJUST_CSHIFT
-  foreachstand(stand, s, cell->standlist)
-  {
-    if ((stand->soil.count / NDAYYEAR) >= 100 && stand->soil.c_shift[0][0].fast>soildepth[0] / layerbound[BOTTOMLAYER - 1])
-    {
-      ctotal.fast.carbon = ctotal.slow.carbon = 0.0;
-      ctotal.fast.nitrogen = ctotal.slow.nitrogen = 0.0;
-      forrootsoillayer(l)
-      {
-        ctotal.fast.carbon += stand->soil.pool[l].fast.carbon;
-        ctotal.slow.carbon += stand->soil.pool[l].slow.carbon;
-        ctotal.fast.nitrogen += stand->soil.pool[l].fast.nitrogen;
-        ctotal.slow.nitrogen += stand->soil.pool[l].slow.nitrogen;
-      }
-      for (p = 0; p<stand->soil.litter.n; p++)
-      {
-        cshift.slow=cshift.fast=0;
-        kmean_pft.fast = kmean_pft.slow = 0.;
-        forrootsoillayer(l)
-        {
-          kmean_pft.fast += stand->soil.socfraction[l][stand->soil.litter.item[p].pft->id]*stand->soil.k_mean[l].fast / (stand->soil.count / NDAYYEAR);
-          kmean_pft.slow += stand->soil.socfraction[l][stand->soil.litter.item[p].pft->id]*stand->soil.k_mean[l].slow / (stand->soil.count / NDAYYEAR);
-        }
-
-        forrootsoillayer(l)
-        {
-          if (stand->soil.decomp_litter_mean.carbon>100)
-          {
-            if (ctotal.fast.carbon>5000)
-             stand->soil.c_shift[l][stand->soil.litter.item[p].pft->id].fast = (stand->soil.socfraction[l][stand->soil.litter.item[p].pft->id]*stand->soil.k_mean[l].fast / (stand->soil.count / NDAYYEAR)) / kmean_pft.fast;
-            if (ctotal.slow.carbon>1000)
-              stand->soil.c_shift[l][stand->soil.litter.item[p].pft->id].slow = (stand->soil.socfraction[l][stand->soil.litter.item[p].pft->id]*stand->soil.k_mean[l].slow / (stand->soil.count / NDAYYEAR)) / kmean_pft.slow;
-          }
-          cshift.fast += stand->soil.c_shift[l][stand->soil.litter.item[p].pft->id].fast;
-          cshift.slow += stand->soil.c_shift[l][stand->soil.litter.item[p].pft->id].slow;
-        }
-        forrootsoillayer(l)
-        {
-          stand->soil.c_shift[l][stand->soil.litter.item[p].pft->id].slow /= cshift.slow;
-          stand->soil.c_shift[l][stand->soil.litter.item[p].pft->id].fast /= cshift.fast;
-        }
-      } /* of for(p=0;p<stand->soil.litter.n;p++) */
-      forrootsoillayer(l)
-        stand->soil.k_mean[l].slow = stand->soil.k_mean[l].fast = 0.0;
-      stand->soil.count = 0;
-      stand->soil.decomp_litter_mean.carbon = 0.0;
-    }
-  } /* of foreachstand() */
 #endif
 
   check_stand_fracs(cell,cell->lakefrac+cell->ml.reservoirfrac,TRUE);
