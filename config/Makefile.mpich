@@ -32,3 +32,4 @@ LINKMAIN= mpicc
 LINK	= gcc -m64
 MKDIR	= mkdir -p
 SLASH	= /
+CONTAINER_DEFINTION = apptainer_openmpi.def

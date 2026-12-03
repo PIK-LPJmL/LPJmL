@@ -14,6 +14,7 @@
 | Ostberg           | Sebastian         | Sebastian.Ostberg@pik-potsdam.de    | Yes              |
 | Rolinski          | Susanne           | Susanne.Rolinski@pik-potsdam.de     | Yes              |
 | Schaphoff         | Sibyll            | Sibyll.Schaphoff@pik-potsdam.de     | Yes              |
+| Sieben            | Lorenz            | sieben@gea.mpg.de                   | Yes              |
 | Stehfest          | Elke              | Elke.Stehfest@pbl.nl                | Yes              |
 | Stenzel           | Fabian            | Fabian.Stenzel@pik-potsdam.de       | Yes              |
 | Thonicke          | Kirsten           | Kirsten.Thonike@pik-potsdam.de      | Yes              |

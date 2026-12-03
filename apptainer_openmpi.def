@@ -1,0 +1,188 @@
+Bootstrap: docker
+From: rockylinux/rockylinux:{{ rocky_version }}
+Stage: build
+
+%files
+    ./* /opt/lpjml/
+    ./.git /opt/lpjml/
+
+%arguments
+    # Mirror from which to download rockylinux packages.
+    # Needs to be the URL up to the contentdir.
+    # The default is the official vault mirror, which is reliable, but slow.
+    # Alternatives:
+    # - https://mirror.netzwerge.de/rocky-vault
+    rocky_mirror="http://dl.rockylinux.org/vault/rocky"
+    # Keeping this constant is necessary for pinning the package versions
+    rocky_version=10.1
+
+%post
+    # Unfortunately, rocky does only keep the latest version in their official repository
+    # This is for security reasons, since patches are not backported (https://forums.rockylinux.org/t/manually-downgrade-a-package/12291)
+    # But we don't care, because we want reliability.
+    export ROCKY_MIRROR={{ rocky_mirror }}
+    sed -e 's|^mirrorlist=https://mirrors\.rockylinux\.org/|#mirrorlist=https://mirrors\.rockylinux\.org/|' \
+        -e "s|#baseurl=http://dl.rockylinux.org/\$contentdir|baseurl=$ROCKY_MIRROR|" \
+        -i /etc/yum.repos.d/rocky*
+
+    # netcdf is only available in the EPEL
+    dnf install -y epel-release --releasever={{ rocky_version }}
+    crb enable
+
+    # Install build dependencies and pin their versions
+    dnf install -y --releasever={{ rocky_version }} \
+        netcdf-devel-4.9.2 \
+        expat-devel-2.7.1 \
+        which \
+        git \
+        make \
+        cmake \
+        gcc \
+        openmpi-5.0.2 \
+        openmpi-devel-5.0.2
+
+    export PATH=/usr/lib64/openmpi/bin:$PATH
+ 
+    # Build UDUNITS, because the UDUNITS-1 header files are not provided in the rpm package
+    # See https://gitlab.pik-potsdam.de/lpjml/LPJmL_internal/-/work_items/415
+    cd /usr/
+    curl -O https://downloads.unidata.ucar.edu/udunits/2.2.28/udunits-2.2.28.tar.gz
+    tar -xf udunits-2.2.28.tar.gz
+    cd udunits-2.2.28
+    ./configure
+    make all install
+
+    # Build json-c because the version available at debian repositories can not process UTF-8 properly
+    # See https://github.com/json-c/json-c/issues/875
+    git clone --depth 1 --branch json-c-0.17-20230812 https://github.com/json-c/json-c.git /opt/json-c
+    mkdir /opt/json-c/build && cd /opt/json-c/build
+    cmake ..
+    make
+    make install
+
+    # Install infiband libraries
+    dnf install -y --releasever={{ rocky_version }} \
+        rdma-core-devel-57.0 \
+        ucx-devel-1.18.1 \
+        ucx-ib-1.18.1
+    
+    cd /opt/lpjml/
+
+    # Remove untracked and ignored files which might have been copied
+    git clean -fdx
+    git rev-parse HEAD > CURRENT_GIT_REV
+
+    # Remove PIK specific absolute paths in the example input file
+    sed -i 's/"\/.*\/\([^\/"]*\)"/"REPLACE_PATH\/\1"/g' *.cjson
+    sed -i 's/"inpath" : "REPLACE_PATH\/.*"/"inpath" : null/g' lpjml_config.cjson
+
+    # Build LPJmL
+    ./configure.sh
+    make all
+
+Bootstrap: docker
+From: rockylinux/rockylinux:{{ rocky_version }}
+Stage: final
+
+%arguments
+    # See previous stage
+    rocky_mirror="http://dl.rockylinux.org/vault/rocky"
+    rocky_version=10.1
+
+%labels
+    org.label-schema.description Container to run the LPJmL dynamic vegetation model with OpenMPI.
+    org.label-schema.name LPJmL-apptainer-openmpi
+    org.label-schema.vcs-url https://github.com/PIK-LPJmL/lpjml
+    org.label-schema.vendor Potsdam Institute for Climate Impact Research (PIK)
+
+%files from build
+    /opt/lpjml/bin /opt/lpjml/
+    /opt/lpjml/man /opt/lpjml/
+    /opt/lpjml/lib /opt/lpjml/
+    /opt/lpjml/include /opt/lpjml/
+    /opt/lpjml/VERSION /opt/lpjml/
+    /opt/lpjml/REFERENCES /opt/lpjml/
+    /opt/lpjml/COPYRIGHT /opt/lpjml/
+    /opt/lpjml/LICENSE.md /opt/lpjml/
+    /opt/lpjml/CURRENT_GIT_REV /opt/lpjml/
+    /opt/lpjml/*.cjson /opt/lpjml/
+    /opt/lpjml/par /opt/lpjml/
+
+    # Runtime dependencies
+    /usr/lib/libudunits2* /usr/lib/
+    /usr/udunits-2.2.28/COPYRIGHT /usr/share/licenses/udunits/COPYRIGHT
+    /opt/json-c/build/libjson-c* /usr/lib64/
+    /opt/json-c/COPYING /usr/share/licenses/json-c/COPYING
+
+
+%post
+    export ROCKY_MIRROR={{ rocky_mirror }}
+    sed -e 's|^mirrorlist=https://mirrors\.rockylinux\.org/|#mirrorlist=https://mirrors\.rockylinux\.org/|' \
+        -e "s|#baseurl=http://dl.rockylinux.org/\$contentdir|baseurl=$ROCKY_MIRROR|" \
+        -i /etc/yum.repos.d/rocky*
+    
+    # netcdf is only available in the EPEL
+    dnf install -y --releasever={{ rocky_version }} epel-release
+    crb enable
+
+    dnf install -y --releasever={{ rocky_version }} \
+        netcdf-4.9.2 \
+        expat-2.7.1 \
+        rdma-core-57.0 \
+        ucx-1.18.1 \
+        ucx-ib-1.18.1 \
+        openmpi-5.0.2 \
+        gcc # We need the gcc compiler here, because LPJmL depends on its preprocessor to parse .cjson files  
+
+    export PATH=/usr/lib64/openmpi/bin:$PATH
+
+    # Write build-time metadata
+    echo "org.label-schema.version $(cat /opt/lpjml/VERSION)" >> "$APPTAINER_LABELS"
+    echo "org.label-schema.version.openmpi $(ompi_info --parsable | grep mpi:version:full | grep -Eoi [0-9.]*)" >> "$APPTAINER_LABELS"
+    echo "org.label-schema.version.gcc $(ompi_info --parsable | grep compiler:c:version | grep -Eoi [0-9.]*)" >> "$APPTAINER_LABELS"
+    echo "org.label-schema.vcs-ref $(cat /opt/lpjml/CURRENT_GIT_REV)" >> "$APPTAINER_LABELS"
+    echo "org.opencontainers.image.licenses $(rpm -qa --qf " AND (%{license})" | cut -c6-) AND MIT AND LicenseRef-UDUNITS-BSD-3-Clause AND AGPL-3.0" >> "$APPTAINER_LABELS"
+
+%environment
+    export LPJROOT=/opt/lpjml
+    export PATH=/usr/lib64/openmpi/bin:$LPJROOT/bin:$PATH
+    export MANPATH=$LPJROOT/man:$MANPATH
+
+%runscript
+    lpjml $*
+
+%test
+    lpjml --version | grep $(cat /opt/lpjml/VERSION)
+
+%help
+# LPJmL Apptainer help
+
+## Binding input and output directories
+
+The container should be run using `mpirun`, however you can run it directly. Executing the container image will simply start lpjml in the container.
+
+To give the container access to the input and output directories, you need to set the LPJINPATH, LPJOUTPATH and LPJRESTARTPATH and bind them to the container, respectively. You can set the APPTAINER_BIND environment variable for that:
+
+export APPTAINER_BIND="$LPJINPATH:$LPJINPATH:ro,$LPJOUTPATH,$LPJRESTARTPATH"
+
+To generate a script you can submit with SLURM, bind the input and output directories
+and run
+
+apptainer exec <container path> lpjsubmit <number of tasks> <args to lpjml>
+
+or something similar. Be aware, that absolute paths in the config file need to be accessible from within the container. It is advised to use relative paths only and bind the neccessary directories at /mnt/input etc.
+
+## Run with MPI:
+
+Please check, that the version of Open MPI in the container is compatible with the version of MPI on you cluster (you can check the label `org.label-schema.version.openmpi`). For OpenMPI to function properly, `--sharens` should be enabled (see https://apptainer.org/docs/user/main/mpi.html#using-sharens-mode).
+To run, call
+
+mpirun -n <number of processes> apptainer exec --sharens <container path> lpjml <args to lpjml>
+
+or submit the script generated by lpjsubmit.
+
+## Licensing
+
+The licensing information for LPJmL can be found at /opt/lpjml/LICENSE.
+
+The other software included in this container is licensed under various open licenses, which are mentioned in the `org.opencontainers.image.licenses` label as an SPDX expression. The custom licenses referenced can be found at /usr/share/licenses/$package_name.
