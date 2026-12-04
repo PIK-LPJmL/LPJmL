@@ -24,6 +24,9 @@
 #define DEFAULT_MONTH 1       /* default setting if no sowing month can be found in calc_seasonality*/
 #define MIN_PREC 0.1          /* minimum daily precipitation (mm) at a wet day - definition from CRU*/
 #define HU_HISTORY_SIZE 7     /* size of hu_history */
+#define RICE_POND_TARGET 200.0 /* irrigation target above ground, mm */
+#define RICE_POND_DRAIN_FRACTION 0.10 /* daily fraction of pond excess above target */
+#define RICE_POND_MAX 500.0    /* bund spill height, mm; matches former maxWTP */
 
 /* Declaration of datatypes */
 
@@ -137,10 +140,6 @@ typedef struct
   Separate_harvests *sh;
 } Pftcrop;
 
-#define RICE_POND_TARGET 200.0 /* irrigation target above ground, mm */
-#define RICE_POND_DRAIN_FRACTION 0.10 /* daily fraction of pond excess above target */
-#define RICE_POND_MAX 500.0    /* bund spill height, mm; matches former maxWTP */
-extern Bool rice_isdrainage(const Stand *,const Config *);
 extern char *calcmethod[];
 
 /* Declaration of functions */
@@ -182,6 +181,7 @@ extern Stocks livefuel_consum_crop(Litter *,Pft *,const Fuel *,Livefuel *,
 extern Real ndemand_crop(const Pft *,Real *,Real,Real);
 extern Real vmaxlimit_crop(const Pft *,Real);
 extern void getb_crop(Pft *,Real);
+extern Bool rice_isdrainage(const Stand *,const Config *);
 
 /* Definitions of macros */
 
