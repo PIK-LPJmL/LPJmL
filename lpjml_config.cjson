@@ -115,8 +115,8 @@
   "river_routing" : true,   /* enable river routing (requires input matching grid and lakes/reservoirs) */
 #else
   "methane" : "fixed",      /* methane value prescribed, other values: "fixed", "prescribed", "dynamic" */
-  "equilsoil" : false,       /* enables soil equilibration  (natural vegetation spinup) */
-  "population" : "no",      /* use population input (for spitfire) */
+  "equilsoil" : true,       /* enables soil equilibration  (natural vegetation spinup) */
+  "population" : "no",      /* use populration input (for spitfire) */
   "landuse" : "no",         /* landuse setting; options: "no", "yes", "const", "all_crops", "only_crops" */
   "reservoir" : false,      /* enables reservoirs (changes discharge and allows for irrigation water source), requires river_routing=true and elevation and reservoir input files  */
   "wateruse" : "no",        /* HIL water withdrawals and return flows, requires wateruse input, options: "no", "yes" (only for years prescribed in input), "all" (use first year for years before and last year of input for years after period prescibed in input file) */
