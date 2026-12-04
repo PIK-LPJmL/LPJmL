@@ -19,12 +19,13 @@ of `major.minor.patch` with
 
 ## [Unreleased]
 
+
 ## [6.2.4] - 2026-12-03
+
 ### Contributors
 
 - author: Sibyll Schaphoff (sibylls@pik-potsdam.de)
 - code review: Werner von Bloh (bloh@pik-potsdam.de), Christoph Müller (cmueller@pik-potsdam.de), Sebastian Ostberg  (ostberg@pik-potsdam.de)
-
 
 ### Added
 
@@ -98,6 +99,7 @@ of `major.minor.patch` with
 - Refresh stand indices and invalidate deleted stand pointers during wetland transfers. Calculate stand slopes from the resulting fractions with stable interval means, including zero-width intervals and wetland fractions near one.
 - Align the `tws`, `mgrass_litc` and `mgrass_soilc` output filenames with their identifiers in `lpjml_config.cjson`.
 
+
 ## [6.2.3] - 2026-12-03
 
 ### Contributors
@@ -113,6 +115,7 @@ of `major.minor.patch` with
 
 - `Makefile` and `configure.sh` to include targets to build and test the containers.
 - `bin/lpjsubmit_hpc` to generate SLURM job control files for submitting containerized jobs. Added `-container` argument to specify the container to submit the job for, as well as the `-modules` argument to pass environment modules to load in the job control file.
+
 
 ## [6.2.2] - 2026-11-30
 
