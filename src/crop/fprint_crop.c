@@ -23,7 +23,13 @@ void fprint_crop(FILE *file,    /**< pointer to text file */
 {
   const Pftcrop *crop;
   crop=pft->data;
+  int i;
   fprintf(file,"Wtyp:\t\t%s crop\n",(crop->wtype) ? "Winter" : "Summer");
+  fprintf(file,"Drainage enabled:\t%s\n",bool2str(crop->isdrainage));
+  fprintf(file,"Heat-unit history (%d samples, next %d):",crop->hu_count,crop->hu_index);
+  for(i=0;i<HU_HISTORY_SIZE;i++)
+    fprintf(file," %g",crop->hu_history[i]);
+  fprintf(file,"\n");
   fprintf(file,"Growing days:\t%d\n",crop->growingdays);
   fprintf(file,"Pvd:\t\t%g\n",crop->pvd);
   fprintf(file,"Phu:\t\t%g\n",crop->phu);

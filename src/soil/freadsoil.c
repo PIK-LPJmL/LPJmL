@@ -20,6 +20,7 @@
 #define readreal(file,name,var) if(bstruct_readreal(file,name,var)) return TRUE
 #define readint(file,name,var) if(bstruct_readint(file,name,var)) return TRUE
 #define readbool(file,name,var) if(bstruct_readbool(file,name,var)) return TRUE
+#define checkvalue(val) if(val<0) { fprintf(stderr,"ERROR270: Invalid value %g for %s, must be >=0.\n",val,#val); return TRUE; }
 
 Bool freadpoolpararray(Bstruct file,const char *name,Poolpar *pool,int size)
 {
@@ -161,6 +162,13 @@ Bool freadsoil(Bstruct file,           /**< pointer to restart file */
     return TRUE;
   if(freadpoolpararray(file,"decay_rate",soil->decay_rate,LASTLAYER))
     return TRUE;
+  if(!bstruct_isdefined(file,"som_n_input"))
+  {
+    fprintf(stderr,"ERROR273: SOM nitrogen input missing; regenerate restart with this version.\n");
+    return TRUE;
+  }
+  if(freadpoolpararray(file,"som_n_input",soil->som_n_input,LASTLAYER))
+    return TRUE;
   if(freadstocks(file,"decomp_litter_mean",&soil->decomp_litter_mean))
     return TRUE;
   soil->decomp_litter_pft=newvec(Stocks,ntotpft);
@@ -178,6 +186,30 @@ Bool freadsoil(Bstruct file,           /**< pointer to restart file */
   soil->YEDOMA=0;
 //  soil->snowheight=soil->snowfraction=0;
   readreal(file,"wtable",&soil->wtable);
+  if(!bstruct_isdefined(file,"pond"))
+  {
+    fprintf(stderr,"ERROR273: Pond restart state missing; regenerate restart with pond support.\n");
+    return TRUE;
+  }
+  if(bstruct_readbeginstruct(file,"pond"))
+    return TRUE;
+  readreal(file,"water",&soil->pond.water);
+  readreal(file,"green",&soil->pond.green);
+  readreal(file,"energy",&soil->pond.energy);
+  readreal(file,"no3",&soil->pond.no3);
+  readreal(file,"nh4",&soil->pond.nh4);
+  if(bstruct_readendstruct(file,"pond"))
+    return TRUE;
+  checkvalue(soil->pond.water);
+  checkvalue(soil->pond.green);
+  checkvalue(soil->pond.no3);
+  checkvalue(soil->pond.nh4);
+  if(soil->pond.green>soil->pond.water+epsilon)
+  {
+    fprintf(stderr,"ERROR271: pond.green=%g must less or equal pond.water=%g\n",
+            soil->pond.green,soil->pond.water+epsilon);
+    return TRUE;
+  }
   readreal(file,"wa",&soil->wa);
   readbool(file,"iswetland",&soil->iswetland);
   readreal(file,"snowdens",&soil->snowdens);

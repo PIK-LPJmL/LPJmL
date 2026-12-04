@@ -33,6 +33,7 @@
 /* Standard C header files */
 
 #include <stdlib.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <math.h>
 #include <string.h>

@@ -6,7 +6,8 @@ readconfig \- Reads LPJmL configuration
 \fB#include "lpj.h"
 
 Bool readconfig(Config *\fIconfig\fB,
-                Fscanpftparfcn \fIscanfcns\fB[],int \fIntypes\fB,
+                Pfttype \fIscanfcn\fB[],int \fIntypes\fB,
+                Standtype **\fIstandtypes\fB,int \fInstand\fB,
                 int \fInout\fB,int *\fIargc\fB,char ***\fIargv\fB,
                 const char *\fIusage\fB);\fP
 
@@ -18,11 +19,17 @@ The arguments of \fBreadconfig\fP are:
 .I config
 Pointer to LPJmL configuration data. Must be initialized by \fBinitmpiconfig()\fP or \fBinitconfig()\fP.
 .TP 
-.I scanfcns
-Vector of scan functions for PFT-specific parameters.
+.I scanfcn
+Array of PFT type definitions, including functions for reading PFT-specific parameters.
 .TP
 .I ntypes
 Number of plant functional type (PFT) classes.
+.TP
+.I standtypes
+Array of pointers to stand type definitions.
+.TP
+.I nstand
+Number of stand types.
 .TP
 .I nout
 Maximum number of output files.

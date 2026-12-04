@@ -95,9 +95,6 @@ Real water_stressed(Pft *pft,                  /**< [inout] pointer to PFT varia
     pft->inun_count = 0;
 
   if(pft->inun_count>pft->par->inun_dur)
-    pft->inun_count=pft->par->inun_dur;
-
-  if(pft->inun_count>pft->par->inun_dur)
     istress = (1.0 / (1.0 + exp(-k * (pft->inun_count - pft->par->inun_dur))) - 0.5) * 2.0;
 
   if(istress>1 || istress<0)

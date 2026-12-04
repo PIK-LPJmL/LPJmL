@@ -178,12 +178,14 @@ Real nuptake_grass(Pft *pft,             /**< pointer to PFT data */
       *ndemand_leaf=grass->ind.leaf.nitrogen*pft->nind+pft->bm_inc.nitrogen*grass->falloc.leaf-grass->turn_litt.leaf.nitrogen;
       *ndemand_leaf=max(0.0,max(grass->ind.leaf.nitrogen*pft->nind-grass->turn_litt.leaf.nitrogen,*ndemand_leaf));
       *n_plant_demand=*ndemand_leaf+(grass->ind.root.nitrogen-grass->turn.root.nitrogen)*pft->nind+NC_leaf*(grass->excess_carbon*pft->nind+pft->bm_inc.carbon)*(grass->falloc.root/grasspar->ratio);
+      if(ndemand_leaf_opt<epsilon)
+        pft->vscal+=1;
+      else
+        pft->vscal+=min(1,*ndemand_leaf/(ndemand_leaf_opt/(1+pft->par->knstore)));
     }
+    else
+      pft->vscal+=1;
   }
-  if(ndemand_leaf_opt<epsilon)
-    pft->vscal+=1;
-  else
-    pft->vscal+=min(1,*ndemand_leaf/(ndemand_leaf_opt/(1+pft->par->knstore)));
   switch(pft->stand->type->landusetype)
   {
     case NATURAL: case SETASIDE_RF: case SETASIDE_IR: case SETASIDE_WETLAND:

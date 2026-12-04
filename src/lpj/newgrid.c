@@ -37,7 +37,7 @@ static Cell *newgrid2(Config *config,          /* Pointer to LPJ configuration *
   unsigned int i,soilcode;
   int soil_id;
   int miss,miss_total;
-  int skipped,skipped_total;
+  int skipped=0,skipped_total;
   char *name;
   size_t offset;
   Bool isregion;

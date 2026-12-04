@@ -286,9 +286,7 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
           }
         }
       }
-      /* update soil and litter properties to account for all changes since last call of littersom */
-      if(config->soilpar_option==NO_FIXED_SOILPAR || (config->soilpar_option==FIXED_SOILPAR && year<config->soilpar_fixyear))
-        pedotransfer(stand,NULL,NULL,stand->frac,config->fail_on_balance);
+      /* update litter properties to account for all changes since last call of littersom */
       updatelitterproperties(stand,stand->frac);
       stand->soil.litter.avg_fbd[0]*=(1-param.bioturbate);
       stand->soil.litter.avg_fbd[NFUELCLASS]*=(1-param.bioturbate);
@@ -374,6 +372,10 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
       /* update soil and litter properties to account for all changes from littersom */
       if(config->soilpar_option==NO_FIXED_SOILPAR || (config->soilpar_option==FIXED_SOILPAR && year<config->soilpar_fixyear))
         pedotransfer(stand,NULL,NULL,stand->frac,config->fail_on_balance);
+      if(config->with_methane && fracsum>0)
+        forrootsoillayer(l)
+          getoutputindex(&cell->output,SOILO2_LAYER,l,config)+=
+            stand->soil.O2[l]*stand->frac/fracsum;
       updatelitterproperties(stand,stand->frac);
 
       /*monthly rh for agricutural stands*/
@@ -499,17 +501,18 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
       cell->discharge.drunoff+=runoff*stand->frac;
       climate->prec=prec_save;
       foreachpft(pft, p, &stand->pftlist)
-        getoutput(&cell->output,VEGC_AVG,config)+=vegc_sum(pft)*stand->frac;
+        getoutput(&cell->output,VEGC_AVG,config)+=vegc_sum(pft)*stand->frac/fracsum;
       getoutput(&cell->output,SWC1,config)+=(stand->soil.w[0]*stand->soil.whcs[0]+stand->soil.w_fw[0]+stand->soil.wpwps[0]+
                 stand->soil.ice_depth[0]+stand->soil.ice_fw[0])/stand->soil.wsats[0]*stand->frac/fracsum;
       getoutput(&cell->output,SWC2,config)+=(stand->soil.w[1]*stand->soil.whcs[1]+stand->soil.w_fw[1]+stand->soil.wpwps[1]+
                 stand->soil.ice_depth[1]+stand->soil.ice_fw[1])/stand->soil.wsats[1]*stand->frac/fracsum;
       getoutput(&cell->output,SWC3,config)+=(stand->soil.w[2]*stand->soil.whcs[2]+stand->soil.w_fw[2]+stand->soil.wpwps[2]+
-                stand->soil.ice_depth[2]+stand->soil.ice_fw[2])/stand->soil.wsats[2]*stand->frac;
+                stand->soil.ice_depth[2]+stand->soil.ice_fw[2])/stand->soil.wsats[2]*stand->frac/fracsum;
       getoutput(&cell->output,SWC4,config)+=(stand->soil.w[3]*stand->soil.whcs[3]+stand->soil.w_fw[3]+stand->soil.wpwps[3]+
                 stand->soil.ice_depth[3]+stand->soil.ice_fw[3])/stand->soil.wsats[3]*stand->frac/fracsum;
       getoutput(&cell->output,SWC5,config)+=(stand->soil.w[4]*stand->soil.whcs[4]+stand->soil.w_fw[4]+stand->soil.wpwps[4]+
                 stand->soil.ice_depth[4]+stand->soil.ice_fw[4])/stand->soil.wsats[4]*stand->frac/fracsum;
+      getoutput(&cell->output,TWS,config)+=stand->soil.pond.water*stand->frac;
       foreachsoillayer(l)
       {
         getoutputindex(&cell->output,SWC,l,config)+=(stand->soil.w[l]*stand->soil.whcs[l]+stand->soil.w_fw[l]+stand->soil.wpwps[l]+
@@ -551,7 +554,7 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
       forrootsoillayer(l)
       {
         getoutputindex(&cell->output,SWC_VOL,l,config)+=(stand->soil.w[l]*stand->soil.whcs[l]+stand->soil.w_fw[l]+stand->soil.wpwps[l]+
-                       stand->soil.ice_depth[l]+stand->soil.ice_fw[l])*stand->frac*cell->coord.area;
+                       stand->soil.ice_depth[l]+stand->soil.ice_fw[l])*stand->frac;
       }
       if(stand->soil.iswetland)
       {
@@ -560,11 +563,6 @@ void update_daily_cell(Cell *cell,            /**< cell pointer */
     } /* of foreachstand */
     if(cell->balance.ricefrac>0.0001)
       getoutput(&cell->output,CH4_RICE_EM,config)+=rice_em/cell->balance.ricefrac;
-    if (cell->lateral_water>100)
-    {
-      cell->discharge.drunoff+=cell->lateral_water-100;
-      cell->lateral_water=100;
-    }
 
     getoutput(&cell->output,CELLFRAC_AGR,config)+=agrfrac;
     getoutput(&cell->output,DECAY_LEAF_NV,config)*=litsum_old_nv[LEAF]>0 ? litsum_new_nv[LEAF]/litsum_old_nv[LEAF] : 1;

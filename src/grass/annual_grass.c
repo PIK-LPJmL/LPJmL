@@ -14,6 +14,7 @@
 
 #include "lpj.h"
 #include "grass.h"
+#define INUN_FAC 3
 
 Bool annual_grass(Stand *stand,        /**< pointer to stand */
                   Pft *pft,            /**< pointer to PFT variables */
@@ -53,7 +54,7 @@ Bool annual_grass(Stand *stand,        /**< pointer to stand */
   }
   if (pft->inun_count>pft->par->inun_dur)
     stress = pft->inun_count / pft->par->inun_dur;
-  if (stress>3) isdead = TRUE;
+  if (stress>=INUN_FAC) isdead = TRUE;  //very high inundation stress, kill the PFT
   if (!(stand->prescribe_landcover==LANDCOVERFPC && (stand->type->landusetype==NATURAL || stand->type->landusetype==WETLAND)) &&
       !isdead)  /* still not dead? */
     isdead=!survive(pft->par,&stand->cell->climbuf);

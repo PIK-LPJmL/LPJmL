@@ -36,6 +36,7 @@ Bool initsoil(Stand *stand,           /**< Pointer to stand data */
   {
     soil->pool[l].fast.carbon=soil->pool[l].slow.carbon=soil->k_mean[l].fast=soil->k_mean[l].slow=0.0;
     soil->decay_rate[l].fast=soil->decay_rate[l].slow=0.0;
+    soil->som_n_input[l].fast=soil->som_n_input[l].slow=0;
     if(soilpar->type==ROCK || soilpar->type==ICE)
       soil->pool[l].slow.nitrogen=soil->pool[l].fast.nitrogen=soil->NH4[l]=soil->NO3[l]=0.0;
     else
@@ -67,7 +68,12 @@ Bool initsoil(Stand *stand,           /**< Pointer to stand data */
 #endif
   soil->w_evap=0.0;
   soil->count=0;
-  soil->wa = 6000;
+  soil->pond.water=0;
+  soil->pond.green=0;
+  soil->pond.energy=0;
+  soil->pond.no3=0;
+  soil->pond.nh4=0;
+  soil->wa = WA_MAX;
   soil->wtable = layerbound[BOTTOMLAYER-1]+soildepth[0];
   soil->iswetland = FALSE;
   for (l=0;l<NSOILLAYER;l++)

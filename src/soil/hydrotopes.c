@@ -19,7 +19,8 @@ void hydrotopes(Cell *cell /**< Pointer to cell */
 {
   Real wtable,wtable_h;
   Stand *stand;
-  int s,w=0;
+  int s;
+  Real w=0;
 
   wtable=wtable_h=0;
   cell->wetlandfrac=0;

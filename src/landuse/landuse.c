@@ -527,8 +527,8 @@ Bool getlanduse(Landuse landuse,     /**< Pointer to landuse data */
   IrrigationType p;
   Real sum,*data;
   int *dates;
-  int yearsdate=actual_year;     /*sdate year*/
-  int yearphu=actual_year;       /*crop phu year*/
+  int yearsdate=year;     /*sdate year*/
+  int yearphu=year;       /*crop phu year*/
   int yearf=year;
   int yearm=year;
   int yeart=year;

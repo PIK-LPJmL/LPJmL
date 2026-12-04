@@ -72,6 +72,8 @@ Real daily_grassland(Stand *stand,                /**< stand pointer */
   Real wdf; /* water deficit fraction */
   Real transp;
   Real vol_water_enth; /* volumetric enthalpy of water (J/m3) */
+  Real water_in;       /* water entering the soil (mm) */
+  Real lateral_avail;  /* lateral water offered to the wetland stand (mm of stand area) */
   Bool isphen;
   Grassland *data;
   Pftgrass *grass;
@@ -291,16 +293,18 @@ Real daily_grassland(Stand *stand,                /**< stand pointer */
   }
 
   if((climate->prec+melt+rw_apply+irrig_apply)>0) /* enthalpy of soil infiltration */
-    vol_water_enth = climate->temp*c_water*(climate->prec+rw_apply+irrig_apply)/(climate->prec+irrig_apply+irrig_apply+melt)+c_water2ice;
+    vol_water_enth = climate->temp*c_water*(climate->prec+rw_apply+irrig_apply)/(climate->prec+rw_apply+irrig_apply+melt)+c_water2ice;
   else
     vol_water_enth=0;
 
   if(stand->cell->lateral_water>0 && stand->soil.iswetland==TRUE && stand->frac>0.001)
   {
-    if(stand->cell->lateral_water/stand->frac>300)
-      lateral_in=300;
-    else
-      lateral_in=stand->cell->lateral_water/stand->frac;
+    /* the wetland takes lateral water up to its capacity and at most LATERAL_IN_MAX per day;
+     * retain the remainder up to LATERAL_FLOW_RETENTION over the cell area. */
+    lateral_avail=stand->cell->lateral_water/stand->frac;
+    water_in=max(0.0,rainmelt+rw_apply+irrig_apply);
+    lateral_in=min(min(lateral_avail,LATERAL_IN_MAX),max(0.0,lateral_capacity(&stand->soil)-water_in));
+    stand->cell->lateral_water=(lateral_avail-lateral_in)*stand->frac;
 
 #ifdef DEBUG
     if(rainmelt+rw_apply+irrig_apply < 0)
@@ -308,8 +312,10 @@ Real daily_grassland(Stand *stand,                /**< stand pointer */
               day,year,sprintcoord(line,&stand->cell->coord),rainmelt, rw_apply, irrig_apply);
 #endif
 
-    runoff+=infil_perc(stand,rainmelt+rw_apply+irrig_apply+lateral_in, vol_water_enth,climate->prec+rw_apply+irrig_apply,&return_flow_b,npft,ncft,config);     //enthalpy of lateral influx?? should be the same T as in the local stand
-    stand->cell->lateral_water-=lateral_in*stand->frac;
+    /* lateral water is liquid at air temperature; mix its enthalpy with that of rain, melt and irrigation water */
+    if(water_in+lateral_in>0)
+      vol_water_enth=(water_in*vol_water_enth+lateral_in*(c_water*climate->temp+c_water2ice))/(water_in+lateral_in);
+    runoff+=infil_perc(stand,rainmelt+rw_apply+irrig_apply+lateral_in, vol_water_enth,climate->prec+rw_apply+irrig_apply,&return_flow_b,npft,ncft,config);
   }
   else
   {
@@ -321,6 +327,13 @@ Real daily_grassland(Stand *stand,                /**< stand pointer */
     runoff+=infil_perc(stand,rainmelt+rw_apply+irrig_apply, vol_water_enth,climate->prec+rw_apply+irrig_apply,&return_flow_b,npft,ncft,config);
   }
 
+  /* Only excess lateral storage becomes runoff.
+   * lateral_water is in cell-mm, whereas runoff is in stand-mm. */
+  if(stand->cell->lateral_water>LATERAL_FLOW_RETENTION)
+  {
+    runoff+=(stand->cell->lateral_water-LATERAL_FLOW_RETENTION)/stand->frac;
+    stand->cell->lateral_water=LATERAL_FLOW_RETENTION;
+  }
 
   isphen = FALSE;
 #ifdef PERMUTE

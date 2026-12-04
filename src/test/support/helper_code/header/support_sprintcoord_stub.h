@@ -1,4 +1,1 @@
-char *sprintcoord(String s, const Coord *coord) 
-{
-
-}
+char *sprintcoord(String s, const Coord *coord);

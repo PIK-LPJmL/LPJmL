@@ -25,6 +25,7 @@ void new_crop(Pft *pft, /**< pointer to PFT data */
 {
   Pftcrop *crop;
   Pftcroppar *par;
+  int i;
   crop=new(Pftcrop);
   check(crop);
   pft->data=crop;
@@ -33,6 +34,10 @@ void new_crop(Pft *pft, /**< pointer to PFT data */
   pft->fpc=1;
   pft->nind=1;
 
+  crop->isdrainage=(pft->par->id!=config->rice_pft);
+  crop->hu_count=crop->hu_index=0;
+  for(i=0;i<HU_HISTORY_SIZE;i++)
+    crop->hu_history[i]=0;
   crop->growingdays=0;
   crop->basetemp=par->basetemp.low;
   crop->vdsum=crop->husum=crop->fphu=0.0;

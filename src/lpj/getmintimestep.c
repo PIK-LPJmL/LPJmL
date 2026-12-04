@@ -21,6 +21,7 @@ int getmintimestep(int index /**< Index of output file */
 {
   switch(index)
   {
+    case TREEC:
     case VEGC: case VEGN: case GLOBALFLUX: case CFTFRAC: case CFTFRAC2: case SDATE: case SDATE2:
       return ANNUAL;
     default:

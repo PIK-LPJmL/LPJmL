@@ -20,7 +20,7 @@ Bool ismethane_output(int index /**< index for output file */
   switch(index)
   {
      case PCH4: case METHANEC_MGRASS: case CH4_OXIDATION: case CH4_EMISSIONS:
-     case CH4_SINK: case CH4_AGR: case MEANSOILO2: case MEANSOILCH4: case CH4_EBULLITION:
+     case CH4_SINK: case CH4_AGR: case MEANSOILO2: case SOILO2_LAYER: case MEANSOILCH4: case CH4_EBULLITION:
      case CH4_PLANT_GAS: case CH4_RICE_EM: case CH4_EMISSIONS_WET: case METHANOGENESIS:
      case CH4_LITTER: case CH4_GRASSLAND:
       return TRUE;

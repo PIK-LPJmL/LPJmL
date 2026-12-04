@@ -430,6 +430,12 @@ void fprintconfig(FILE *file,          /**< File pointer to text output file */
       len=printsim(file,len,&count,"NPP controlled BNF");
   if(config->natNBP_only)
     len=printsim(file,len,&count,"NBP written out for nat veg only");
+  if (config->fertilizer_input==AUTO_FERTILIZER)
+  {
+    len += fprintf(file, ", ");
+    len = fputstring(file, len, "with auto fertilizer", 78);
+  }
+
   if(config->withlanduse)
   {
     switch(config->withlanduse)

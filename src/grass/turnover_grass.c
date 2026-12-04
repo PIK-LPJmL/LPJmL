@@ -166,6 +166,12 @@ Stocks turnover_grass(Litter *litter, /**< Litter pool */
   grass->ind.leaf.nitrogen-= gturn.leaf.nitrogen;
   grass->ind.root.carbon-= gturn.root.carbon;
   grass->ind.root.nitrogen-= gturn.root.nitrogen;
+  if(grass->ind.leaf.nitrogen<epsilon)
+  {
+    litter->item[pft->litter].agtop.leaf.nitrogen+=grass->ind.leaf.nitrogen*pft->nind;
+    getoutput(output,LITFALLN,config)+=grass->ind.leaf.nitrogen*pft->nind*pft->stand->frac;
+    grass->ind.leaf.nitrogen=0;
+  }
   /* turnover of excess carbon as root exudates */
   litter->item[pft->litter].bg.carbon+=grass->excess_carbon*pft->nind*grasspar->turnover.root;
   getoutput(output,LITFALLC,config)+=grass->excess_carbon*pft->nind*grasspar->turnover.root*pft->stand->frac;

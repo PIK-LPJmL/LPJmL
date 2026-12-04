@@ -5,10 +5,11 @@ iterateyear \- year time loop for LPJmL
 .nf
 \fB#include "lpj.h"
 
-void iterateyear(Outputfile *\fIoutput\fB,
+Bool iterateyear(Outputfile *\fIoutput\fB,
                  Cell \fIgrid\fB[],
-                 Input \fIinput\fB,
+                 Input *\fIinput\fB,
                  Real \fIco2\fB,
+                 Real *\fIch4\fB, Real *\fIpch4\fB,
                  int \fInpft\fB, int \fIncft\fB,           
                  int \fIyear\fB,   
                  const Config *\fIconfig\fB
@@ -26,10 +27,16 @@ Pointer to initialized output data. \fIoutput\fP must be initialized by \fBfopen
 Cell grid array allocated and initialized by \fBnewgrid()\fP.
 .TP
 .I input
-Input data initialized by \fBinitinput()\fP.
+Pointer to input data initialized by \fBinitinput()\fP.
 .TP
 .I co2
 Atmospheric CO2 concentration (ppmv).
+.TP
+.I ch4
+Pointer to atmospheric methane mass (gC).
+.TP
+.I pch4
+Pointer to atmospheric methane concentration (ppmv).
 .TP
 .I npft
 Number of natural plant functional types.
@@ -43,7 +50,7 @@ Simulation year
 .I config
 LPJmL configuration data. Must be read by \fBreadconfig()\fP.
 .SH RETURN VALUE
-None
+Upon successful completion FALSE is returned and TRUE in case of error.
 
 .SH AUTHORS
 

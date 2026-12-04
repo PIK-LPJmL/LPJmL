@@ -24,6 +24,10 @@ void mixsoil(Stand *stand1,const Stand *stand2,int year,int ntotpft,const Config
   String line;
 #endif
   Real water1,water2;
+  Real abswmm[LASTLAYER],absimm[LASTLAYER];
+  Real frac=stand1->frac+stand2->frac;
+  Soil *soil1=&stand1->soil;
+  const Soil *soil2=&stand2->soil;
 #ifdef CHECK_BALANCE
   Real water_before,water_after;
   Real excess_water=stand1->cell->balance.excess_water;
@@ -37,6 +41,14 @@ void mixsoil(Stand *stand1,const Stand *stand2,int year,int ntotpft,const Config
   }
 
 #endif
+  /* Preserve area-weighted absolute water and ice before mixing capacities. */
+  forrootsoillayer(l)
+  {
+    abswmm[l]=(allwater(soil1,l)*stand1->frac+
+               allwater(soil2,l)*stand2->frac)/frac;
+    absimm[l]=(allice(soil1,l)*stand1->frac+
+               allice(soil2,l)*stand2->frac)/frac;
+  }
   forrootsoillayer(l)
   {
     mixpool(stand1->soil.NH4[l],stand2->soil.NH4[l],stand1->frac,stand2->frac);
@@ -148,9 +160,16 @@ void mixsoil(Stand *stand1,const Stand *stand2,int year,int ntotpft,const Config
   mixpool(stand1->soil.snowpack,stand2->soil.snowpack,stand1->frac, stand2->frac);
   mixpool(stand1->soil.snowfraction,stand2->soil.snowfraction,stand1->frac,stand2->frac);
   mixpool(stand1->soil.snowheight,stand2->soil.snowheight,stand1->frac,stand2->frac);
+  mixpool(stand1->soil.pond.water,stand2->soil.pond.water,stand1->frac,stand2->frac);
+  mixpool(stand1->soil.pond.green,stand2->soil.pond.green,stand1->frac,stand2->frac);
+  mixpool(stand1->soil.pond.energy,stand2->soil.pond.energy,stand1->frac,stand2->frac);
+  mixpool(stand1->soil.pond.no3,stand2->soil.pond.no3,stand1->frac,stand2->frac);
+  mixpool(stand1->soil.pond.nh4,stand2->soil.pond.nh4,stand1->frac,stand2->frac);
   mixpool(stand1->soil.wa,stand2->soil.wa,stand1->frac,stand2->frac);
   mixpool(stand1->soil.snowdens,stand2->soil.snowdens,stand1->frac,stand2->frac);
   mixpool(stand1->soil.wtable,stand2->soil.wtable,stand1->frac,stand2->frac);
+  if(stand1->soil.pond.water>0)
+    stand1->soil.wtable=-stand1->soil.pond.water;
   mixpool(stand1->soil.rw_buffer,stand2->soil.rw_buffer,stand1->frac,stand2->frac);
   mixpool(stand1->soil.mean_maxthaw,stand2->soil.mean_maxthaw,stand1->frac,stand2->frac);
   mixpool(stand1->soil.maxthaw_depth,stand2->soil.maxthaw_depth,stand1->frac,stand2->frac);
@@ -193,7 +212,7 @@ void mixsoil(Stand *stand1,const Stand *stand2,int year,int ntotpft,const Config
   updatelitterproperties(stand1,stand1->frac+stand2->frac);
 
   if(config->soilpar_option==NO_FIXED_SOILPAR || (config->soilpar_option==FIXED_SOILPAR && year<config->soilpar_fixyear))
-    pedotransfer(stand1,NULL,NULL,stand1->frac+stand2->frac,config->fail_on_balance);
+    pedotransfer(stand1,abswmm,absimm,frac,config->fail_on_balance);
 
   /* bedrock needs to be mixed seperately */
 
@@ -372,6 +391,10 @@ void mixsetaside(Stand *setasidestand,Stand *cropstand,Bool intercrop,int year,i
         }
       } /* of foreachpft() */
     }
+    /* Update fpc after all PFTs have been scaled */
+    foreachpft(pft, p, &setasidestand->pftlist)
+      if(pft->par->type==GRASS)
+        fpc_grass(pft);
   } /* of if(intercrop) */
   setasidestand->frac+=cropstand->frac;
   cropstand->frac=0;

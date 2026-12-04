@@ -293,7 +293,7 @@ Outputfile *fopenoutput(const Cell grid[],   /**< LPJ grid */
         else
           ncell=(config->outputvars[i].id==ADISCHARGE) ? config->nall : config->total;
         if(config->outputvars[i].id==GLOBALFLUX)
-          size=sizeof(Flux)/sizeof(Real);
+          size=FLUX_COUPLER_SIZE;
         else if(config->outputvars[i].id==PCO2 || config->outputvars[i].id==PCH4)
           size=1;
         else if(config->outputvars[i].id==GRID)

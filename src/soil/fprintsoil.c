@@ -192,5 +192,10 @@ void fprintsoil(FILE *file,           /**< pointer to text file */
   fprintf(file,"Snowfraction:\t%g\n",soil->snowfraction);
   fprintf(file,"rw_buffer:\t%g (mm)\n",soil->rw_buffer);
   fprintf(file, "\nWater table:\t%.2f (mm)", soil->wtable);
+  fprintf(file,"pond.water:\t%g\n",soil->pond.water);
+  fprintf(file,"pond.green:\t%g\n",soil->pond.green);
+  fprintf(file,"pond.energy:\t%g\n",soil->pond.energy);
+  fprintf(file,"pond.no3:\t%g\n",soil->pond.no3);
+  fprintf(file,"pond.nh4:\t%g\n",soil->pond.nh4);
   fprintf(file, "\nWater in aquifer:\t%.2f (mm)\n", soil->wa);
 } /* of 'fprintsoil' */

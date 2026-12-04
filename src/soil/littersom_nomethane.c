@@ -274,7 +274,9 @@ Stocks littersom_nomethane(Stand *stand,                /**< pointer to stand da
         if(decom_sum.nitrogen>0)
         {
           soil->pool[l].slow.nitrogen+=(1-param.fastfrac)*(1-param.atmfrac)*decom_sum.nitrogen*soil->c_shift[l][soil->litter.item[p].pft->id].slow;
+          soil->som_n_input[l].slow+=(1-param.fastfrac)*(1-param.atmfrac)*decom_sum.nitrogen*soil->c_shift[l][soil->litter.item[p].pft->id].slow;
           soil->pool[l].fast.nitrogen+=param.fastfrac*(1-param.atmfrac)*decom_sum.nitrogen*soil->c_shift[l][soil->litter.item[p].pft->id].fast;
+          soil->som_n_input[l].fast+=param.fastfrac*(1-param.atmfrac)*decom_sum.nitrogen*soil->c_shift[l][soil->litter.item[p].pft->id].fast;
           /* NO3 and N2O from mineralization of organic matter */
           F_Nmineral=decom_sum.nitrogen*param.atmfrac*(param.fastfrac*soil->c_shift[l][soil->litter.item[p].pft->id].fast+(1-param.fastfrac)*soil->c_shift[l][soil->litter.item[p].pft->id].slow);
           soil->NH4[l]+=F_Nmineral;
@@ -295,6 +297,7 @@ Stocks littersom_nomethane(Stand *stand,                /**< pointer to stand da
             if(n_immo>N_sum)
               n_immo=N_sum;
             soil->pool[l].fast.nitrogen+=n_immo;
+            soil->som_n_input[l].fast+=n_immo;
             soil->decomp_litter_pft[soil->litter.item[p].pft->id].nitrogen+=n_immo;
             getoutput(&stand->cell->output,N_IMMO,config)+=n_immo*stand->frac;
             if(isagriculture(stand))
@@ -318,6 +321,7 @@ Stocks littersom_nomethane(Stand *stand,                /**< pointer to stand da
             if(n_immo>N_sum)
               n_immo=N_sum;
             soil->pool[l].slow.nitrogen+=n_immo;
+            soil->som_n_input[l].slow+=n_immo;
             soil->decomp_litter_pft[soil->litter.item[p].pft->id].nitrogen+=n_immo;
             getoutput(&stand->cell->output,N_IMMO,config)+=n_immo*stand->frac;
             if(isagriculture(stand))
@@ -386,7 +390,6 @@ Stocks littersom_nomethane(Stand *stand,                /**< pointer to stand da
 #ifdef MICRO_HEATING
   soil->litter.decomC=decom_litter.carbon*param.atmfrac; /*only for mircobiological heating*/
 #endif
-  soil->count++;
   getoutput(&stand->cell->output,RH_LITTER,config)+=decom_litter.carbon*param.atmfrac*stand->frac;
   if(isagriculture(stand))
     getoutput(&stand->cell->output,RH_AGR,config) += (decom_litter.carbon*param.atmfrac+soil_cflux)*stand->frac;

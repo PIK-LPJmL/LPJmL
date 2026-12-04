@@ -207,7 +207,7 @@ extern Bool iterateyear(Outputfile *,Cell [],Input *,
                         Real,Real *,Real *,int,int,int,const Config *);
 extern void initoutputdata(Output *,int,int,const Config *);
 extern Bool fwriteoutput(Outputfile *,Cell [],int,int,int,int,int,const Config *);
-extern void equilsom(Cell *,int, const Pftpar [],Bool);
+extern void equilsom(Cell *,int,const Pftpar [],Bool,int,const Config *);
 extern void equilveg(Cell *,int);
 extern void check_fluxes(Cell *,int,int,const Config *);
 extern void check_balance(Flux,int,const Config *);
@@ -232,6 +232,7 @@ extern void closecelldata(Celldata,const Config *);
 extern Real albedo(Cell *, Real , Real );
 extern void hydrotopes(Cell*);
 extern void update_wetland(Cell *, int, int,const Config *);
+extern void updatepresent(Bool [],int [],const Pftlist *,int);
 extern void check_glaciated(Cell *,const Config *);
 extern Bool initoutput(Outputfile *,Cell [],int,int,Config *);
 extern Bool fwritestocks(Bstruct,const char *,const Stocks *);

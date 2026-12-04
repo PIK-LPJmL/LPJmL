@@ -35,12 +35,15 @@ void waterbalance(Stand *stand,           /**< Stand pointer */
 {
   String line;
   Real w_evap=0,w_evap_ice=0,whcs_evap=0,soildepth_evap=param.soildepth_evap,evap_ratio,green_evap=0,marginal;
+  Real evap_pond=0, evap_pond_green=0;
   Real evap_energy,evap_litter,evap_soil,evap_test;                    //litter_depth,
   Soil *soil;
   int l;
   Real aet=0,updated_soil_water=0,previous_soil_water[NSOILLAYER],evap_out[BOTTOMLAYER];
   Irrigation *data_irrig;
   Real min_evap=0.05;
+  Real resid = eeq*PRIESTLEY_TAYLOR*(1-wet_all)-aet;   /* energy available after transpiration+canopy */
+
 #ifdef CHECK_BALANCE
   Real water_after, water_before,balancew;
   water_before=soilwater(&stand->soil);
@@ -109,13 +112,27 @@ void waterbalance(Stand *stand,           /**< Stand pointer */
     }
   }
 #endif
-  if(evap_energy>epsilon && (eeq*PRIESTLEY_TAYLOR*(1-wet_all)-aet)>epsilon)
+
+  if(soil->pond.water>0)
+  {
+    Pond flux=pond_take(soil,min(soil->pond.water,max(0.0,resid)),FALSE);
+    evap_pond=flux.water;
+    evap_pond_green=flux.green;
+    *evap=evap_pond;
+    *evap_blue+=flux.water-flux.green;
+    *frac_g_evap=flux.water>0 ? flux.green/flux.water : 1;
+    if(soil->pond.water>0)
+      soil->wtable=-soil->pond.water;
+    else if(soil->wtable<0)
+      soil->wtable=0;
+  }
+  else if(evap_energy>epsilon && (resid-evap_pond)>epsilon)
   {
     if(soil->litter.agtop_wcap>epsilon)
     {
       evap_litter=evap_energy*soil->litter.agtop_moist/soil->litter.agtop_wcap*soil->litter.agtop_moist/soil->litter.agtop_wcap*soil->litter.agtop_cover; /* same as for evap_soil */
       evap_litter=min(evap_litter,soil->litter.agtop_moist); /* for very small agtop_meist the result of the above line can be larger than agtop_moist */
-      evap_litter=min(evap_litter,eeq*PRIESTLEY_TAYLOR*(1-wet_all)-aet); /* close energy balance */
+      evap_litter=min(evap_litter,resid-evap_pond); /* close energy balance */
     }
     l=0;
     whcs_evap=tmpwater=0;
@@ -173,9 +190,9 @@ void waterbalance(Stand *stand,           /**< Stand pointer */
     evap_ratio=(w_evap-w_evap_ice>0) ? evap_soil/(w_evap-w_evap_ice) : 0;
 
     soil->litter.agtop_moist-=evap_litter;
-    *evap=evap_litter+evap_soil;
+    *evap=evap_pond_green+evap_litter+evap_soil;
     /* calculate frac_g of total evap assuming frag_g_evap_litter = 1 */
-    *frac_g_evap=(evap_litter+evap_soil)>0 ? (evap_litter+*frac_g_evap*evap_soil)/(evap_litter+evap_soil) : 1;
+    *frac_g_evap=(evap_pond+evap_litter+evap_soil)>0 ? (evap_pond_green+evap_litter+*frac_g_evap*evap_soil)/(evap_pond+evap_litter+evap_soil) : 1;
   }
 
   soildepth_evap=param.soildepth_evap;
@@ -312,10 +329,11 @@ void waterbalance(Stand *stand,           /**< Stand pointer */
     if(stand->frac_g[l]<0)
       stand->frac_g[l]=0;
     stand->cell->discharge.drunoff+=marginal*stand->frac;    // drunoff included in awater_flux rm next line
-    if(isnan(soil->w[l] )||  isnan(soil->w_fw[l]) || isnan(stand->cell->balance.atransp))
+    if(isnan(soil->w[l]) || isnan(soil->w_fw[l]) || isnan(stand->cell->balance.atransp) ||
+       isinf(soil->w[l]) || isinf(soil->w_fw[l]) || isinf(soil->ice_depth[l]))
     {
-      fail(FPE_ERR,TRUE,TRUE,"Floating point exception in waterbalance() in cell (%s), balance.atransp= %3.5f aet= %3.5f evap= %3.5f cover= %3.2f soilwater=%.4f soilice:%.4f w=%.4f fw:%.4f wpwps:%.4f wsats=%.6f layer: %d",
-           sprintcoord(line,&stand->cell->coord),stand->cell->balance.atransp,aet_stand[l],*evap,cover,allwater(soil,l),allice(soil,l),soil->w[l]*soil->whcs[l],soil->w_fw[l],soil->wpwps[l],soil->wsats[l],l);
+      fail(FPE_ERR,TRUE,TRUE,"Floating point exception in waterbalance() in cell (%s), balance.atransp= %3.5f aet= %3.5f evap= %3.5f cover= %3.2f soilwater=%.4f soilice:%.4f w=%.4f fw:%.4f wpwps:%.4f wsats=%.6f ice_depth=%.6f layer: %d",
+           sprintcoord(line,&stand->cell->coord),stand->cell->balance.atransp,aet_stand[l],*evap,cover,allwater(soil,l),allice(soil,l),soil->w[l]*soil->whcs[l],soil->w_fw[l],soil->wpwps[l],soil->wsats[l],soil->ice_depth[l],l);
     }
 
   } /* soil layer loop */

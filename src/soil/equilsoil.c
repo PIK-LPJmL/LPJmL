@@ -26,6 +26,23 @@
 /**************************************************************************************/
 
 #include "lpj.h"
+#include <float.h>
+
+static Bool update_pool(Real *pool,Real input,Real rate)
+{
+  Real target;
+  if(!isfinite(rate) || rate<=EQUILSOIL_MIN_DECAY_RATE ||
+     !isfinite(input) || input<0)
+    return FALSE;
+  /* Check the quotient before division, including builds with FPE traps. */
+  if(rate<1 && input>DBL_MAX*rate)
+    return FALSE;
+  target=input/rate;
+  if(!isfinite(target))
+    return FALSE;
+  *pool=target;
+  return TRUE;
+}
 
 void equilsoil(Soil *soil,            /**< pointer to soil data */
                int ntotpft,           /**< total number of PFTs */
@@ -36,12 +53,11 @@ void equilsoil(Soil *soil,            /**< pointer to soil data */
 {
   int l,p;
   Real epsilon_gas, soilmoist, V;
-  Poolpar *sum;
-  sum=newvec(Poolpar,ntotpft);
-  check(sum);
-  
-  for(p=0;p<ntotpft;p++)
-    sum[p].fast=sum[p].slow=0.0;
+  Poolpar sum;
+  Real input_fast,input_slow;
+  Bool valid_fast,valid_slow;
+  if(soil->count<=0)
+    return;
 
   /* calculate c_shift */
   forrootsoillayer(l)
@@ -55,78 +71,65 @@ void equilsoil(Soil *soil,            /**< pointer to soil data */
       epsilon_gas=getepsilon_CH4(V,soilmoist,soil->wsat[l],BCH4);
       soil->CH4[l]=p_s/R_gas/(10+273.15)*param.pch4*1e-9*WCH4*soildepth[l]*epsilon_gas/1000;    /* corresponding to atmospheric CH4 concentration to g/m2 per layer*/
     }
-    if(soil->count>0)
-    {
-      soil->decay_rate[l].fast/=soil->count;
-      soil->decay_rate[l].slow/=soil->count;
-    }
-    for(p=0;p<ntotpft;p++)
-    {
-      soil->c_shift[l][p].fast=soil->decay_rate[l].fast*soil->socfraction[l][p];
-      soil->c_shift[l][p].slow=soil->decay_rate[l].slow*soil->socfraction[l][p];
-      sum[p].fast+=soil->c_shift[l][p].fast;
-      sum[p].slow+=soil->c_shift[l][p].slow;
-    }
+    soil->decay_rate[l].fast/=soil->count;
+    soil->decay_rate[l].slow/=soil->count;
   }
   for(p=0;p<ntotpft;p++)
   {
-    if(sum[p].fast>0)
-      for (l=0;l<LASTLAYER;l++) 
-        soil->c_shift[l][p].fast/=sum[p].fast;
-    else
+    sum.fast=sum.slow=0;
+    valid_fast=valid_slow=TRUE;
+    forrootsoillayer(l)
     {
-      soil->c_shift[0][p].fast=1.0;
-      for (l=1;l<LASTLAYER;l++) 
-        soil->c_shift[l][p].fast=0;
+      if(soil->socfraction[l][p]>0)
+      {
+        if(!isfinite(soil->decay_rate[l].fast) ||
+           soil->decay_rate[l].fast<0)
+          valid_fast=FALSE;
+        else
+          sum.fast+=soil->decay_rate[l].fast*soil->socfraction[l][p];
+        if(!isfinite(soil->decay_rate[l].slow) ||
+           soil->decay_rate[l].slow<0)
+          valid_slow=FALSE;
+        else
+          sum.slow+=soil->decay_rate[l].slow*soil->socfraction[l][p];
+      }
     }
-    if(sum[p].slow>0)
-      for (l=0;l<LASTLAYER;l++) 
-        soil->c_shift[l][p].slow/=sum[p].slow;
-    else
+    /* Small positive rates still allocate input; zero rates give zero weight.
+     * Retain allocation for invalid rates or a zero weighted sum. */
+    forrootsoillayer(l)
     {
-      soil->c_shift[0][p].slow=1.0;
-      for (l=1;l<LASTLAYER;l++) 
-        soil->c_shift[l][p].slow=0;
+      if(valid_fast && isfinite(sum.fast) && sum.fast>0)
+        soil->c_shift[l][p].fast=soil->socfraction[l][p]>0 ?
+          soil->decay_rate[l].fast*soil->socfraction[l][p]/sum.fast : 0;
+      if(valid_slow && isfinite(sum.slow) && sum.slow>0)
+        soil->c_shift[l][p].slow=soil->socfraction[l][p]>0 ?
+          soil->decay_rate[l].slow*soil->socfraction[l][p]/sum.slow : 0;
     }
   }
 
-  /* resest soil C and N pools*/
+  /* Calculate targets separately; unavailable targets must not erase stocks. */
+  for(p=0;p<ntotpft;p++)
+  {
+    soil->decomp_litter_pft[p].carbon/=soil->count;
+    soil->decomp_litter_pft[p].nitrogen/=soil->count;
+  }
   forrootsoillayer(l)
   {
-    soil->pool[l].fast.carbon=soil->pool[l].fast.nitrogen=0;
-    soil->pool[l].slow.carbon=soil->pool[l].slow.nitrogen=0;
-  }
-     
-  /* caluclate equilibrium C and N pools for given C and N from litter and decay rates */
-  if(soil->count>0)
+    input_fast=input_slow=0;
     for(p=0;p<ntotpft;p++)
     {
-      soil->decomp_litter_pft[p].carbon/=soil->count;
-      soil->decomp_litter_pft[p].nitrogen/=soil->count;
+      input_fast+=param.fastfrac*soil->decomp_litter_pft[p].carbon*soil->c_shift[l][p].fast;
+      input_slow+=(1-param.fastfrac)*soil->decomp_litter_pft[p].carbon*soil->c_shift[l][p].slow;
     }
-  forrootsoillayer(l)
-  {
-    if(soil->decay_rate[l].fast>epsilon)
-    {
-      for(p=0;p<ntotpft;p++)
-      {
-        soil->pool[l].fast.carbon+=param.fastfrac*soil->decomp_litter_pft[p].carbon*soil->c_shift[l][p].fast/soil->decay_rate[l].fast;
-        soil->pool[l].fast.nitrogen+=param.fastfrac*soil->decomp_litter_pft[p].nitrogen*soil->c_shift[l][p].fast/soil->decay_rate[l].fast;
-      }
-    }
-    if(soil->decay_rate[l].slow>epsilon)
-    {
-      for(p=0;p<ntotpft;p++)
-      {
-        soil->pool[l].slow.carbon+=(1-param.fastfrac)*soil->decomp_litter_pft[p].carbon*soil->c_shift[l][p].slow/soil->decay_rate[l].slow;
-        soil->pool[l].slow.nitrogen+=(1-param.fastfrac)*soil->decomp_litter_pft[p].nitrogen*soil->c_shift[l][p].slow/soil->decay_rate[l].slow;
-      }
-    }
+    update_pool(&soil->pool[l].fast.carbon,input_fast,soil->decay_rate[l].fast);
+    update_pool(&soil->pool[l].slow.carbon,input_slow,soil->decay_rate[l].slow);
+    /* nitrogen decays with the same rate as carbon; its input is the measured
+     * litter and immobilized N entering the SOM pools of this layer */
+    update_pool(&soil->pool[l].fast.nitrogen,soil->som_n_input[l].fast/soil->count,soil->decay_rate[l].fast);
+    update_pool(&soil->pool[l].slow.nitrogen,soil->som_n_input[l].slow/soil->count,soil->decay_rate[l].slow);
   }
 
   if(nremove)
     forrootsoillayer(l)
       soil->NH4[l]=soil->NO3[l]=0.0;
-
-  free(sum);
 }

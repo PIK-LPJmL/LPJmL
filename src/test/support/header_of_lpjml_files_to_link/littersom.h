@@ -1,0 +1,1 @@
+extern Stocks littersom(Stand *,const Real [NSOILLAYER],Real,Real *,Real,Real,Real *,Real *, Real *,int,int,const Config *,const Real *,const Real *, const Real *,Real *,Real *,Real , Real *,Real *,int);

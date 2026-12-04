@@ -720,6 +720,18 @@ Bool fwriteoutput(Outputfile *output,  /**< output file array */
   writeoutputarray(RESPONSE_LAYER_NV,1);
   writeoutputarray(CSHIFT_FAST_NV,ndate1);
   writeoutputarray(CSHIFT_SLOW_NV,ndate1);
+  /* TREEC excludes fruit and includes all land uses on the VEGC area basis. */
+  if(isopen(output,TREEC))
+  {
+    if(iswrite2(TREEC,timestep,year,config) || (timestep==ANNUAL && config->outnames[TREEC].timestep>0))
+      for(cell=0;cell<config->ngridcell;cell++)
+        if(!grid[cell].skip)
+          foreachstand(stand,s,grid[cell].standlist)
+            foreachpft(pft,p,&stand->pftlist)
+              if(istree(pft))
+                getoutput(&grid[cell].output,TREEC,config)+=(vegc_sum_tree(pft)-((const Pfttree *)pft->data)->fruit.carbon)*stand->frac;
+    writeoutputvar(TREEC,1);
+  }
   if(isopen(output,VEGC))
   {
     if(iswrite2(VEGC,timestep,year,config) || (timestep==ANNUAL && config->outnames[VEGC].timestep>0))
@@ -786,16 +798,17 @@ Bool fwriteoutput(Outputfile *output,  /**< output file array */
         {
           foreachstand(stand,s,grid[cell].standlist)
           {
-            for(p=0;p<stand->soil.litter.n;p++)
-              getoutput(&grid[cell].output,SOILC_1m,config)+=stand->soil.litter.item[p].bg.carbon*stand->frac;
             depth=0;
             forrootsoillayer(l)
             {
               depth+=soildepth[l];
-              if(depth>=1000)
+              if(depth>1000)
                 break;
-              else
-               getoutput(&grid[cell].output,SOILC_1m,config)+=(stand->soil.pool[l].slow.carbon+stand->soil.pool[l].fast.carbon)*stand->frac;
+              getoutput(&grid[cell].output,SOILC_1m,config)+=(stand->soil.pool[l].slow.carbon+stand->soil.pool[l].fast.carbon)*stand->frac;
+              /* Include only the layer's share of below-ground litter. */
+              for(p=0;p<stand->soil.litter.n;p++)
+                getoutput(&grid[cell].output,SOILC_1m,config)+=stand->soil.litter.item[p].bg.carbon*
+                  stand->soil.socfraction[l][stand->soil.litter.item[p].pft->id]*stand->frac;
             }
           }
         }
@@ -1289,6 +1302,7 @@ Bool fwriteoutput(Outputfile *output,  /**< output file array */
   writeoutputvar(MWATER,ndate1);
   writeoutputvar(WETFRAC,1);
   writeoutputvar(MEANSOILO2,ndate1);
+  writeoutputarray(SOILO2_LAYER,ndate1);
   writeoutputvar(MEANSOILCH4,ndate1);
   writeoutputvar(RES_DEMAND,1);
   writeoutputvar(TARGET_RELEASE,1);
@@ -1298,6 +1312,7 @@ Bool fwriteoutput(Outputfile *output,  /**< output file array */
   writeoutputvar(WD_LOCAL,1);
   writeoutputvar(WD_NEIGHB,1);
   writeoutputvar(WD_RES,1);
+  writeoutputvar(WD_GW,1);
   writeoutputvar(CONV_LOSS_EVAP,1);
   writeoutputvar(CONV_LOSS_DRAIN,1);
   writeoutputvar(STOR_RETURN,1);

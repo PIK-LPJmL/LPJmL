@@ -79,7 +79,6 @@ void gasdiffusion(Soil *soil,     /**< [inout] pointer to soil data */
   /*********************Diffusion of oxygen*************************************/
 
   O2_air = p_s / R_gas / degCtoK(airtemp)*O2s*WO2;       /*g/m3 oxygen concentration*/
-  Bool do_diffusion = TRUE;
 #ifndef EXPLICIT
   Bool r = FALSE;
 #endif
@@ -88,23 +87,20 @@ void gasdiffusion(Soil *soil,     /**< [inout] pointer to soil data */
   {
     soil_moist = getsoilmoist(soil,l);
     V = getV(soil,l);  /*soil air content (m3 air/m3 soil)*/
-    epsilon_O2[l] = getepsilon_O2(V,soil_moist,soil->wsat[l],bO2[l]);
     if (V<0)
     {
       V = 0;
     }
-    D_O2[l]=D_O2_air*V*eta + D_O2_water*soil_moist*soil->wsat[l];  // eq. 11 in Khvorostyanov part 1 diffusivity (m2 s-1)
+    epsilon_O2[l] = getepsilon_O2(V,soil_moist,soil->wsat[l],bO2[l]);
+    D_O2[l]=eta*(D_O2_air*V + D_O2_water*soil_moist*soil->wsat[l]*bO2[l]);  // eq. 11 in Khvorostyanov part 1 diffusivity (m2 s-1)
     //D_O2[l]=D_O2_air*(V*V*V)/(soil->wsat[l]*soil->wsat[l])*pow(airtemp+273.15,1.75)+ D_O2_water*soil_moist*soil->wsat[l]; //Moldrup
-    if (epsilon_O2[l] <= 0.01 &&  (soil->freeze_depth[l]+epsilon)>=soildepth[l])
-      do_diffusion = FALSE;
   }
 #ifdef EXPLICIT
   Real res[BOTTOMLAYER];
   calculate_resistances(res, h, D_O2, BOTTOMLAYER);
 #endif
 
-  if (do_diffusion)
-    for (l = 0; l<diffsteps; l++)
+  for (l = 0; l<diffsteps; l++)
 #ifdef EXPLICIT
       finite_volume_diffusion_timestep(soil->O2, BOTTOMLAYER, dt,h, O2_air, res, epsilon_O2);
 #else
@@ -123,26 +119,22 @@ void gasdiffusion(Soil *soil,     /**< [inout] pointer to soil data */
   /*********************Diffusion of methane*************************************/
 
   CH4_air = p_s / R_gas / degCtoK(airtemp)*pch4*1e-6*WCH4;    /*g/m3 air methane concentration*/
-  do_diffusion = TRUE;
   for (l = 0; l<BOTTOMLAYER; l++)
   {
     soil_moist = getsoilmoist(soil,l);
     V = getV(soil,l);  /*soil air content (m3 air/m3 soil)*/
-    epsilon_CH4[l] = getepsilon_CH4(V,soil_moist,soil->wsat[l],bCH4[l]);
     if (V<0)
     {
       V = 0;
     }
-    D_CH4[l] = D_CH4_air*V*eta + D_CH4_water*soil_moist*soil->wsat[l];  // eq. 11 in Khvorostyanov part 1 diffusivity (m2 s-1)
+    epsilon_CH4[l] = getepsilon_CH4(V,soil_moist,soil->wsat[l],bCH4[l]);
+    D_CH4[l] = eta*(D_CH4_air*V + D_CH4_water*soil_moist*soil->wsat[l]*bCH4[l]);  // eq. 11 in Khvorostyanov part 1 diffusivity (m2 s-1)
     //D_CH4[l]=D_CH4_air*(V*V*V)/(soil->wsat[l]*soil->wsat[l])*pow(airtemp+273.15,1.75)+ D_CH4_water*soil_moist*soil->wsat[l]; //Moldrup
-    if (epsilon_CH4[l] <= 0.01 && (soil->freeze_depth[l]+epsilon)>=soildepth[l])
-      do_diffusion = FALSE;
   }
 #ifdef EXPLICIT
   calculate_resistances(res, h, D_CH4, BOTTOMLAYER);
 #endif
-  if (do_diffusion)
-    for (l = 0; l<diffsteps; l++)
+  for (l = 0; l<diffsteps; l++)
 #ifdef EXPLICIT
      finite_volume_diffusion_timestep(soil->CH4, BOTTOMLAYER, dt,h, CH4_air, res, epsilon_CH4);
 #else

@@ -34,16 +34,6 @@ void check_fluxes(Cell *cell,          /**< cell pointer */
   /* carbon balance check */
   awater_flux = cell->balance.awater_flux;
   fraction=0;
-/*
-  if(year>=1940 && year<=1980)
-  {
-    foreachstand(stand,s,cell->standlist)
-      fprintf(stderr,"\n\nYEAR= %d standfrac: %g standtype: %d iswetland: %d cropfraction_rf: %g cropfraction_irr: %g grasfrac_rf: %g grasfrac_irr: %g\n",year,stand->frac, stand->type->landusetype,stand->soil.iswetland,
-              crop_sum_frac(cell->ml.landfrac,12,config->nagtree,cell->ml.reservoirfrac+cell->lakefrac,FALSE),crop_sum_frac(cell->ml.landfrac,12,config->nagtree,cell->ml.reservoirfrac+cell->lakefrac,TRUE),
-              cell->ml.landfrac[0].grass[0]+cell->ml.landfrac[0].grass[1],cell->ml.landfrac[1].grass[0]+cell->ml.landfrac[1].grass[1]);
-  }
-*/
-
 
   foreachstand(stand,s,cell->standlist)
   {
@@ -128,37 +118,24 @@ void check_fluxes(Cell *cell,          /**< cell pointer */
          cell->ml.product.slow.carbon,cell->ml.product.fast.carbon,cell->balance.timber_harvest.carbon,cell->balance.influx.carbon,fraction,cell->ml.reservoirfrac);
 #endif
   }
-#ifdef CHECK_BALANCE2
-         foreachstand(stand,s,cell->standlist)
-             fprintf(stderr,"standfrac: %g standtype: %s s= %d iswetland: %d cropfraction_rf: %g cropfraction_irr: %g grasfrac_rf: %g grasfrac_irr: %g totalfrac: %.5f \n",
-                     stand->frac, stand->type->name,s,stand->soil.iswetland, crop_sum_frac(cell->ml.landfrac,12,config->nagtree,cell->ml.reservoirfrac+cell->lakefrac,FALSE),
-                     crop_sum_frac(cell->ml.landfrac,12,config->nagtree,cell->ml.reservoirfrac+cell->lakefrac,TRUE),
-                     cell->ml.landfrac[0].grass[0]+cell->ml.landfrac[0].grass[1],cell->ml.landfrac[1].grass[0]+cell->ml.landfrac[1].grass[1],fraction);
 
-#endif
   if(year>startyear && fabs(balance.nitrogen)>param.error_limit.stocks.nitrogen)
   {
     fail(INVALID_NITROGEN_BALANCE_ERR,config->fail_on_balance,FALSE,
-      "Invalid nitrogen balance in year %d in cell %d (%s) of %.10f\n"
-      "=====001: n_influx %g n_outflux %g\n"
-      "=====002: delta_tot=%g total nitrogen=%g n_harvest %g n_biomass_yield %g n_estab %g NO3_lateral %g\n"
-      "=====003: n_defor_emis %g n_product_turnover %g trad_biofuel: %g timber.harvest: %g\n"
-      "=====004: estab_storage grass [0] = %g estab_storage grass [1] = %g\n"
-      "=====005: estab_storage tree [0] = %g estab_storage tree [1]= %g neg_fluxes= %g totalfrac: %.5f",
-      year,cellid+config->startgrid,sprintcoord(line,&cell->coord),balance.nitrogen,cell->balance.influx.nitrogen,cell->balance.n_outflux,
-      delta_tot.nitrogen,tot.nitrogen,cell->balance.flux_harvest.nitrogen,cell->balance.biomass_yield.nitrogen,cell->balance.flux_estab.nitrogen,cell->NO3_lateral,
-      cell->balance.deforest_emissions.nitrogen, cell->balance.prod_turnover.fast.nitrogen+cell->balance.prod_turnover.slow.nitrogen,cell->balance.trad_biofuel.nitrogen,cell->balance.timber_harvest.nitrogen,
-      cell->balance.estab_storage_grass[0].nitrogen,cell->balance.estab_storage_grass[1].nitrogen,cell->balance.estab_storage_tree[0].nitrogen,
-      cell->balance.estab_storage_tree[1].nitrogen,cell->balance.neg_fluxes.nitrogen,fraction);
-/*
-      foreachstand(stand,s,cell->standlist){
-        foreachpft(pft,p,&stand->pftlist){
-          fprintf(stderr,"PFT bm_inc nitrogen %g\n",pft->bm_inc.nitrogen);
-        }
-      }
-*/
+         "Invalid nitrogen balance in year %d in cell %d (%s) of %.10f\n"
+         "=====001: n_influx %g n_outflux %g\n"
+         "=====002: delta_tot=%g total nitrogen=%g n_harvest %g n_biomass_yield %g n_estab %g NO3_lateral %g\n"
+         "=====003: n_defor_emis %g n_product_turnover %g trad_biofuel: %g timber.harvest: %g\n"
+         "=====004: estab_storage grass [0] = %g estab_storage grass [1] = %g\n"
+         "=====005: estab_storage tree [0] = %g estab_storage tree [1]= %g neg_fluxes= %g totalfrac: %.5f",
+         year,cellid+config->startgrid,sprintcoord(line,&cell->coord),balance.nitrogen,cell->balance.influx.nitrogen,cell->balance.n_outflux,
+         delta_tot.nitrogen,tot.nitrogen,cell->balance.flux_harvest.nitrogen,cell->balance.biomass_yield.nitrogen,cell->balance.flux_estab.nitrogen,cell->NO3_lateral,
+         cell->balance.deforest_emissions.nitrogen, cell->balance.prod_turnover.fast.nitrogen+cell->balance.prod_turnover.slow.nitrogen,cell->balance.trad_biofuel.nitrogen,cell->balance.timber_harvest.nitrogen,
+         cell->balance.estab_storage_grass[0].nitrogen,cell->balance.estab_storage_grass[1].nitrogen,cell->balance.estab_storage_tree[0].nitrogen,
+         cell->balance.estab_storage_tree[1].nitrogen,cell->balance.neg_fluxes.nitrogen,fraction);
   }
 
+  /* Water inventory includes pond_water through soilwater(), once per stand. */
   /* water balance check */
 #ifdef IMAGE
   totw=(cell->discharge.dmass_lake+cell->discharge.dmass_river+cell->discharge.dmass_gw)/cell->coord.area;            //CAREFULL HERE IT HAS CHANGED

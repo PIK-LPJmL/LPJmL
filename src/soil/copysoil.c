@@ -26,6 +26,7 @@ void copysoil(Soil *dst,       /**< destination */
   forrootsoillayer(l)
   {
     dst->pool[l]=src->pool[l];
+    dst->som_n_input[l]=src->som_n_input[l];
     dst->k_mean[l].slow=src->k_mean[l].slow;
     dst->k_mean[l].fast=src->k_mean[l].fast;
     dst->NO3[l]=src->NO3[l];
@@ -114,6 +115,7 @@ void copysoil(Soil *dst,       /**< destination */
   for(i=0;i<NHEATGRIDP;i++)
     dst->enth[i]=src->enth[i];
   dst->rw_buffer=src->rw_buffer;
+  dst->pond=src->pond;
   dst->wa = src->wa;
   dst->wtable = src->wtable;
   dst->iswetland = src->iswetland;

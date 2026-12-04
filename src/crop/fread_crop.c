@@ -74,6 +74,37 @@ Bool fread_crop(Bstruct file,          /**< file pointer */
   readreal(file,nlimit,pft);
   readint(file,wtype,crop);
   readint(file,growingdays,crop);
+  if(!bstruct_isdefined(file,"isdrainage"))
+  {
+    fprintf(stderr,"ERROR274: Rice-management restart state missing; regenerate restart with pond support.\n");
+    return TRUE;
+  }
+  if(bstruct_readbool(file,"isdrainage",&crop->isdrainage))
+  {
+    fprintf(stderr,"ERROR274: Cannot read 'isdrainage' from restart for '%s'; expected a boolean.\n",
+            pft->par->name);
+    return TRUE;
+  }
+  if(bstruct_readrealarray(file,"hu_history",crop->hu_history,HU_HISTORY_SIZE))
+  {
+    fprintf(stderr,"ERROR274: Cannot read 'hu_history' from restart for '%s'; expected %d real values.\n",
+            pft->par->name,HU_HISTORY_SIZE);
+    return TRUE;
+  }
+  readint(file,hu_count,crop);
+  readint(file,hu_index,crop);
+  if(crop->hu_count<0 || crop->hu_count>HU_HISTORY_SIZE)
+  {
+    fprintf(stderr,"ERROR275: Variable hu_count=%d not in [0,%d].\n",
+            crop->hu_count,HU_HISTORY_SIZE-1);
+    return TRUE;
+  }
+  if(crop->hu_index<0 || crop->hu_index>=HU_HISTORY_SIZE)
+  {
+    fprintf(stderr,"ERROR275: Variable hu_index=%d not in [0,%d].\n",
+            crop->hu_index,HU_HISTORY_SIZE-1);
+    return TRUE;
+  }
   readreal(file,pvd,crop);
   readreal(file,phu,crop);
   readreal(file,basetemp,crop);

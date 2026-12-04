@@ -213,7 +213,7 @@ Bool allocation_grass(Litter *litter,   /**< litter pool */
       pft->bm_inc.nitrogen = 0;
       /* testing if there is too much carbon for allowed NC ratios */
 
-      if (grass->ind.leaf.carbon>0 && grass->ind.leaf.nitrogen / grass->ind.leaf.carbon<pft->par->ncleaf.low)
+      if (grass->ind.leaf.carbon>0 && grass->ind.leaf.nitrogen>=0 && grass->ind.leaf.nitrogen / grass->ind.leaf.carbon<pft->par->ncleaf.low)
       {
         lastday.leaf.carbon = grass->ind.leaf.carbon;
         grass->ind.leaf.carbon = grass->ind.leaf.nitrogen / pft->par->ncleaf.low;
@@ -242,7 +242,7 @@ Bool allocation_grass(Litter *litter,   /**< litter pool */
     }
     /* testing if there is too much carbon for allowed NC ratios */
 
-    if(grass->ind.leaf.carbon>0 && grass->ind.leaf.nitrogen / grass->ind.leaf.carbon<pft->par->ncleaf.low)
+    if(grass->ind.leaf.carbon>0 && grass->ind.leaf.nitrogen>=0 && grass->ind.leaf.nitrogen / grass->ind.leaf.carbon<pft->par->ncleaf.low)
     {
       lastday.leaf.carbon = grass->ind.leaf.carbon;
       grass->ind.leaf.carbon = grass->ind.leaf.nitrogen / pft->par->ncleaf.low;

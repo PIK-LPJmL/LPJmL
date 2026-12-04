@@ -25,6 +25,7 @@
 #include "woodplantation.h"
 #include "urban.h"
 #include "wetland.h"
+#include "grass.h"
 
 typedef enum {PASTURE=1, OTHER_PERENNIAL,BIOMASS_TREE_PLANTATION, BIOMASS_GRASS_PLANTATION, AGRICULTURE_TREE_PLANTATION, WOOD_PLANTATION, URBAN_SITE } Cultivation_type;
 
@@ -310,6 +311,12 @@ void deforest_for_timber(Cell *cell,     /**< pointer to cell */
         mixsoil(natstand, cutstand,year,npft+ncft,config);
         foreachpft(pft, p, &natstand->pftlist)
           mix_veg(pft, natstand->frac / (natstand->frac + difffrac));  // PB + difffrac I presume...
+        /* Update fpc after PFTs have been scaled */
+        foreachpft(pft, p, &natstand->pftlist)
+          if(istree(pft))
+            fpc_tree(pft);
+          else if(isgrass(pft))
+            fpc_grass(pft);
         natstand->frac += cutstand->frac;
         delstand(cell->standlist, pos);
         //fprintf(stderr,"deforest_for_timber, part of natstand is cut so natstand and cutstand merged\n");
@@ -334,8 +341,11 @@ static void regrowth(Cell *cell, /* pointer to cell */
 {
   int s,pos,p;
   Stocks flux_estab;
-  Pft *pft;
+  Pft *pft,*natpft;
   Stand *setasidestand,*natstand,*mixstand;
+  int *position;
+  Bool *present;
+  Real fpc_total, *fpc_type;
 
 #ifdef CHECK_BALANCE
 //anpp, influx and arh do not change
@@ -427,15 +437,85 @@ static void regrowth(Cell *cell, /* pointer to cell */
       s=findlandusetype(cell->standlist,NATURAL);
     if(s!=NOT_FOUND)
     {        /*mixing of natural vegetation with regrowth*/
+      position=newvec(int, npft);
+      check(position);
+      present=newvec(Bool, npft);
+      check(present);
+      fpc_type=newvec(Real,config->ntypes);
+      check(fpc_type);
       natstand=getstand(cell->standlist,s);
       mixsoil(natstand,mixstand,year,npft+ncft,config);
       mixstand->slope_mean=(mixstand->slope_mean*mixstand->frac+natstand->slope_mean*natstand->frac)/(mixstand->frac+natstand->frac);
       mixstand->Hag_Beta=min(1,(0.06*log(tan(mixstand->slope_mean*M_PI/180)*100+0.1)+0.22)/0.43);
-      foreachpft(pft,p,&natstand->pftlist)
-        mix_veg(pft,natstand->frac/(natstand->frac-difffrac));
+      /* establishment on mixstand before mixing into natstand */
+      mixstand->prescribe_landcover = NO_LANDCOVER;
+      flux_estab=establishmentpft(mixstand,npft,cell->climbuf.aprec,year,config);
+      getoutput(&cell->output,FLUX_ESTABC,config)+=flux_estab.carbon*mixstand->frac;
+      getoutput(&cell->output,FLUX_ESTABN,config)+=flux_estab.nitrogen*mixstand->frac;
+      cell->balance.flux_estab.carbon+=flux_estab.carbon*mixstand->frac;
+      cell->balance.flux_estab.nitrogen+=flux_estab.nitrogen*mixstand->frac;
+      /* merge vegetation */
+      updatepresent(present,position,&natstand->pftlist,npft);
+      foreachpft(pft, p, &mixstand->pftlist)
+      {
+
+        if (present[pft->par->id])
+        {
+          natpft = getpft(&natstand->pftlist, position[pft->par->id]);   //TODO
+          if(mix_veg_stock(natpft, pft, natstand->frac, mixstand->frac,config))
+          {
+            delpft(&natstand->pftlist,position[pft->par->id]);
+            updatepresent(present,position,&natstand->pftlist,npft);
+          }
+        }
+        else
+        {
+          natpft = addpft(natstand,pft->par,year,365,config);
+          if(mix_veg_stock(natpft, pft, natstand->frac, mixstand->frac,config))
+          {
+            delpft(&natstand->pftlist,natstand->pftlist.n-1);
+            updatepresent(present,position,&natstand->pftlist,npft);
+          }
+        }
+      }
+      for (p = 0; p<npft; p++)
+        present[p] = FALSE;
+      foreachpft(pft, p, &mixstand->pftlist)
+        present[pft->par->id] = TRUE;
+      foreachpft(pft, p, &natstand->pftlist)
+      {
+        if(!present[pft->par->id])
+          mix_veg(pft,natstand->frac/(natstand->frac+mixstand->frac));
+        if(istree(pft))
+        {
+          /* Update tree allometry and fpc after mixing/scaling */
+          allometry_tree(pft);
+          fpc_tree(pft);
+        }
+      }
+      /* Need to update grass fpc after all grass PFTs have been scaled */
+      foreachpft(pft, p, &natstand->pftlist)
+        if(isgrass(pft))
+          fpc_grass(pft);
+      /* Recalculation after mixing may exceed 100% cover, adjust if necessary */
+      fpc_total=fpc_sum(fpc_type,config->ntypes,&natstand->pftlist);
+      if(fpc_type[TREE]>param.fpc_tree_max)
+      {
+        foreachpft(pft,p,&natstand->pftlist)
+          if(istree(pft))
+            adjust_tree(&natstand->soil.litter,pft,fpc_type[pft->par->type], param.fpc_tree_max,config);
+        fpc_total=fpc_sum(fpc_type,config->ntypes,&natstand->pftlist);
+      }
+      if(fpc_total>1.0)
+        foreachpft(pft,p,&natstand->pftlist)
+          if(isgrass(pft))
+            reduce(&natstand->soil.litter,pft,fpc_type[GRASS]/(1+fpc_type[GRASS]-fpc_total),config);
       natstand->frac+=mixstand->frac;
       natstand->soil.iswetland=iswetland;
       delstand(cell->standlist,pos);
+      free(present);
+      free(position);
+      free(fpc_type);
 #ifdef CHECK_BALANCE
       where+=10;
 #endif
@@ -458,17 +538,17 @@ static void regrowth(Cell *cell, /* pointer to cell */
       mixstand->type->newstand(mixstand);
       natstand=mixstand;
       natstand->soil.iswetland=iswetland;
+      natstand->prescribe_landcover = NO_LANDCOVER;
+
+      flux_estab=establishmentpft(natstand,npft,cell->climbuf.aprec,year,config);
+      getoutput(&cell->output,FLUX_ESTABC,config)+=flux_estab.carbon*natstand->frac;
+      getoutput(&cell->output,FLUX_ESTABN,config)+=flux_estab.nitrogen*natstand->frac;
+      cell->balance.flux_estab.carbon+=flux_estab.carbon*natstand->frac;
+      cell->balance.flux_estab.nitrogen+=flux_estab.nitrogen*natstand->frac;
 #ifdef CHECK_BALANCE
       where+=20;
 #endif
     }
-    natstand->prescribe_landcover = NO_LANDCOVER;
-
-    flux_estab=establishmentpft(natstand,npft,cell->climbuf.aprec,year,config);
-    getoutput(&cell->output,FLUX_ESTABC,config)+=flux_estab.carbon*natstand->frac;
-    getoutput(&cell->output,FLUX_ESTABN,config)+=flux_estab.nitrogen*natstand->frac;
-    cell->balance.flux_estab.carbon+=flux_estab.carbon*natstand->frac;
-    cell->balance.flux_estab.nitrogen+=flux_estab.nitrogen*natstand->frac;
   }
 #ifdef IMAGE
   }
@@ -726,6 +806,12 @@ static void landexpansion(Cell *cell,            /* cell pointer */
       mixstand->Hag_Beta=min(1,(0.06*log(tan(mixstand->slope_mean*M_PI/180)*100+0.1)+0.22)/0.43);
       foreachpft(pft,p,&grassstand->pftlist)
         mix_veg(pft,grassstand->frac/(grassstand->frac-difffrac2));
+      /* Update fpc after all PFTs have been scaled */
+      foreachpft(pft,p,&grassstand->pftlist)
+        if(isgrass(pft))
+          fpc_grass(pft);
+        else if(istree(pft))
+          fpc_tree(pft);
       data=grassstand->data;
       data->irrig_stor*=grassstand->frac/(grassstand->frac-difffrac2);
       data->irrig_amount*=grassstand->frac/(grassstand->frac-difffrac2);

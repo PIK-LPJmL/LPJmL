@@ -32,6 +32,7 @@
 #define LASTLAYER (NSOILLAYER-1)
 #define FRACGLAYER NSOILLAYER
 #define BOTTOMLAYER (NSOILLAYER-1)
+#define WA_MAX 5000.0 /* Maximum stand aquifer storage (mm). */
 #define NFUELCLASS 4 /* Number of fuel classes */
 #define TOPLAYER 0
 #define NTILLLAYER 1 /* number of layers to be tilled */
@@ -55,9 +56,9 @@
 #define snowheatcap     6.3e5  /*c_snow*snow_density [J/m3/K]*/
 #define th_diff_snow (lambda_snow/snowheatcap) /* thermal diffusivity of snow [m2/s]*/
 #define c_soilheatcapdry 1.2e6/*1.2e6   J/m3/K */
-#define c_albsnow        0.65 /* Albedo of snow (0-1) */
+#define c_albsnow        0.7 /* Albedo of snow (0-1) */
 #define c_albsoil        0.30 /* Albedo of bare soil (0-1). Should be soil and soil moisture dependent */
-#define c_albedo_bare_soil  0.31 /* albedo of the bare soil as used by Gascoin et al 2009 in moisture dependent albedo function */
+#define c_albedo_bare_soil  0.35 /* albedo of the bare soil as used by Gascoin et al 2009 in moisture dependent albedo function */
 #define c_albedo_wet_soil 0.15 /* Albedo of wet soil */
 #define decay_alb_moist  12.7    /* Describes how fast the moisture dependence is */
 #define c_albwater       0.10 /* Albedo of water (0-1). */
@@ -126,7 +127,15 @@
 #define MOIST_2 4.26937932
 #define MOIST  0.71890122
 #define K10_YEDOMA 0.025/NDAYYEAR
+#define EQUILSOIL_MIN_DECAY_RATE 1e-12 /* day-1; minimum reliable rate for analytical SOM targets */
+#define LATERAL_IN_MAX 300 /* maximum lateral inflow into a wetland stand per day (mm of stand area) */
+#define LATERAL_FLOOD_MAX 500 /* maximum height of standing water for lateral inflow (mm), as maxWTP in infil_perc() */
+#define LATERAL_FLOW_RETENTION 100 /* maximum retained lateral water (mm of cell area) */
 #define k_N 5e-3 /* Michaelis-Menten parameter k_S,1/2 (gN/m3) */
+#define MAX_SOM_C_DENSITY 130000.0 /* g C m-3 */
+#define K_ORGANIC_SOLID   0.25     /* W m-1 K-1 */
+#define K_ORGANIC_DRY     0.05     /* W m-1 K-1 */
+#define C_ORGANIC_SOLID   2.5e6    /* J m-3 K-1 */
 
 /* Declaration of variables */
 
@@ -226,10 +235,20 @@ typedef struct
 
 typedef struct
 {
+  Real water;  /**< surface pond water, (mm) */
+  Real green;  /**< green component of pond water, (mm) */
+  Real energy; /**< advected pond enthalpy, (J/m2) */
+  Real no3;    /**< pond nitrate, (g N/m2) */
+  Real nh4;    /**< pond ammonium, (g N/m2) */
+} Pond;
+
+typedef struct
+{
   const Soilpar *par;            /**< pointer to soil parameters */
   Pool pool[LASTLAYER];          /**< fast and slow carbon pool for all layers*/
   Poolpar k_mean[LASTLAYER];     /**< fast and slow decay constant */
-  Poolpar decay_rate[LASTLAYER]; /**< fast and slow decay rate */
+  Poolpar decay_rate[LASTLAYER]; /**< fast and slow carbon decay rate */
+  Poolpar som_n_input[LASTLAYER]; /**< actual litter and immobilized N entering SOM (gN/m2) */
   Poolpar *c_shift[LASTLAYER];   /**< shifting rate of carbon matter to the different layer*/
   Real *socfraction[LASTLAYER];   /**< shifting rate of carbon matter to the different layer*/
   Real NO3[LASTLAYER];           /**< NO3 per soillayer (gN/m2) */
@@ -279,6 +298,7 @@ typedef struct
   Real YEDOMA;       /**< g/m2 */
   Litter litter;     /**< Litter pool */
   Real rw_buffer;    /**< available rain water amount in buffer (mm) */
+  Pond pond;         /**< surface pond state */
   Real wa;           /**< water in the unconfined aquifer (mm) */
   Real wtable;       /**< mm below surface*/
   Real snowdens;
@@ -347,7 +367,7 @@ extern Real litter_agtop_crop(const Litter *);
 extern Real litter_agtop_sum_quick(const Litter *);
 extern Stocks littersom(Stand *,const Real [NSOILLAYER],Real,Real *,Real,Real,Real *,Real *, Real *,int,int,const Config *,const Real *,const Real *, const Real *,Real *,Real *,Real , Real *,Real *,int);
 extern Stocks daily_littersom(Stand *,const Real [NSOILLAYER],Real,Real *,Real,Real,Real *,Real *, Real *, Real *,int,int,const Config *);
-extern Stocks littersom_nomethane(Stand *,const Real [NSOILLAYER], Real,int,int,const Config *);
+extern Stocks littersom_nomethane(Stand *,const Real [NSOILLAYER],Real,int,int,const Config *);
 extern Real littercarbon(const Litter *);
 extern Stocks litterstocks(const Litter *);
 extern Real moistfactor(const Litter *);
@@ -360,9 +380,13 @@ extern void laketemp(Cell*, const struct Dailyclimate *);
 extern Real soilcarbon(const Soil *);
 extern Real soilcarbon_slow(const Soil *);
 extern Stocks soilstocks(const Soil *);
+extern void pond_add(Pond *,Real,Real,Real);
+extern Pond pond_take(Soil *,Real,Bool);
+extern Real pond_runoff(Stand *,Real,const Config *);
 extern Real soilwater(const Soil *);
 extern Real rootwater(const Soil *);
 extern Real satwater(const Soil *);
+extern Real lateral_capacity(const Soil *);
 extern void apply_heatconduction_of_a_day(Uniform_temp_sign, Real *, const Real *, Real, const Soil_thermal_prop *);
 extern void calc_soil_thermal_props(Uniform_temp_sign, Soil_thermal_prop *, const Soil *, const Real *, const Real * , Bool, Bool);
 extern void compute_mean_layer_temps_from_enth(Real *, const Real *,const  Soil_thermal_prop *);

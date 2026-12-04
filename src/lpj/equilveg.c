@@ -36,6 +36,7 @@ void equilveg(Cell *cell,  /**< pointer to cell */
       stand->soil.k_mean[l].slow=0.0;
       stand->soil.decay_rate[l].fast=0.0;
       stand->soil.decay_rate[l].slow=0.0;
+      stand->soil.som_n_input[l].fast=stand->soil.som_n_input[l].slow=0;
     }
     foreachpft(pft,p,&stand->pftlist)
     {
